@@ -148,16 +148,14 @@ class ToursRepository {
                       type: lh.type,
                       yaw: lh.yaw,
                       pitch: lh.pitch,
+                      targetYaw: lh.targetYaw,
+                      targetPitch: lh.targetPitch,
                       targetSceneUuid: lh.targetSceneUuid,
-                      icon: lh.type == 'photo_poi'
-                          ? 'photo_camera'
-                          : lh.type == 'audio_guide'
-                              ? 'headphones'
-                              : lh.type == 'warning'
-                                  ? 'warning'
-                                  : lh.type == 'information'
-                                      ? 'info'
-                                      : 'arrow_forward',
+                      mediaImageUrl: lh.mediaImageUrl,
+                      audioUrl: lh.audioUrl,
+                      icon: (lh.icon != null && lh.icon!.isNotEmpty)
+                          ? lh.icon!
+                          : _defaultHotspotIcon(lh.type),
                     ))
                 .toList();
 
@@ -169,6 +167,10 @@ class ToursRepository {
               panoramaLocalPath: ls.panoramaLocalPath,
               latitude: ls.latitude,
               longitude: ls.longitude,
+              altitudeMasl: ls.altitudeMasl,
+              heading: ls.heading,
+              initialYaw: ls.initialYaw,
+              initialPitch: ls.initialPitch,
               sequence: ls.sequence,
               hotspots: hotspots,
             ));
@@ -180,6 +182,21 @@ class ToursRepository {
 
     // 3. Fallback a escenas Demo Locales
     return _getDemoScenes();
+  }
+
+  static String _defaultHotspotIcon(String type) {
+    switch (type) {
+      case 'photo_poi':
+        return 'photo_camera';
+      case 'audio_guide':
+        return 'headphones';
+      case 'warning':
+        return 'warning';
+      case 'information':
+        return 'info';
+      default:
+        return 'arrow_forward';
+    }
   }
 
   Future<List<SceneModel>> _getDemoScenes() async {

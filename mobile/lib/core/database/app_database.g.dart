@@ -620,6 +620,36 @@ class $LocalScenesTable extends LocalScenes
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(1));
+  static const VerificationMeta _altitudeMaslMeta =
+      const VerificationMeta('altitudeMasl');
+  @override
+  late final GeneratedColumn<int> altitudeMasl = GeneratedColumn<int>(
+      'altitude_masl', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _headingMeta =
+      const VerificationMeta('heading');
+  @override
+  late final GeneratedColumn<double> heading = GeneratedColumn<double>(
+      'heading', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0.0));
+  static const VerificationMeta _initialYawMeta =
+      const VerificationMeta('initialYaw');
+  @override
+  late final GeneratedColumn<double> initialYaw = GeneratedColumn<double>(
+      'initial_yaw', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0.0));
+  static const VerificationMeta _initialPitchMeta =
+      const VerificationMeta('initialPitch');
+  @override
+  late final GeneratedColumn<double> initialPitch = GeneratedColumn<double>(
+      'initial_pitch', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0.0));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -631,7 +661,11 @@ class $LocalScenesTable extends LocalScenes
         thumbnailLocalPath,
         latitude,
         longitude,
-        sequence
+        sequence,
+        altitudeMasl,
+        heading,
+        initialYaw,
+        initialPitch
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -700,6 +734,28 @@ class $LocalScenesTable extends LocalScenes
       context.handle(_sequenceMeta,
           sequence.isAcceptableOrUnknown(data['sequence']!, _sequenceMeta));
     }
+    if (data.containsKey('altitude_masl')) {
+      context.handle(
+          _altitudeMaslMeta,
+          altitudeMasl.isAcceptableOrUnknown(
+              data['altitude_masl']!, _altitudeMaslMeta));
+    }
+    if (data.containsKey('heading')) {
+      context.handle(_headingMeta,
+          heading.isAcceptableOrUnknown(data['heading']!, _headingMeta));
+    }
+    if (data.containsKey('initial_yaw')) {
+      context.handle(
+          _initialYawMeta,
+          initialYaw.isAcceptableOrUnknown(
+              data['initial_yaw']!, _initialYawMeta));
+    }
+    if (data.containsKey('initial_pitch')) {
+      context.handle(
+          _initialPitchMeta,
+          initialPitch.isAcceptableOrUnknown(
+              data['initial_pitch']!, _initialPitchMeta));
+    }
     return context;
   }
 
@@ -729,6 +785,14 @@ class $LocalScenesTable extends LocalScenes
           .read(DriftSqlType.double, data['${effectivePrefix}longitude']),
       sequence: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}sequence'])!,
+      altitudeMasl: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}altitude_masl']),
+      heading: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}heading'])!,
+      initialYaw: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}initial_yaw'])!,
+      initialPitch: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}initial_pitch'])!,
     );
   }
 
@@ -749,6 +813,10 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
   final double? latitude;
   final double? longitude;
   final int sequence;
+  final int? altitudeMasl;
+  final double heading;
+  final double initialYaw;
+  final double initialPitch;
   const LocalScene(
       {required this.id,
       required this.serverUuid,
@@ -759,7 +827,11 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
       this.thumbnailLocalPath,
       this.latitude,
       this.longitude,
-      required this.sequence});
+      required this.sequence,
+      this.altitudeMasl,
+      required this.heading,
+      required this.initialYaw,
+      required this.initialPitch});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -779,6 +851,12 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
       map['longitude'] = Variable<double>(longitude);
     }
     map['sequence'] = Variable<int>(sequence);
+    if (!nullToAbsent || altitudeMasl != null) {
+      map['altitude_masl'] = Variable<int>(altitudeMasl);
+    }
+    map['heading'] = Variable<double>(heading);
+    map['initial_yaw'] = Variable<double>(initialYaw);
+    map['initial_pitch'] = Variable<double>(initialPitch);
     return map;
   }
 
@@ -800,6 +878,12 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
           ? const Value.absent()
           : Value(longitude),
       sequence: Value(sequence),
+      altitudeMasl: altitudeMasl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(altitudeMasl),
+      heading: Value(heading),
+      initialYaw: Value(initialYaw),
+      initialPitch: Value(initialPitch),
     );
   }
 
@@ -818,6 +902,10 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
       sequence: serializer.fromJson<int>(json['sequence']),
+      altitudeMasl: serializer.fromJson<int?>(json['altitudeMasl']),
+      heading: serializer.fromJson<double>(json['heading']),
+      initialYaw: serializer.fromJson<double>(json['initialYaw']),
+      initialPitch: serializer.fromJson<double>(json['initialPitch']),
     );
   }
   @override
@@ -834,6 +922,10 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
       'sequence': serializer.toJson<int>(sequence),
+      'altitudeMasl': serializer.toJson<int?>(altitudeMasl),
+      'heading': serializer.toJson<double>(heading),
+      'initialYaw': serializer.toJson<double>(initialYaw),
+      'initialPitch': serializer.toJson<double>(initialPitch),
     };
   }
 
@@ -847,7 +939,11 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
           Value<String?> thumbnailLocalPath = const Value.absent(),
           Value<double?> latitude = const Value.absent(),
           Value<double?> longitude = const Value.absent(),
-          int? sequence}) =>
+          int? sequence,
+          Value<int?> altitudeMasl = const Value.absent(),
+          double? heading,
+          double? initialYaw,
+          double? initialPitch}) =>
       LocalScene(
         id: id ?? this.id,
         serverUuid: serverUuid ?? this.serverUuid,
@@ -861,6 +957,11 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
         latitude: latitude.present ? latitude.value : this.latitude,
         longitude: longitude.present ? longitude.value : this.longitude,
         sequence: sequence ?? this.sequence,
+        altitudeMasl:
+            altitudeMasl.present ? altitudeMasl.value : this.altitudeMasl,
+        heading: heading ?? this.heading,
+        initialYaw: initialYaw ?? this.initialYaw,
+        initialPitch: initialPitch ?? this.initialPitch,
       );
   LocalScene copyWithCompanion(LocalScenesCompanion data) {
     return LocalScene(
@@ -882,6 +983,15 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
       latitude: data.latitude.present ? data.latitude.value : this.latitude,
       longitude: data.longitude.present ? data.longitude.value : this.longitude,
       sequence: data.sequence.present ? data.sequence.value : this.sequence,
+      altitudeMasl: data.altitudeMasl.present
+          ? data.altitudeMasl.value
+          : this.altitudeMasl,
+      heading: data.heading.present ? data.heading.value : this.heading,
+      initialYaw:
+          data.initialYaw.present ? data.initialYaw.value : this.initialYaw,
+      initialPitch: data.initialPitch.present
+          ? data.initialPitch.value
+          : this.initialPitch,
     );
   }
 
@@ -897,7 +1007,11 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
           ..write('thumbnailLocalPath: $thumbnailLocalPath, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
-          ..write('sequence: $sequence')
+          ..write('sequence: $sequence, ')
+          ..write('altitudeMasl: $altitudeMasl, ')
+          ..write('heading: $heading, ')
+          ..write('initialYaw: $initialYaw, ')
+          ..write('initialPitch: $initialPitch')
           ..write(')'))
         .toString();
   }
@@ -913,7 +1027,11 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
       thumbnailLocalPath,
       latitude,
       longitude,
-      sequence);
+      sequence,
+      altitudeMasl,
+      heading,
+      initialYaw,
+      initialPitch);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -927,7 +1045,11 @@ class LocalScene extends DataClass implements Insertable<LocalScene> {
           other.thumbnailLocalPath == this.thumbnailLocalPath &&
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
-          other.sequence == this.sequence);
+          other.sequence == this.sequence &&
+          other.altitudeMasl == this.altitudeMasl &&
+          other.heading == this.heading &&
+          other.initialYaw == this.initialYaw &&
+          other.initialPitch == this.initialPitch);
 }
 
 class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
@@ -941,6 +1063,10 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
   final Value<double?> latitude;
   final Value<double?> longitude;
   final Value<int> sequence;
+  final Value<int?> altitudeMasl;
+  final Value<double> heading;
+  final Value<double> initialYaw;
+  final Value<double> initialPitch;
   const LocalScenesCompanion({
     this.id = const Value.absent(),
     this.serverUuid = const Value.absent(),
@@ -952,6 +1078,10 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.sequence = const Value.absent(),
+    this.altitudeMasl = const Value.absent(),
+    this.heading = const Value.absent(),
+    this.initialYaw = const Value.absent(),
+    this.initialPitch = const Value.absent(),
   });
   LocalScenesCompanion.insert({
     this.id = const Value.absent(),
@@ -964,6 +1094,10 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
     this.sequence = const Value.absent(),
+    this.altitudeMasl = const Value.absent(),
+    this.heading = const Value.absent(),
+    this.initialYaw = const Value.absent(),
+    this.initialPitch = const Value.absent(),
   })  : serverUuid = Value(serverUuid),
         routeServerUuid = Value(routeServerUuid),
         title = Value(title),
@@ -979,6 +1113,10 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
     Expression<double>? latitude,
     Expression<double>? longitude,
     Expression<int>? sequence,
+    Expression<int>? altitudeMasl,
+    Expression<double>? heading,
+    Expression<double>? initialYaw,
+    Expression<double>? initialPitch,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -992,6 +1130,10 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       if (sequence != null) 'sequence': sequence,
+      if (altitudeMasl != null) 'altitude_masl': altitudeMasl,
+      if (heading != null) 'heading': heading,
+      if (initialYaw != null) 'initial_yaw': initialYaw,
+      if (initialPitch != null) 'initial_pitch': initialPitch,
     });
   }
 
@@ -1005,7 +1147,11 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
       Value<String?>? thumbnailLocalPath,
       Value<double?>? latitude,
       Value<double?>? longitude,
-      Value<int>? sequence}) {
+      Value<int>? sequence,
+      Value<int?>? altitudeMasl,
+      Value<double>? heading,
+      Value<double>? initialYaw,
+      Value<double>? initialPitch}) {
     return LocalScenesCompanion(
       id: id ?? this.id,
       serverUuid: serverUuid ?? this.serverUuid,
@@ -1017,6 +1163,10 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       sequence: sequence ?? this.sequence,
+      altitudeMasl: altitudeMasl ?? this.altitudeMasl,
+      heading: heading ?? this.heading,
+      initialYaw: initialYaw ?? this.initialYaw,
+      initialPitch: initialPitch ?? this.initialPitch,
     );
   }
 
@@ -1053,6 +1203,18 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
     if (sequence.present) {
       map['sequence'] = Variable<int>(sequence.value);
     }
+    if (altitudeMasl.present) {
+      map['altitude_masl'] = Variable<int>(altitudeMasl.value);
+    }
+    if (heading.present) {
+      map['heading'] = Variable<double>(heading.value);
+    }
+    if (initialYaw.present) {
+      map['initial_yaw'] = Variable<double>(initialYaw.value);
+    }
+    if (initialPitch.present) {
+      map['initial_pitch'] = Variable<double>(initialPitch.value);
+    }
     return map;
   }
 
@@ -1068,7 +1230,11 @@ class LocalScenesCompanion extends UpdateCompanion<LocalScene> {
           ..write('thumbnailLocalPath: $thumbnailLocalPath, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
-          ..write('sequence: $sequence')
+          ..write('sequence: $sequence, ')
+          ..write('altitudeMasl: $altitudeMasl, ')
+          ..write('heading: $heading, ')
+          ..write('initialYaw: $initialYaw, ')
+          ..write('initialPitch: $initialPitch')
           ..write(')'))
         .toString();
   }
@@ -1143,6 +1309,35 @@ class $LocalHotspotsTable extends LocalHotspots
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant(''));
+  static const VerificationMeta _targetYawMeta =
+      const VerificationMeta('targetYaw');
+  @override
+  late final GeneratedColumn<double> targetYaw = GeneratedColumn<double>(
+      'target_yaw', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _targetPitchMeta =
+      const VerificationMeta('targetPitch');
+  @override
+  late final GeneratedColumn<double> targetPitch = GeneratedColumn<double>(
+      'target_pitch', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _mediaImageUrlMeta =
+      const VerificationMeta('mediaImageUrl');
+  @override
+  late final GeneratedColumn<String> mediaImageUrl = GeneratedColumn<String>(
+      'media_image_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _audioUrlMeta =
+      const VerificationMeta('audioUrl');
+  @override
+  late final GeneratedColumn<String> audioUrl = GeneratedColumn<String>(
+      'audio_url', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+      'icon', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -1153,7 +1348,12 @@ class $LocalHotspotsTable extends LocalHotspots
         yaw,
         pitch,
         title,
-        content
+        content,
+        targetYaw,
+        targetPitch,
+        mediaImageUrl,
+        audioUrl,
+        icon
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1212,6 +1412,30 @@ class $LocalHotspotsTable extends LocalHotspots
       context.handle(_contentMeta,
           content.isAcceptableOrUnknown(data['content']!, _contentMeta));
     }
+    if (data.containsKey('target_yaw')) {
+      context.handle(_targetYawMeta,
+          targetYaw.isAcceptableOrUnknown(data['target_yaw']!, _targetYawMeta));
+    }
+    if (data.containsKey('target_pitch')) {
+      context.handle(
+          _targetPitchMeta,
+          targetPitch.isAcceptableOrUnknown(
+              data['target_pitch']!, _targetPitchMeta));
+    }
+    if (data.containsKey('media_image_url')) {
+      context.handle(
+          _mediaImageUrlMeta,
+          mediaImageUrl.isAcceptableOrUnknown(
+              data['media_image_url']!, _mediaImageUrlMeta));
+    }
+    if (data.containsKey('audio_url')) {
+      context.handle(_audioUrlMeta,
+          audioUrl.isAcceptableOrUnknown(data['audio_url']!, _audioUrlMeta));
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+          _iconMeta, icon.isAcceptableOrUnknown(data['icon']!, _iconMeta));
+    }
     return context;
   }
 
@@ -1239,6 +1463,16 @@ class $LocalHotspotsTable extends LocalHotspots
           .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
       content: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
+      targetYaw: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}target_yaw']),
+      targetPitch: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}target_pitch']),
+      mediaImageUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}media_image_url']),
+      audioUrl: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}audio_url']),
+      icon: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}icon']),
     );
   }
 
@@ -1258,6 +1492,11 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
   final double pitch;
   final String title;
   final String content;
+  final double? targetYaw;
+  final double? targetPitch;
+  final String? mediaImageUrl;
+  final String? audioUrl;
+  final String? icon;
   const LocalHotspot(
       {required this.id,
       required this.serverUuid,
@@ -1267,7 +1506,12 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
       required this.yaw,
       required this.pitch,
       required this.title,
-      required this.content});
+      required this.content,
+      this.targetYaw,
+      this.targetPitch,
+      this.mediaImageUrl,
+      this.audioUrl,
+      this.icon});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1282,6 +1526,21 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
     map['pitch'] = Variable<double>(pitch);
     map['title'] = Variable<String>(title);
     map['content'] = Variable<String>(content);
+    if (!nullToAbsent || targetYaw != null) {
+      map['target_yaw'] = Variable<double>(targetYaw);
+    }
+    if (!nullToAbsent || targetPitch != null) {
+      map['target_pitch'] = Variable<double>(targetPitch);
+    }
+    if (!nullToAbsent || mediaImageUrl != null) {
+      map['media_image_url'] = Variable<String>(mediaImageUrl);
+    }
+    if (!nullToAbsent || audioUrl != null) {
+      map['audio_url'] = Variable<String>(audioUrl);
+    }
+    if (!nullToAbsent || icon != null) {
+      map['icon'] = Variable<String>(icon);
+    }
     return map;
   }
 
@@ -1298,6 +1557,19 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
       pitch: Value(pitch),
       title: Value(title),
       content: Value(content),
+      targetYaw: targetYaw == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetYaw),
+      targetPitch: targetPitch == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetPitch),
+      mediaImageUrl: mediaImageUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mediaImageUrl),
+      audioUrl: audioUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(audioUrl),
+      icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
     );
   }
 
@@ -1314,6 +1586,11 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
       pitch: serializer.fromJson<double>(json['pitch']),
       title: serializer.fromJson<String>(json['title']),
       content: serializer.fromJson<String>(json['content']),
+      targetYaw: serializer.fromJson<double?>(json['targetYaw']),
+      targetPitch: serializer.fromJson<double?>(json['targetPitch']),
+      mediaImageUrl: serializer.fromJson<String?>(json['mediaImageUrl']),
+      audioUrl: serializer.fromJson<String?>(json['audioUrl']),
+      icon: serializer.fromJson<String?>(json['icon']),
     );
   }
   @override
@@ -1329,6 +1606,11 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
       'pitch': serializer.toJson<double>(pitch),
       'title': serializer.toJson<String>(title),
       'content': serializer.toJson<String>(content),
+      'targetYaw': serializer.toJson<double?>(targetYaw),
+      'targetPitch': serializer.toJson<double?>(targetPitch),
+      'mediaImageUrl': serializer.toJson<String?>(mediaImageUrl),
+      'audioUrl': serializer.toJson<String?>(audioUrl),
+      'icon': serializer.toJson<String?>(icon),
     };
   }
 
@@ -1341,7 +1623,12 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
           double? yaw,
           double? pitch,
           String? title,
-          String? content}) =>
+          String? content,
+          Value<double?> targetYaw = const Value.absent(),
+          Value<double?> targetPitch = const Value.absent(),
+          Value<String?> mediaImageUrl = const Value.absent(),
+          Value<String?> audioUrl = const Value.absent(),
+          Value<String?> icon = const Value.absent()}) =>
       LocalHotspot(
         id: id ?? this.id,
         serverUuid: serverUuid ?? this.serverUuid,
@@ -1354,6 +1641,12 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
         pitch: pitch ?? this.pitch,
         title: title ?? this.title,
         content: content ?? this.content,
+        targetYaw: targetYaw.present ? targetYaw.value : this.targetYaw,
+        targetPitch: targetPitch.present ? targetPitch.value : this.targetPitch,
+        mediaImageUrl:
+            mediaImageUrl.present ? mediaImageUrl.value : this.mediaImageUrl,
+        audioUrl: audioUrl.present ? audioUrl.value : this.audioUrl,
+        icon: icon.present ? icon.value : this.icon,
       );
   LocalHotspot copyWithCompanion(LocalHotspotsCompanion data) {
     return LocalHotspot(
@@ -1371,6 +1664,14 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
       pitch: data.pitch.present ? data.pitch.value : this.pitch,
       title: data.title.present ? data.title.value : this.title,
       content: data.content.present ? data.content.value : this.content,
+      targetYaw: data.targetYaw.present ? data.targetYaw.value : this.targetYaw,
+      targetPitch:
+          data.targetPitch.present ? data.targetPitch.value : this.targetPitch,
+      mediaImageUrl: data.mediaImageUrl.present
+          ? data.mediaImageUrl.value
+          : this.mediaImageUrl,
+      audioUrl: data.audioUrl.present ? data.audioUrl.value : this.audioUrl,
+      icon: data.icon.present ? data.icon.value : this.icon,
     );
   }
 
@@ -1385,14 +1686,32 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
           ..write('yaw: $yaw, ')
           ..write('pitch: $pitch, ')
           ..write('title: $title, ')
-          ..write('content: $content')
+          ..write('content: $content, ')
+          ..write('targetYaw: $targetYaw, ')
+          ..write('targetPitch: $targetPitch, ')
+          ..write('mediaImageUrl: $mediaImageUrl, ')
+          ..write('audioUrl: $audioUrl, ')
+          ..write('icon: $icon')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, serverUuid, sourceSceneUuid,
-      targetSceneUuid, type, yaw, pitch, title, content);
+  int get hashCode => Object.hash(
+      id,
+      serverUuid,
+      sourceSceneUuid,
+      targetSceneUuid,
+      type,
+      yaw,
+      pitch,
+      title,
+      content,
+      targetYaw,
+      targetPitch,
+      mediaImageUrl,
+      audioUrl,
+      icon);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1405,7 +1724,12 @@ class LocalHotspot extends DataClass implements Insertable<LocalHotspot> {
           other.yaw == this.yaw &&
           other.pitch == this.pitch &&
           other.title == this.title &&
-          other.content == this.content);
+          other.content == this.content &&
+          other.targetYaw == this.targetYaw &&
+          other.targetPitch == this.targetPitch &&
+          other.mediaImageUrl == this.mediaImageUrl &&
+          other.audioUrl == this.audioUrl &&
+          other.icon == this.icon);
 }
 
 class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
@@ -1418,6 +1742,11 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
   final Value<double> pitch;
   final Value<String> title;
   final Value<String> content;
+  final Value<double?> targetYaw;
+  final Value<double?> targetPitch;
+  final Value<String?> mediaImageUrl;
+  final Value<String?> audioUrl;
+  final Value<String?> icon;
   const LocalHotspotsCompanion({
     this.id = const Value.absent(),
     this.serverUuid = const Value.absent(),
@@ -1428,6 +1757,11 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
     this.pitch = const Value.absent(),
     this.title = const Value.absent(),
     this.content = const Value.absent(),
+    this.targetYaw = const Value.absent(),
+    this.targetPitch = const Value.absent(),
+    this.mediaImageUrl = const Value.absent(),
+    this.audioUrl = const Value.absent(),
+    this.icon = const Value.absent(),
   });
   LocalHotspotsCompanion.insert({
     this.id = const Value.absent(),
@@ -1439,6 +1773,11 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
     this.pitch = const Value.absent(),
     required String title,
     this.content = const Value.absent(),
+    this.targetYaw = const Value.absent(),
+    this.targetPitch = const Value.absent(),
+    this.mediaImageUrl = const Value.absent(),
+    this.audioUrl = const Value.absent(),
+    this.icon = const Value.absent(),
   })  : serverUuid = Value(serverUuid),
         sourceSceneUuid = Value(sourceSceneUuid),
         title = Value(title);
@@ -1452,6 +1791,11 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
     Expression<double>? pitch,
     Expression<String>? title,
     Expression<String>? content,
+    Expression<double>? targetYaw,
+    Expression<double>? targetPitch,
+    Expression<String>? mediaImageUrl,
+    Expression<String>? audioUrl,
+    Expression<String>? icon,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1463,6 +1807,11 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
       if (pitch != null) 'pitch': pitch,
       if (title != null) 'title': title,
       if (content != null) 'content': content,
+      if (targetYaw != null) 'target_yaw': targetYaw,
+      if (targetPitch != null) 'target_pitch': targetPitch,
+      if (mediaImageUrl != null) 'media_image_url': mediaImageUrl,
+      if (audioUrl != null) 'audio_url': audioUrl,
+      if (icon != null) 'icon': icon,
     });
   }
 
@@ -1475,7 +1824,12 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
       Value<double>? yaw,
       Value<double>? pitch,
       Value<String>? title,
-      Value<String>? content}) {
+      Value<String>? content,
+      Value<double?>? targetYaw,
+      Value<double?>? targetPitch,
+      Value<String?>? mediaImageUrl,
+      Value<String?>? audioUrl,
+      Value<String?>? icon}) {
     return LocalHotspotsCompanion(
       id: id ?? this.id,
       serverUuid: serverUuid ?? this.serverUuid,
@@ -1486,6 +1840,11 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
       pitch: pitch ?? this.pitch,
       title: title ?? this.title,
       content: content ?? this.content,
+      targetYaw: targetYaw ?? this.targetYaw,
+      targetPitch: targetPitch ?? this.targetPitch,
+      mediaImageUrl: mediaImageUrl ?? this.mediaImageUrl,
+      audioUrl: audioUrl ?? this.audioUrl,
+      icon: icon ?? this.icon,
     );
   }
 
@@ -1519,6 +1878,21 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
     if (content.present) {
       map['content'] = Variable<String>(content.value);
     }
+    if (targetYaw.present) {
+      map['target_yaw'] = Variable<double>(targetYaw.value);
+    }
+    if (targetPitch.present) {
+      map['target_pitch'] = Variable<double>(targetPitch.value);
+    }
+    if (mediaImageUrl.present) {
+      map['media_image_url'] = Variable<String>(mediaImageUrl.value);
+    }
+    if (audioUrl.present) {
+      map['audio_url'] = Variable<String>(audioUrl.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
     return map;
   }
 
@@ -1533,7 +1907,12 @@ class LocalHotspotsCompanion extends UpdateCompanion<LocalHotspot> {
           ..write('yaw: $yaw, ')
           ..write('pitch: $pitch, ')
           ..write('title: $title, ')
-          ..write('content: $content')
+          ..write('content: $content, ')
+          ..write('targetYaw: $targetYaw, ')
+          ..write('targetPitch: $targetPitch, ')
+          ..write('mediaImageUrl: $mediaImageUrl, ')
+          ..write('audioUrl: $audioUrl, ')
+          ..write('icon: $icon')
           ..write(')'))
         .toString();
   }
@@ -4553,6 +4932,10 @@ typedef $$LocalScenesTableCreateCompanionBuilder = LocalScenesCompanion
   Value<double?> latitude,
   Value<double?> longitude,
   Value<int> sequence,
+  Value<int?> altitudeMasl,
+  Value<double> heading,
+  Value<double> initialYaw,
+  Value<double> initialPitch,
 });
 typedef $$LocalScenesTableUpdateCompanionBuilder = LocalScenesCompanion
     Function({
@@ -4566,6 +4949,10 @@ typedef $$LocalScenesTableUpdateCompanionBuilder = LocalScenesCompanion
   Value<double?> latitude,
   Value<double?> longitude,
   Value<int> sequence,
+  Value<int?> altitudeMasl,
+  Value<double> heading,
+  Value<double> initialYaw,
+  Value<double> initialPitch,
 });
 
 class $$LocalScenesTableFilterComposer
@@ -4609,6 +4996,18 @@ class $$LocalScenesTableFilterComposer
 
   ColumnFilters<int> get sequence => $composableBuilder(
       column: $table.sequence, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get altitudeMasl => $composableBuilder(
+      column: $table.altitudeMasl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get heading => $composableBuilder(
+      column: $table.heading, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get initialYaw => $composableBuilder(
+      column: $table.initialYaw, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get initialPitch => $composableBuilder(
+      column: $table.initialPitch, builder: (column) => ColumnFilters(column));
 }
 
 class $$LocalScenesTableOrderingComposer
@@ -4652,6 +5051,20 @@ class $$LocalScenesTableOrderingComposer
 
   ColumnOrderings<int> get sequence => $composableBuilder(
       column: $table.sequence, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get altitudeMasl => $composableBuilder(
+      column: $table.altitudeMasl,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get heading => $composableBuilder(
+      column: $table.heading, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get initialYaw => $composableBuilder(
+      column: $table.initialYaw, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get initialPitch => $composableBuilder(
+      column: $table.initialPitch,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$LocalScenesTableAnnotationComposer
@@ -4692,6 +5105,18 @@ class $$LocalScenesTableAnnotationComposer
 
   GeneratedColumn<int> get sequence =>
       $composableBuilder(column: $table.sequence, builder: (column) => column);
+
+  GeneratedColumn<int> get altitudeMasl => $composableBuilder(
+      column: $table.altitudeMasl, builder: (column) => column);
+
+  GeneratedColumn<double> get heading =>
+      $composableBuilder(column: $table.heading, builder: (column) => column);
+
+  GeneratedColumn<double> get initialYaw => $composableBuilder(
+      column: $table.initialYaw, builder: (column) => column);
+
+  GeneratedColumn<double> get initialPitch => $composableBuilder(
+      column: $table.initialPitch, builder: (column) => column);
 }
 
 class $$LocalScenesTableTableManager extends RootTableManager<
@@ -4727,6 +5152,10 @@ class $$LocalScenesTableTableManager extends RootTableManager<
             Value<double?> latitude = const Value.absent(),
             Value<double?> longitude = const Value.absent(),
             Value<int> sequence = const Value.absent(),
+            Value<int?> altitudeMasl = const Value.absent(),
+            Value<double> heading = const Value.absent(),
+            Value<double> initialYaw = const Value.absent(),
+            Value<double> initialPitch = const Value.absent(),
           }) =>
               LocalScenesCompanion(
             id: id,
@@ -4739,6 +5168,10 @@ class $$LocalScenesTableTableManager extends RootTableManager<
             latitude: latitude,
             longitude: longitude,
             sequence: sequence,
+            altitudeMasl: altitudeMasl,
+            heading: heading,
+            initialYaw: initialYaw,
+            initialPitch: initialPitch,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -4751,6 +5184,10 @@ class $$LocalScenesTableTableManager extends RootTableManager<
             Value<double?> latitude = const Value.absent(),
             Value<double?> longitude = const Value.absent(),
             Value<int> sequence = const Value.absent(),
+            Value<int?> altitudeMasl = const Value.absent(),
+            Value<double> heading = const Value.absent(),
+            Value<double> initialYaw = const Value.absent(),
+            Value<double> initialPitch = const Value.absent(),
           }) =>
               LocalScenesCompanion.insert(
             id: id,
@@ -4763,6 +5200,10 @@ class $$LocalScenesTableTableManager extends RootTableManager<
             latitude: latitude,
             longitude: longitude,
             sequence: sequence,
+            altitudeMasl: altitudeMasl,
+            heading: heading,
+            initialYaw: initialYaw,
+            initialPitch: initialPitch,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -4794,6 +5235,11 @@ typedef $$LocalHotspotsTableCreateCompanionBuilder = LocalHotspotsCompanion
   Value<double> pitch,
   required String title,
   Value<String> content,
+  Value<double?> targetYaw,
+  Value<double?> targetPitch,
+  Value<String?> mediaImageUrl,
+  Value<String?> audioUrl,
+  Value<String?> icon,
 });
 typedef $$LocalHotspotsTableUpdateCompanionBuilder = LocalHotspotsCompanion
     Function({
@@ -4806,6 +5252,11 @@ typedef $$LocalHotspotsTableUpdateCompanionBuilder = LocalHotspotsCompanion
   Value<double> pitch,
   Value<String> title,
   Value<String> content,
+  Value<double?> targetYaw,
+  Value<double?> targetPitch,
+  Value<String?> mediaImageUrl,
+  Value<String?> audioUrl,
+  Value<String?> icon,
 });
 
 class $$LocalHotspotsTableFilterComposer
@@ -4845,6 +5296,21 @@ class $$LocalHotspotsTableFilterComposer
 
   ColumnFilters<String> get content => $composableBuilder(
       column: $table.content, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get targetYaw => $composableBuilder(
+      column: $table.targetYaw, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get targetPitch => $composableBuilder(
+      column: $table.targetPitch, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get mediaImageUrl => $composableBuilder(
+      column: $table.mediaImageUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get audioUrl => $composableBuilder(
+      column: $table.audioUrl, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get icon => $composableBuilder(
+      column: $table.icon, builder: (column) => ColumnFilters(column));
 }
 
 class $$LocalHotspotsTableOrderingComposer
@@ -4884,6 +5350,22 @@ class $$LocalHotspotsTableOrderingComposer
 
   ColumnOrderings<String> get content => $composableBuilder(
       column: $table.content, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get targetYaw => $composableBuilder(
+      column: $table.targetYaw, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get targetPitch => $composableBuilder(
+      column: $table.targetPitch, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get mediaImageUrl => $composableBuilder(
+      column: $table.mediaImageUrl,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get audioUrl => $composableBuilder(
+      column: $table.audioUrl, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+      column: $table.icon, builder: (column) => ColumnOrderings(column));
 }
 
 class $$LocalHotspotsTableAnnotationComposer
@@ -4921,6 +5403,21 @@ class $$LocalHotspotsTableAnnotationComposer
 
   GeneratedColumn<String> get content =>
       $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<double> get targetYaw =>
+      $composableBuilder(column: $table.targetYaw, builder: (column) => column);
+
+  GeneratedColumn<double> get targetPitch => $composableBuilder(
+      column: $table.targetPitch, builder: (column) => column);
+
+  GeneratedColumn<String> get mediaImageUrl => $composableBuilder(
+      column: $table.mediaImageUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get audioUrl =>
+      $composableBuilder(column: $table.audioUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
 }
 
 class $$LocalHotspotsTableTableManager extends RootTableManager<
@@ -4958,6 +5455,11 @@ class $$LocalHotspotsTableTableManager extends RootTableManager<
             Value<double> pitch = const Value.absent(),
             Value<String> title = const Value.absent(),
             Value<String> content = const Value.absent(),
+            Value<double?> targetYaw = const Value.absent(),
+            Value<double?> targetPitch = const Value.absent(),
+            Value<String?> mediaImageUrl = const Value.absent(),
+            Value<String?> audioUrl = const Value.absent(),
+            Value<String?> icon = const Value.absent(),
           }) =>
               LocalHotspotsCompanion(
             id: id,
@@ -4969,6 +5471,11 @@ class $$LocalHotspotsTableTableManager extends RootTableManager<
             pitch: pitch,
             title: title,
             content: content,
+            targetYaw: targetYaw,
+            targetPitch: targetPitch,
+            mediaImageUrl: mediaImageUrl,
+            audioUrl: audioUrl,
+            icon: icon,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -4980,6 +5487,11 @@ class $$LocalHotspotsTableTableManager extends RootTableManager<
             Value<double> pitch = const Value.absent(),
             required String title,
             Value<String> content = const Value.absent(),
+            Value<double?> targetYaw = const Value.absent(),
+            Value<double?> targetPitch = const Value.absent(),
+            Value<String?> mediaImageUrl = const Value.absent(),
+            Value<String?> audioUrl = const Value.absent(),
+            Value<String?> icon = const Value.absent(),
           }) =>
               LocalHotspotsCompanion.insert(
             id: id,
@@ -4991,6 +5503,11 @@ class $$LocalHotspotsTableTableManager extends RootTableManager<
             pitch: pitch,
             title: title,
             content: content,
+            targetYaw: targetYaw,
+            targetPitch: targetPitch,
+            mediaImageUrl: mediaImageUrl,
+            audioUrl: audioUrl,
+            icon: icon,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

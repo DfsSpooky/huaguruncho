@@ -43,35 +43,34 @@ class OfflineRepository {
     final routeData = manifest['route'] as Map<String, dynamic>;
     final scenesData = manifest['scenes'] as List<dynamic>? ?? [];
 
-    onProgress(0.2, 'Guardando metadatos de la ruta...');
-
-    // 1. Guardar Ruta en Drift
-    await _db.insertOrUpdateRoute(
-      LocalRoutesCompanion(
-        serverUuid: Value(routeUuid),
-        name: Value(routeData['name'] as String? ?? 'Ruta Huaguruncho'),
-        description: Value(routeData['description'] as String? ?? ''),
-        difficulty: Value(routeData['difficulty'] as String? ?? 'moderada'),
-        distanceKm: Value((routeData['distance_km'] as num?)?.toDouble() ?? 0.0),
-        estimatedDurationMinutes: Value(routeData['estimated_duration_minutes'] as int? ?? 0),
-        isDownloaded: const Value(true),
-        packageVersion: Value(pkg.version),
-        downloadedAt: Value(DateTime.now()),
-      ),
+    final routeCompanion = LocalRoutesCompanion(
+      serverUuid: Value(routeUuid),
+      name: Value(routeData['name'] as String? ?? 'Ruta Huaguruncho'),
+      description: Value(routeData['description'] as String? ?? ''),
+      difficulty: Value(routeData['difficulty'] as String? ?? 'moderada'),
+      distanceKm: Value((routeData['distance_km'] as num?)?.toDouble() ?? 0.0),
+      estimatedDurationMinutes: Value((routeData['estimated_duration_minutes'] as num?)?.toInt() ?? 0),
+      isDownloaded: const Value(true),
+      packageVersion: Value(pkg.version),
+      downloadedAt: Value(DateTime.now()),
     );
 
-    // 2. Descargar escenas e imágenes 360
+    // 1. Descargar panoramas 360 antes de tocar la BD local, para no perder
+    //    el contenido offline previo si la descarga se interrumpe.
     final totalScenes = scenesData.length;
+    final sceneCompanions = <LocalScenesCompanion>[];
+    final hotspotCompanions = <LocalHotspotsCompanion>[];
     int sceneIndex = 0;
 
-    for (final s in scenesData) {
+    for (final raw in scenesData) {
       sceneIndex++;
+      final s = raw as Map<String, dynamic>;
       final sceneUuid = s['uuid'] as String;
       final title = s['title'] as String? ?? 'Escena $sceneIndex';
       final panoUrl = s['panorama_image_url'] as String?;
 
       onProgress(
-        0.2 + (0.7 * (sceneIndex / (totalScenes == 0 ? 1 : totalScenes))),
+        0.1 + (0.8 * (sceneIndex / (totalScenes == 0 ? 1 : totalScenes))),
         'Descargando panorama 360 ($sceneIndex/$totalScenes): $title',
       );
 
@@ -90,44 +89,81 @@ class OfflineRepository {
         }
       }
 
-      await _db.insertOrUpdateScene(
+      sceneCompanions.add(
         LocalScenesCompanion(
           serverUuid: Value(sceneUuid),
           routeServerUuid: Value(routeUuid),
           title: Value(title),
           description: Value(s['description'] as String? ?? ''),
           panoramaLocalPath: Value(localPath),
-          latitude: Value((s['latitude'] as num?)?.toDouble()),
-          longitude: Value((s['longitude'] as num?)?.toDouble()),
-          sequence: Value(s['sequence'] as int? ?? sceneIndex),
+          latitude: Value(_toDouble(s['latitude'])),
+          longitude: Value(_toDouble(s['longitude'])),
+          altitudeMasl: Value((s['altitude_masl'] as num?)?.toInt()),
+          heading: Value(_toDouble(s['heading']) ?? 0.0),
+          initialYaw: Value(_toDouble(s['initial_yaw']) ?? 0.0),
+          initialPitch: Value(_toDouble(s['initial_pitch']) ?? 0.0),
+          sequence: Value((s['sequence'] as num?)?.toInt() ?? sceneIndex),
         ),
       );
 
-      // Guardar hotspots de la escena
       final hotspots = s['hotspots'] as List<dynamic>? ?? [];
-      for (final h in hotspots) {
-        await _db.insertOrUpdateHotspot(
+      for (final rawHotspot in hotspots) {
+        final h = rawHotspot as Map<String, dynamic>;
+        hotspotCompanions.add(
           LocalHotspotsCompanion(
             serverUuid: Value(h['uuid'] as String),
             sourceSceneUuid: Value(sceneUuid),
             targetSceneUuid: Value(h['target_scene_uuid'] as String?),
             type: Value(h['type'] as String? ?? 'navigation'),
-            yaw: Value((h['yaw'] as num?)?.toDouble() ?? 0.0),
-            pitch: Value((h['pitch'] as num?)?.toDouble() ?? 0.0),
+            yaw: Value(_toDouble(h['yaw']) ?? 0.0),
+            pitch: Value(_toDouble(h['pitch']) ?? 0.0),
             title: Value(h['title'] as String? ?? ''),
             content: Value(h['content'] as String? ?? ''),
+            targetYaw: Value(_toDouble(h['target_yaw'])),
+            targetPitch: Value(_toDouble(h['target_pitch'])),
+            mediaImageUrl: Value(_nonEmpty(h['media_image_url'])),
+            audioUrl: Value(_nonEmpty(h['audio_url'])),
+            icon: Value(_nonEmpty(h['icon'])),
           ),
         );
       }
     }
 
+    // 2. Reemplazar ruta, escenas y hotspots en una sola transacción
+    onProgress(0.95, 'Guardando contenido offline...');
+    final previousScenes = await _db.getScenesForRoute(routeUuid);
+    await _db.replaceRouteContent(
+      route: routeCompanion,
+      scenes: sceneCompanions,
+      hotspots: hotspotCompanions,
+    );
+
+    // Borrar panoramas de escenas que ya no existen en el servidor
+    final keptPaths = sceneCompanions.map((c) => c.panoramaLocalPath.value).toSet();
+    await _fileService.deletePanoramaFiles(
+      previousScenes.map((s) => s.panoramaLocalPath).where((p) => !keptPaths.contains(p)),
+    );
+
     onProgress(1.0, '¡Descarga completada!');
   }
 
   Future<void> removeDownloadedRoute(String routeUuid) async {
+    final scenes = await _db.getScenesForRoute(routeUuid);
     await _db.deleteRouteAndContent(routeUuid);
-    await _fileService.deleteOfflinePanoramas();
+    // Solo los panoramas de esta ruta: las demás rutas descargadas siguen offline
+    await _fileService.deletePanoramaFiles(scenes.map((s) => s.panoramaLocalPath));
   }
 
   Future<List<LocalRoute>> getDownloadedRoutes() => _db.getAllDownloadedRoutes();
+
+  static double? _toDouble(dynamic v) {
+    if (v is num) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    return null;
+  }
+
+  static String? _nonEmpty(dynamic v) {
+    final str = v?.toString().trim();
+    return (str == null || str.isEmpty) ? null : str;
+  }
 }

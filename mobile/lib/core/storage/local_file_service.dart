@@ -30,6 +30,17 @@ class LocalFileService {
     return targetPath;
   }
 
+  /// Borra solo los archivos indicados (p. ej. los panoramas de una ruta).
+  Future<void> deletePanoramaFiles(Iterable<String> paths) async {
+    for (final path in paths) {
+      if (path.isEmpty) continue;
+      try {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
   Future<void> deleteOfflinePanoramas() async {
     final appDir = await getApplicationDocumentsDirectory();
     final panoramasDir = Directory(p.join(appDir.path, 'offline_panoramas'));

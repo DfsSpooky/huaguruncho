@@ -23,7 +23,8 @@ class RouteOfflinePackageView(APIView):
             return Response({'detail': 'Ruta no encontrada o inactiva.'}, status=status.HTTP_404_NOT_FOUND)
 
         package = getattr(route, 'offline_package', None)
-        if not package or not package.is_published:
+        # Regenerar también si la ruta (escenas, hotspots, POIs) cambió después del último manifiesto
+        if not package or not package.is_published or package.updated_at < route.updated_at:
             package = update_or_create_offline_package(route, request)
 
         serializer = OfflinePackageSerializer(package)

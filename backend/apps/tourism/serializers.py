@@ -132,7 +132,7 @@ class PointOfInterestSerializer(serializers.ModelSerializer):
 
 class RouteListSerializer(serializers.ModelSerializer):
     difficulty_display = serializers.CharField(source='get_difficulty_display', read_only=True)
-    scenes_count = serializers.IntegerField(source='scenes.count', read_only=True)
+    scenes_count = serializers.SerializerMethodField()
     cover_image_url = serializers.SerializerMethodField()
     gpx_file_url = serializers.SerializerMethodField()
 
@@ -159,6 +159,18 @@ class RouteListSerializer(serializers.ModelSerializer):
             'scenes_count',
         )
 
+    @staticmethod
+    def _active_scenes(obj):
+        # Reutiliza el prefetch de la vista si existe; si no, filtra en BD
+        prefetched = getattr(obj, '_prefetched_objects_cache', {}).get('scenes')
+        if prefetched is not None:
+            return [s for s in prefetched if s.is_active]
+        return list(obj.scenes.filter(is_active=True).prefetch_related('hotspots'))
+
+    @extend_schema_field(serializers.IntegerField())
+    def get_scenes_count(self, obj):
+        return len(self._active_scenes(obj))
+
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_cover_image_url(self, obj):
         request = self.context.get('request')
@@ -175,11 +187,15 @@ class RouteListSerializer(serializers.ModelSerializer):
 
 
 class RouteDetailSerializer(RouteListSerializer):
-    scenes = TourSceneSerializer(many=True, read_only=True)
+    scenes = serializers.SerializerMethodField()
     points_of_interest = PointOfInterestSerializer(many=True, read_only=True)
 
     class Meta(RouteListSerializer.Meta):
         fields = RouteListSerializer.Meta.fields + ('scenes', 'points_of_interest', 'geojson_track', 'elevation_profile')
+
+    @extend_schema_field(TourSceneSerializer(many=True))
+    def get_scenes(self, obj):
+        return TourSceneSerializer(self._active_scenes(obj), many=True, context=self.context).data
 
 
 class SafetyRecommendationSerializer(serializers.ModelSerializer):

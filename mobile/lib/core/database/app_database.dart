@@ -31,6 +31,11 @@ class LocalScenes extends Table {
   RealColumn get latitude => real().nullable()();
   RealColumn get longitude => real().nullable()();
   IntColumn get sequence => integer().withDefault(const Constant(1))();
+  // v3: orientación y altitud de la escena (paridad con la API en vivo)
+  IntColumn get altitudeMasl => integer().nullable()();
+  RealColumn get heading => real().withDefault(const Constant(0.0))();
+  RealColumn get initialYaw => real().withDefault(const Constant(0.0))();
+  RealColumn get initialPitch => real().withDefault(const Constant(0.0))();
 }
 
 class LocalHotspots extends Table {
@@ -43,6 +48,12 @@ class LocalHotspots extends Table {
   RealColumn get pitch => real().withDefault(const Constant(0.0))();
   TextColumn get title => text()();
   TextColumn get content => text().withDefault(const Constant(''))();
+  // v3: ángulo de llegada, multimedia e icono (paridad con la API en vivo)
+  RealColumn get targetYaw => real().nullable()();
+  RealColumn get targetPitch => real().nullable()();
+  TextColumn get mediaImageUrl => text().nullable()();
+  TextColumn get audioUrl => text().nullable()();
+  TextColumn get icon => text().nullable()();
 }
 
 class PendingReports extends Table {
@@ -133,7 +144,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +154,17 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.createTable(localCheckpointRegistrations);
+      }
+      if (from < 3) {
+        await m.addColumn(localScenes, localScenes.altitudeMasl);
+        await m.addColumn(localScenes, localScenes.heading);
+        await m.addColumn(localScenes, localScenes.initialYaw);
+        await m.addColumn(localScenes, localScenes.initialPitch);
+        await m.addColumn(localHotspots, localHotspots.targetYaw);
+        await m.addColumn(localHotspots, localHotspots.targetPitch);
+        await m.addColumn(localHotspots, localHotspots.mediaImageUrl);
+        await m.addColumn(localHotspots, localHotspots.audioUrl);
+        await m.addColumn(localHotspots, localHotspots.icon);
       }
     },
   );
@@ -154,8 +176,36 @@ class AppDatabase extends _$AppDatabase {
   Future<LocalRoute?> getRouteByUuid(String uuid) =>
       (select(localRoutes)..where((tbl) => tbl.serverUuid.equals(uuid))).getSingleOrNull();
 
+  // Upsert por serverUuid (columna UNIQUE): insertOnConflictUpdate solo cubre
+  // conflictos en la PK autoincremental y fallaba al re-descargar una ruta.
   Future<int> insertOrUpdateRoute(LocalRoutesCompanion route) =>
-      into(localRoutes).insertOnConflictUpdate(route);
+      into(localRoutes).insert(
+        route,
+        onConflict: DoUpdate((_) => route, target: [localRoutes.serverUuid]),
+      );
+
+  /// Reemplaza atómicamente escenas y hotspots de una ruta descargada, para que
+  /// lo eliminado en el servidor también desaparezca del dispositivo.
+  Future<void> replaceRouteContent({
+    required LocalRoutesCompanion route,
+    required List<LocalScenesCompanion> scenes,
+    required List<LocalHotspotsCompanion> hotspots,
+  }) {
+    final routeUuid = route.serverUuid.value;
+    return transaction(() async {
+      await insertOrUpdateRoute(route);
+      await (delete(localHotspots)..where((tbl) => tbl.sourceSceneUuid.isInQuery(
+        selectOnly(localScenes)..addColumns([localScenes.serverUuid])..where(localScenes.routeServerUuid.equals(routeUuid))
+      ))).go();
+      await (delete(localScenes)..where((tbl) => tbl.routeServerUuid.equals(routeUuid))).go();
+      for (final scene in scenes) {
+        await insertOrUpdateScene(scene);
+      }
+      for (final hotspot in hotspots) {
+        await insertOrUpdateHotspot(hotspot);
+      }
+    });
+  }
 
   Future<int> deleteRouteAndContent(String routeUuid) async {
     await (delete(localHotspots)..where((tbl) => tbl.sourceSceneUuid.isInQuery(
@@ -176,10 +226,16 @@ class AppDatabase extends _$AppDatabase {
       (select(localHotspots)..where((tbl) => tbl.sourceSceneUuid.equals(sceneUuid))).get();
 
   Future<int> insertOrUpdateScene(LocalScenesCompanion scene) =>
-      into(localScenes).insertOnConflictUpdate(scene);
+      into(localScenes).insert(
+        scene,
+        onConflict: DoUpdate((_) => scene, target: [localScenes.serverUuid]),
+      );
 
   Future<int> insertOrUpdateHotspot(LocalHotspotsCompanion hotspot) =>
-      into(localHotspots).insertOnConflictUpdate(hotspot);
+      into(localHotspots).insert(
+        hotspot,
+        onConflict: DoUpdate((_) => hotspot, target: [localHotspots.serverUuid]),
+      );
 
   // Pending Reports Queries
   Stream<List<PendingReport>> watchAllReports() =>
@@ -214,12 +270,14 @@ class AppDatabase extends _$AppDatabase {
   Future<List<SafetyChecklist>> getChecklist() => select(safetyChecklists).get();
 
   Future<void> toggleChecklistItem(String key, bool isChecked) {
-    return into(safetyChecklists).insertOnConflictUpdate(
-      SafetyChecklistsCompanion(
-        recommendationKey: Value(key),
-        isChecked: Value(isChecked),
-        updatedAt: Value(DateTime.now()),
-      ),
+    final entry = SafetyChecklistsCompanion(
+      recommendationKey: Value(key),
+      isChecked: Value(isChecked),
+      updatedAt: Value(DateTime.now()),
+    );
+    return into(safetyChecklists).insert(
+      entry,
+      onConflict: DoUpdate((_) => entry, target: [safetyChecklists.recommendationKey]),
     );
   }
 
