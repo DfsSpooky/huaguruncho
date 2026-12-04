@@ -610,11 +610,28 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
   }
 
   void _onHotspotTapped(HotspotModel hotspot, List<SceneModel> allScenes) {
-    showDialog(
-      context: context,
-      builder: (ctx) => HotspotDialog(
-        hotspot: hotspot,
-        onNavigate: hotspot.isNavigation
+    final currentScene = allScenes.firstWhere(
+      (s) => s.uuid == hotspot.sourceSceneUuid,
+      orElse: () => allScenes[_currentSceneIndex.clamp(0, allScenes.length - 1)],
+    );
+    final sceneLabel = [
+      currentScene.title,
+      if (currentScene.altitudeMasl != null && !currentScene.title.contains('${currentScene.altitudeMasl}'))
+        '${currentScene.altitudeMasl} m',
+    ].join(' · ');
+    String? targetTitle;
+    if (hotspot.isNavigation) {
+      for (final s in allScenes) {
+        if (s.uuid == hotspot.targetSceneUuid) targetTitle = s.title;
+      }
+    }
+
+    HotspotSheet.show(
+      context,
+      hotspot: hotspot,
+      sceneLabel: sceneLabel,
+      targetSceneTitle: targetTitle,
+      onNavigate: hotspot.isNavigation
             ? () {
                 final targetIndex = allScenes.indexWhere((s) => s.uuid == hotspot.targetSceneUuid);
                 if (targetIndex != -1) {
@@ -630,7 +647,6 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
                 }
               }
             : null,
-      ),
     );
   }
 
