@@ -17,7 +17,7 @@
   </div>
   <button type="button"
           class="btn-delete-scene"
-          title="Eliminar hito 360°"
+          data-tip="Eliminar parada" data-tip-desc="Borra esta parada y sus puntos"
           hx-post="{% url 'admin:tourism_route_delete_scene' route.id sc.uuid %}"
           hx-target="#scene-card-{{ sc.uuid }}"
           hx-swap="outerHTML swap:200ms"

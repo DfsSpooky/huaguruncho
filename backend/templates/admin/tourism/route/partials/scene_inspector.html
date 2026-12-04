@@ -6,7 +6,7 @@
       <div class="inspector-eyebrow">Parada {{ scene.sequence }}</div>
       <h4 class="inspector-title">{{ scene.title }}</h4>
     </div>
-    <span class="inspector-alt-chip {% if not scene.altitude_masl %}is-empty{% endif %}" title="Altitud de la parada">
+    <span class="inspector-alt-chip {% if not scene.altitude_masl %}is-empty{% endif %}" data-tip="Altitud" data-tip-desc="Metros sobre el nivel del mar">
       {% if scene.altitude_masl %}⛰️ {{ scene.altitude_masl }} m{% else %}Sin altitud{% endif %}
     </span>
   </div>
@@ -97,7 +97,7 @@
   <div class="insp-hotspots">
     <div class="insp-hotspots-head">
       <span>Puntos en esta foto ({{ scene.hotspots.count }})</span>
-      <button type="button" class="insp-btn" onclick="addHotspotAtCenterView()" title="Añadir un punto en el centro de la vista actual">+ Añadir</button>
+      <button type="button" class="insp-btn" onclick="addHotspotAtCenterView()" data-tip="Añadir punto" data-tip-desc="Crea un punto en el centro de la vista actual">+ Añadir</button>
     </div>
 
     <div id="hotspots-list-container" class="insp-hotspot-list">
@@ -105,13 +105,13 @@
       <div class="insp-hotspot" data-hotspot-row="{{ h.uuid }}" data-hotspot-id="{{ h.id }}"
            data-delete-url="{% url 'admin:tourism_route_delete_hotspot' route.id h.id %}">
         <span class="insp-hotspot-icon">{% if h.type == 'navigation' %}➔{% elif h.type == 'photo_poi' %}📷{% elif h.type == 'audio_guide' %}🎧{% elif h.type == 'warning' %}⚠️{% else %}ℹ️{% endif %}</span>
-        <button type="button" class="insp-hotspot-body" onclick="StudioPlus.lookAtHotspot('{{ h.uuid }}')" title="Mirar hacia este punto en el 360°">
+        <button type="button" class="insp-hotspot-body" onclick="StudioPlus.lookAtHotspot('{{ h.uuid }}')" data-tip="Mirar aquí" data-tip-desc="Gira el 360° hacia este punto">
           <span class="insp-hotspot-title">{{ h.title }}</span>
           <span class="insp-hotspot-sub">
             {% if h.type == 'navigation' %}{% if h.target_scene %}Lleva a: {{ h.target_scene.title }}{% else %}⚠ Sin destino{% endif %}{% elif h.type == 'photo_poi' %}{% if h.media_image %}Foto lista{% else %}⚠ Falta la foto{% endif %}{% elif h.type == 'audio_guide' %}{% if h.audio_url %}Audio listo{% else %}⚠ Falta el audio{% endif %}{% else %}{{ h.get_type_display }}{% endif %}
           </span>
         </button>
-        <button type="button" class="insp-hotspot-del" onclick="StudioPlus.deleteHotspot(this)" title="Eliminar (se puede deshacer)">✕</button>
+        <button type="button" class="insp-hotspot-del" onclick="StudioPlus.deleteHotspot(this)" data-tip="Eliminar punto" data-tip-desc="Se puede deshacer">✕</button>
       </div>
       {% empty %}
       <div class="insp-empty">

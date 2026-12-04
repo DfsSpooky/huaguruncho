@@ -328,3 +328,38 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   #panorama-viewer.pano-enter, .sp-confetti i, .coach-spot, .coach-card { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------------------------------------------------
+   Tooltips del Studio (nombre + qué hace)
+   --------------------------------------------------------------- */
+.sp-tip {
+  position: fixed;
+  z-index: 10050;
+  max-width: 260px;
+  padding: 7px 10px 8px;
+  border-radius: 8px;
+  background: #202124;
+  color: #fff;
+  font: 400 12px/1.35 'Google Sans', Roboto, system-ui, sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.sp-tip.is-above { transform: translateY(3px); }
+.sp-tip.is-visible { opacity: 1; transform: none; }
+.sp-tip b { display: block; font-weight: 600; font-size: 12.5px; }
+.sp-tip span { display: block; margin-top: 2px; color: #c4c7c5; }
+.sp-tip::after {
+  content: '';
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  width: 8px; height: 8px;
+  margin-left: -4px;
+  background: #202124;
+  transform: rotate(45deg);
+}
+.sp-tip.is-below::after { top: -4px; }
+.sp-tip.is-above::after { bottom: -4px; }
+@media (prefers-reduced-motion: reduce) { .sp-tip { transition: none; transform: none; } }

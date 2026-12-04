@@ -668,11 +668,11 @@
       var tools = el('div', 'sp-list-tools');
       var up = el('button', 'sp-btn sp-btn-primary', '⬆ Subir fotos 360°');
       up.type = 'button';
-      up.title = 'Sube varias fotos a la vez: se ubican solas con su GPS';
+      up.setAttribute('data-tip-desc', 'Sube varias fotos a la vez: se ubican solas con su GPS');
       up.onclick = pickPhotos;
       var order = el('button', 'sp-btn', '↕ Ordenar por sendero');
       order.type = 'button';
-      order.title = 'Ordena las paradas según su posición a lo largo del GPX';
+      order.setAttribute('data-tip-desc', 'Ordena las paradas según su posición a lo largo del GPX');
       order.onclick = autoOrder;
       tools.appendChild(up);
       tools.appendChild(order);
@@ -1069,7 +1069,8 @@
     btn.classList.toggle('is-published', published);
     btn.classList.toggle('btn-google-primary', !published);
     btn.innerHTML = published ? '✓ <span class="btn-label">Publicada</span>' : '🚀 <span class="btn-label">Publicar</span>';
-    btn.title = published ? 'Visible en la app móvil. Pulsa para pasarla a borrador.' : 'Borrador: no se ve en la app. Pulsa para publicarla.';
+    btn.setAttribute('data-tip', published ? 'Publicada' : 'Borrador');
+    btn.setAttribute('data-tip-desc', published ? 'Visible en la app móvil. Pulsa para pasarla a borrador.' : 'No se ve en la app. Pulsa para publicarla.');
   }
 
   function togglePublish() {
@@ -1282,6 +1283,103 @@
     if (id === 'scenes-list-container') decorateList();
     if (id === 'scene-inspector-panel') noteState('idle');
   });
+
+  // ------------------------------------------------------------------
+  // Tooltips: nombre + qué hace, para botones que solo muestran un icono
+  // ------------------------------------------------------------------
+  // Controles que crean Leaflet / Pannellum (vienen sin texto o en inglés)
+  var TIP_SELECTORS = [
+    ['.leaflet-control-zoom-in', 'Acercar mapa', 'También con la rueda del ratón'],
+    ['.leaflet-control-zoom-out', 'Alejar mapa', 'También con la rueda del ratón'],
+    ['.pnlm-zoom-in', 'Acercar 360°', 'También con la rueda del ratón'],
+    ['.pnlm-zoom-out', 'Alejar 360°', 'También con la rueda del ratón'],
+    ['.pnlm-fullscreen-toggle-button', 'Pantalla completa', 'Ver la foto 360° a pantalla completa'],
+    ['.pnlm-orientation-button', 'Usar giroscopio', 'Mover la vista con el movimiento del dispositivo'],
+    ['.pnlm-compass', 'Brújula', 'Indica dónde está el norte en esta foto. Si no coincide, usa «Calibrar» en el inspector'],
+    ['.stepper-progress', 'Progreso', 'Pasos completados para dejar lista la ruta'],
+    ['.stepper-step', null, 'Toca para ver qué falta y hacerlo con un clic'],
+    ['.phone-bottombar [data-dir="-1"]', 'Parada anterior'],
+    ['.phone-bottombar [data-dir="1"]', 'Parada siguiente']
+  ];
+  var tipEl = el('div', 'sp-tip');
+  tipEl.setAttribute('role', 'tooltip');
+  tipEl.id = 'sp-tooltip';
+  document.body.appendChild(tipEl);
+  var tipTarget = null, tipTimer = null, tipLastHide = 0;
+
+  function tipFor(node) {
+    if (!node || node.nodeType !== 1 || node.closest('[data-hotspot-uuid], .leaflet-marker-icon')) return null;
+    var host = node.closest('[data-tip], [data-tip-desc], [title], ' + TIP_SELECTORS.map(function (t) { return t[0]; }).join(', '));
+    if (!host || host === document.body || host.closest('.sp-tip')) return null;
+    // Un title nativo se convierte en data-tip para no mostrar dos tooltips
+    if (host.hasAttribute('title')) {
+      var t = host.getAttribute('title');
+      host.removeAttribute('title');
+      if (t) host.setAttribute('data-tip', t);
+    }
+    var title = host.getAttribute('data-tip');
+    var desc = host.getAttribute('data-tip-desc');
+    // Los textos propios en español mandan sobre los de Leaflet / Pannellum
+    for (var i = 0; i < TIP_SELECTORS.length; i++) {
+      if (host.matches(TIP_SELECTORS[i][0])) {
+        title = TIP_SELECTORS[i][1] || title || (host.getAttribute('aria-label') || '').trim();
+        desc = TIP_SELECTORS[i][2] || desc;
+        break;
+      }
+    }
+    var visible = (host.innerText || '').replace(/\s+/g, ' ').trim();
+    if (!title && desc) title = visible || host.getAttribute('aria-label');
+    if (!title) return null;
+    // Si el botón ya muestra exactamente ese texto y no hay descripción, no hace falta tooltip
+    if (!desc && visible && visible.toLowerCase().indexOf(title.toLowerCase()) >= 0) return null;
+    return { host: host, title: title, desc: desc };
+  }
+
+  function showTip(info) {
+    tipTarget = info.host;
+    tipEl.innerHTML = '<b></b>' + (info.desc ? '<span></span>' : '');
+    tipEl.firstChild.textContent = info.title;
+    if (info.desc) tipEl.lastChild.textContent = info.desc;
+    tipEl.className = 'sp-tip';
+    var r = info.host.getBoundingClientRect();
+    var tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    var below = r.bottom + 8 + th < window.innerHeight - 8;
+    var top = below ? r.bottom + 8 : r.top - th - 8;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+    tipEl.style.top = Math.max(8, top) + 'px';
+    tipEl.style.left = left + 'px';
+    tipEl.style.setProperty('--arrow-x', Math.min(Math.max(12, r.left + r.width / 2 - left), tw - 12) + 'px');
+    tipEl.classList.add(below ? 'is-below' : 'is-above', 'is-visible');
+    info.host.setAttribute('aria-describedby', 'sp-tooltip');
+  }
+  function hideTip() {
+    clearTimeout(tipTimer);
+    if (tipTarget) { tipTarget.removeAttribute('aria-describedby'); tipLastHide = Date.now(); }
+    tipTarget = null;
+    tipEl.classList.remove('is-visible');
+  }
+  function scheduleTip(node, immediate) {
+    var info = tipFor(node);
+    if (!info) { if (tipTarget && !(node && tipTarget.contains(node))) hideTip(); return; }
+    if (info.host === tipTarget) return;
+    hideTip();
+    // Rápido si se viene de otro tooltip (al recorrer una barra de botones)
+    var delay = immediate || Date.now() - tipLastHide < 600 ? 60 : 380;
+    tipTimer = setTimeout(function () { if (document.contains(info.host)) showTip(info); }, delay);
+  }
+  document.addEventListener('mouseover', function (evt) { scheduleTip(evt.target); });
+  document.addEventListener('mouseout', function (evt) {
+    if (tipTarget && !(evt.relatedTarget && tipTarget.contains(evt.relatedTarget))) hideTip();
+    else if (!tipTarget) clearTimeout(tipTimer);
+  });
+  document.addEventListener('focusin', function (evt) {
+    if (evt.target.matches && evt.target.matches(':focus-visible')) scheduleTip(evt.target, true);
+  });
+  document.addEventListener('focusout', hideTip);
+  document.addEventListener('mousedown', hideTip, true);
+  document.addEventListener('keydown', function (evt) { if (evt.key === 'Escape') hideTip(); });
+  window.addEventListener('scroll', hideTip, true);
+  window.addEventListener('resize', hideTip);
 
   // ------------------------------------------------------------------
   // API pública

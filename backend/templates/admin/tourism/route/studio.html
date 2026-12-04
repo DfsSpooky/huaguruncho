@@ -1218,7 +1218,7 @@
   <!-- 1. Top Google Command Bar -->
   <div class="google-top-bar">
     <div class="top-bar-left">
-      <a href="{% url 'admin:tourism_route_changelist' %}" class="btn-back-link" title="Volver a lista de rutas">
+      <a href="{% url 'admin:tourism_route_changelist' %}" class="btn-back-link" data-tip="Volver" data-tip-desc="Regresa a la lista de rutas">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
       </a>
       <div class="route-heading">
@@ -1243,7 +1243,7 @@
       <!-- Guardar Recorrido y Sincronización Global -->
       <div class="studio-sync-box">
         <div class="health-wrap">
-          <button type="button" id="studio-health-btn" class="health-pill is-loading" onclick="toggleHealthPanel()" aria-haspopup="true" aria-expanded="false" title="Diagnóstico de la ruta antes de publicarla en la app">
+          <button type="button" id="studio-health-btn" class="health-pill is-loading" onclick="toggleHealthPanel()" aria-haspopup="true" aria-expanded="false" data-tip="Salud de la ruta" data-tip-desc="Revisa errores y avisos antes de publicar en la app">
             <span class="health-icon">🩺</span><span class="health-label">Revisando…</span>
           </button>
           <div id="studio-health-panel" class="health-panel" role="dialog" aria-label="Salud de la ruta" hidden>
@@ -1252,7 +1252,7 @@
                 <div class="health-panel-title">Salud de la ruta</div>
                 <div id="health-panel-summary" class="health-panel-summary">Revisando…</div>
               </div>
-              <button type="button" class="health-close" onclick="toggleHealthPanel(false)" title="Cerrar">✕</button>
+              <button type="button" class="health-close" onclick="toggleHealthPanel(false)" data-tip="Cerrar">✕</button>
             </div>
             <button type="button" id="health-fill-alt-btn" class="health-fill-btn" onclick="fillAltitudesFromGpx()" hidden>
               ⛰️ <span>Completar altitudes desde el GPX</span>
@@ -1260,14 +1260,14 @@
             <ul id="health-issue-list" class="health-issue-list"></ul>
           </div>
         </div>
-        <span id="studio-global-status" class="sync-pill is-synced" role="status" aria-live="polite" title="Todos los cambios están guardados y sincronizados con la app móvil">
+        <span id="studio-global-status" class="sync-pill is-synced" role="status" aria-live="polite" data-tip="Sincronizado" data-tip-desc="Todos los cambios están guardados y sincronizados con la app móvil">
           <span class="status-dot"></span><span class="sync-label">Sincronizado</span>
         </span>
         <button type="button" id="studio-publish-btn"
                 class="btn-google btn-save {% if route.is_active %}is-published{% else %}btn-google-primary{% endif %}"
                 data-published="{{ route.is_active|yesno:'true,false' }}"
                 onclick="StudioPlus.togglePublish()"
-                title="{% if route.is_active %}Visible en la app móvil. Pulsa para pasarla a borrador.{% else %}Borrador: no se ve en la app. Pulsa para publicarla.{% endif %}">
+                data-tip="{% if route.is_active %}Publicada{% else %}Borrador{% endif %}" data-tip-desc="{% if route.is_active %}Visible en la app móvil. Pulsa para pasarla a borrador.{% else %}No se ve en la app. Pulsa para publicarla.{% endif %}">
           {% if route.is_active %}✓ <span class="btn-label">Publicada</span>{% else %}🚀 <span class="btn-label">Publicar</span>{% endif %}
         </button>
       </div>
@@ -1275,9 +1275,9 @@
 
       <!-- Segmented View Mode -->
       <div class="segmented-control">
-        <button id="mode-split-btn" class="segmented-btn active" onclick="setViewMode('split')">🌓 Dividido</button>
-        <button id="mode-map-btn" class="segmented-btn" onclick="setViewMode('map')">🛰️ Mapa</button>
-        <button id="mode-pano-btn" class="segmented-btn" onclick="setViewMode('pano')">🌐 360°</button>
+        <button id="mode-split-btn" class="segmented-btn active" onclick="setViewMode('split')" data-tip="Vista dividida" data-tip-desc="Mapa y 360° lado a lado">🌓 Dividido</button>
+        <button id="mode-map-btn" class="segmented-btn" onclick="setViewMode('map')" data-tip="Solo mapa" data-tip-desc="El mapa ocupa todo el espacio">🛰️ Mapa</button>
+        <button id="mode-pano-btn" class="segmented-btn" onclick="setViewMode('pano')" data-tip="Solo 360°" data-tip-desc="La foto 360° ocupa todo el espacio">🌐 360°</button>
       </div>
 
       <!-- Auto-Generar Nodos GPX -->
@@ -1287,7 +1287,7 @@
         hx-target="#scenes-list-container"
         hx-swap="innerHTML"
         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-        title="Auto-Generar Nodos 360° desde el GPX"
+        data-tip="Auto-generar paradas" data-tip-desc="Crea paradas 360° a lo largo del sendero GPX"
         hx-on::after-request="if (event.detail.successful) { window.syncStudioState({ showToastMsg: '⚡ Nodos 360° generados y sincronizados' }); }"
         onclick="showToast('⚡ Generando y enlazando nodos 360° a lo largo del sendero GPX...')">
         ⚡ <span class="btn-label">Auto-Generar Nodos</span>
@@ -1300,34 +1300,34 @@
         hx-target="#scenes-list-container"
         hx-swap="innerHTML"
         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-        title="Enlazar Nodos en cadena Street View"
+        data-tip="Enlazar paradas" data-tip-desc="Conecta cada parada con la anterior y la siguiente, con flechas orientadas por GPS"
         hx-on::after-request="if (event.detail.successful) { window.syncStudioState({ refreshHotspots: true, showToastMsg: '🔗 Enlaces Street View sincronizados' }); }"
         onclick="showToast('🔗 Conectando nodos en cadena Street View...')">
         🔗 <span class="btn-label">Enlazar Nodos</span>
       </button>
 
       <!-- Simulador de Recorrido Virtual -->
-      <button class="btn-google" onclick="startVirtualTourSimulator()" title="Simular Recorrido">
+      <button class="btn-google" onclick="startVirtualTourSimulator()" data-tip="Simular recorrido" data-tip-desc="Reproduce el recorrido parada por parada, como un visitante">
         🚶 <span class="btn-label">Simular Recorrido</span>
       </button>
 
       <!-- Subir Nuevo GPX -->
-      <button class="btn-google" onclick="openGpxModal()" title="Reemplazar GPX">
+      <button class="btn-google" onclick="openGpxModal()" data-tip="Reemplazar GPX" data-tip-desc="Sube un nuevo archivo .gpx del sendero">
         📂 <span class="btn-label">Reemplazar GPX</span>
       </button>
 
       <!-- Vista previa como en el celular -->
-      <button type="button" class="btn-google" onclick="StudioPlus.openPhonePreview()" title="Vista previa en el celular">
+      <button type="button" class="btn-google" onclick="StudioPlus.openPhonePreview()" data-tip="Vista celular" data-tip-desc="Mira cómo se verá la ruta en la app móvil">
         📱 <span class="btn-label">Vista celular</span>
       </button>
 
       <!-- Ayuda / recorrido guiado -->
-      <button type="button" class="btn-google" onclick="StudioPlus.startCoachTour(true)" title="Ver la guía rápida del Studio">
+      <button type="button" class="btn-google" onclick="StudioPlus.startCoachTour(true)" data-tip="Ayuda" data-tip-desc="Vuelve a ver la guía rápida del Studio">
         ❔ <span class="btn-label">Ayuda</span>
       </button>
 
       <!-- Exportar PDF -->
-      <a href="{% url 'admin:tourism_route_export_pdf' route.id %}" target="_blank" class="btn-google" title="Descargar Ficha Técnica">
+      <a href="{% url 'admin:tourism_route_export_pdf' route.id %}" target="_blank" class="btn-google" data-tip="Ficha técnica (PDF)" data-tip-desc="Descarga la ficha de la ruta para imprimir">
         📄 <span class="btn-label">Ficha Técnica</span>
       </a>
     </div>
@@ -1340,7 +1340,7 @@
     <div class="sidebar-scenes-panel">
       <div class="sidebar-scenes-header">
         <h3>Paradas 360° (<span id="scenes-count-badge">{{ scenes.count }}</span>)</h3>
-        <button class="btn-google" style="padding: 4px 10px; font-size: 11.5px;" onclick="openNewSceneModal()">
+        <button class="btn-google" style="padding: 4px 10px; font-size: 11.5px;" onclick="openNewSceneModal()" data-tip="Añadir parada" data-tip-desc="Crea una parada 360° nueva a mano">
           + Añadir
         </button>
       </div>
@@ -1359,16 +1359,16 @@
           
           <!-- Floating Map Layer Switcher Dock -->
           <div class="google-map-layer-dock">
-            <button id="layer-hybrid-btn" class="map-layer-pill active" onclick="switchMapLayer('google-hybrid')" title="Google Híbrido (satélite + etiquetas)">
+            <button id="layer-hybrid-btn" class="map-layer-pill active" onclick="switchMapLayer('google-hybrid')" data-tip="Satélite" data-tip-desc="Foto satelital con nombres de lugares">
               <span class="pill-icon">🛰️</span><span class="pill-label">Satélite</span>
             </button>
-            <button id="layer-terrain-btn" class="map-layer-pill" onclick="switchMapLayer('google-terrain')" title="Google Relieve">
+            <button id="layer-terrain-btn" class="map-layer-pill" onclick="switchMapLayer('google-terrain')" data-tip="Relieve" data-tip-desc="Mapa con sombras de montañas y valles">
               <span class="pill-icon">🏔️</span><span class="pill-label">Relieve</span>
             </button>
-            <button id="layer-osm-btn" class="map-layer-pill" onclick="switchMapLayer('osm')" title="OpenStreetMap">
+            <button id="layer-osm-btn" class="map-layer-pill" onclick="switchMapLayer('osm')" data-tip="Calles" data-tip-desc="Mapa de calles y caminos (OpenStreetMap)">
               <span class="pill-icon">🗺️</span><span class="pill-label">Calles</span>
             </button>
-            <button id="layer-topo-btn" class="map-layer-pill" onclick="switchMapLayer('opentopo')" title="Mapa topográfico (curvas de nivel)">
+            <button id="layer-topo-btn" class="map-layer-pill" onclick="switchMapLayer('opentopo')" data-tip="Topográfico" data-tip-desc="Mapa con curvas de nivel">
               <span class="pill-icon">📐</span><span class="pill-label">Topo</span>
             </button>
           </div>
@@ -1377,7 +1377,7 @@
           <div id="map-view"></div>
 
           <!-- Live GPS Coordinate HUD -->
-          <div id="map-coords-hud" class="google-gps-hud" title="Coordenadas del cursor sobre el mapa">
+          <div id="map-coords-hud" class="google-gps-hud" data-tip="Coordenadas" data-tip-desc="Latitud y longitud del punto bajo el cursor">
             <span class="gps-hud-icon">📍</span><span><strong id="hud-lat">-10.5489</strong>, <strong id="hud-lng">-75.9541</strong></span>
           </div>
         </div>
@@ -1392,19 +1392,19 @@
           <div id="placement-hud-banner" class="placement-hud-pill">
             <span class="hud-radar-dot"></span>
             <span class="hud-text"><b>Modo Colocación Activo:</b> Haz clic en el 360° para fijar la foto</span>
-            <button type="button" class="hud-cancel-pill" onclick="toggleAddHotspotMode(false)" title="Cancelar colocación">
+            <button type="button" class="hud-cancel-pill" onclick="toggleAddHotspotMode(false)" data-tip="Cancelar" data-tip-desc="Sale del modo colocación (Esc)">
               ✕ Cancelar
             </button>
           </div>
 
           <div class="pano-bottom-tools">
-            <button class="pano-tool" onclick="setCurrentViewAsInitialHeading()" title="Fijar ángulo de vista inicial al entrar a esta foto">
+            <button class="pano-tool" onclick="setCurrentViewAsInitialHeading()" data-tip="Fijar vista inicial" data-tip-desc="Lo que ves ahora será lo primero que verá el visitante al llegar a esta parada">
               <span class="pill-icon">🧭</span><span class="pill-label">Fijar inicio</span>
             </button>
-            <button class="pano-tool pano-tool-accent" onclick="addHotspotAtCenterView('photo_poi')" title="Gira la foto al elemento deseado y pulsa para agregar una foto aquí">
+            <button class="pano-tool pano-tool-accent" onclick="addHotspotAtCenterView('photo_poi')" data-tip="Foto aquí" data-tip-desc="Añade una foto en el centro de la vista actual">
               <span class="pill-icon">📷</span><span class="pill-label">Foto / POI aquí</span>
             </button>
-            <button id="add-hotspot-mode-btn" class="pano-tool pano-tool-primary" onclick="toggleAddHotspotMode()" title="Hacer clic libremente en cualquier punto del 360">
+            <button id="add-hotspot-mode-btn" class="pano-tool pano-tool-primary" onclick="toggleAddHotspotMode()" data-tip="Colocar punto" data-tip-desc="Activa el modo para hacer clic en cualquier lugar del 360° y añadir un punto">
               <span class="pill-icon">🎯</span><span class="pill-label">Colocar punto</span>
             </button>
           </div>
@@ -2627,7 +2627,9 @@
     if (!el || !cfg) return;
     el.classList.remove('is-synced', 'is-syncing', 'is-error', 'is-dirty');
     el.classList.add('is-' + state);
-    el.title = cfg.title;
+    el.removeAttribute('title');
+    el.setAttribute('data-tip', cfg.label);
+    el.setAttribute('data-tip-desc', cfg.title);
     var label = el.querySelector('.sync-label');
     if (label) label.textContent = cfg.label;
   };
