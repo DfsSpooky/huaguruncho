@@ -19,6 +19,10 @@
 <!-- HTMX Core -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/htmx/1.9.12/htmx.min.js"></script>
 
+<!-- Studio interactivo: asistente, mapa↔360, autoguardado, arrastrar y soltar -->
+<link rel="stylesheet" href="{% static 'tourism/studio/studio-plus.css' %}" />
+<script src="{% static 'tourism/studio/studio-plus.js' %}" defer></script>
+
 <!-- Google Font: Roboto & Inter -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1259,8 +1263,12 @@
         <span id="studio-global-status" class="sync-pill is-synced" role="status" aria-live="polite" title="Todos los cambios están guardados y sincronizados con la app móvil">
           <span class="status-dot"></span><span class="sync-label">Sincronizado</span>
         </span>
-        <button type="button" class="btn-google btn-google-primary btn-save" onclick="handleGlobalSaveAndSync()" title="Guardar todos los cambios del recorrido y sincronizar">
-          💾 <span class="btn-label">Guardar</span>
+        <button type="button" id="studio-publish-btn"
+                class="btn-google btn-save {% if route.is_active %}is-published{% else %}btn-google-primary{% endif %}"
+                data-published="{{ route.is_active|yesno:'true,false' }}"
+                onclick="StudioPlus.togglePublish()"
+                title="{% if route.is_active %}Visible en la app móvil. Pulsa para pasarla a borrador.{% else %}Borrador: no se ve en la app. Pulsa para publicarla.{% endif %}">
+          {% if route.is_active %}✓ <span class="btn-label">Publicada</span>{% else %}🚀 <span class="btn-label">Publicar</span>{% endif %}
         </button>
       </div>
       <span class="toolbar-divider" aria-hidden="true"></span>
@@ -1308,6 +1316,16 @@
         📂 <span class="btn-label">Reemplazar GPX</span>
       </button>
 
+      <!-- Vista previa como en el celular -->
+      <button type="button" class="btn-google" onclick="StudioPlus.openPhonePreview()" title="Vista previa en el celular">
+        📱 <span class="btn-label">Vista celular</span>
+      </button>
+
+      <!-- Ayuda / recorrido guiado -->
+      <button type="button" class="btn-google" onclick="StudioPlus.startCoachTour(true)" title="Ver la guía rápida del Studio">
+        ❔ <span class="btn-label">Ayuda</span>
+      </button>
+
       <!-- Exportar PDF -->
       <a href="{% url 'admin:tourism_route_export_pdf' route.id %}" target="_blank" class="btn-google" title="Descargar Ficha Técnica">
         📄 <span class="btn-label">Ficha Técnica</span>
@@ -1321,7 +1339,7 @@
     <!-- Left Scenes List Sidebar -->
     <div class="sidebar-scenes-panel">
       <div class="sidebar-scenes-header">
-        <h3>Hitos 360° (<span id="scenes-count-badge">{{ scenes.count }}</span>)</h3>
+        <h3>Paradas 360° (<span id="scenes-count-badge">{{ scenes.count }}</span>)</h3>
         <button class="btn-google" style="padding: 4px 10px; font-size: 11.5px;" onclick="openNewSceneModal()">
           + Añadir
         </button>
@@ -1567,7 +1585,7 @@
 
         <!-- Grupo Navegación: Hito Destino y Ángulo de Entrada -->
         <div id="target-scene-group" class="google-input-group" style="display: none;">
-          <label>Hito Destino al pulsar:</label>
+          <label>Al pulsar, lleva a la parada:</label>
           <select name="target_scene_uuid">
             {% for s in scenes %}
               <option value="{{ s.uuid }}">{{ s.sequence }}. {{ s.title }}</option>
@@ -1811,6 +1829,7 @@
     });
 
     leafletMap.on('click', function(e) {
+      if (window.StudioPlus && window.StudioPlus.onMapClick && window.StudioPlus.onMapClick(e)) return;
       openNewSceneModal(e.latlng.lat, e.latlng.lng);
     });
 
@@ -2135,6 +2154,7 @@
   function renderCustomHotspotDom(hotSpotDiv, args) {
     // 1. Limpiar cualquier nodo previo
     hotSpotDiv.innerHTML = '';
+    if (args.hotspotUuid) hotSpotDiv.setAttribute('data-hotspot-uuid', args.hotspotUuid);
 
     // 2. Icono central nítido
     var iconSpan = document.createElement('span');
@@ -2151,9 +2171,18 @@
     cat.innerText = args.category;
     card.appendChild(cat);
 
+    if (args.thumb) {
+      var thumbImg = document.createElement('img');
+      thumbImg.className = 'hs-card-thumb';
+      thumbImg.src = args.thumb;
+      thumbImg.alt = args.targetTitle || '';
+      thumbImg.loading = 'lazy';
+      card.appendChild(thumbImg);
+    }
+
     var title = document.createElement('div');
     title.className = 'hs-card-title';
-    title.innerText = args.title;
+    title.innerText = args.targetTitle || args.title;
     card.appendChild(title);
 
     if (args.hint) {
@@ -2191,9 +2220,13 @@
 
       var iconChar = isNav ? '➔' : (isPhoto ? '📷' : (h.type === 'audio_guide' ? '🎧' : (h.type === 'warning' ? '⚠️' : 'ℹ️')));
       var categoryName = isNav ? '🔗 Conexión 360°' : (isPhoto ? '📷 Fotografía / POI' : (h.type === 'audio_guide' ? '🎧 Audioguía' : (h.type === 'warning' ? '⚠️ Advertencia' : 'ℹ️ Información')));
-      var hintText = isNav ? 'Clic para trasladarse al siguiente hito' : 'Clic para ver fotografía';
+      var hintText = isNav ? 'Clic para ir · arrastra para mover' : 'Clic para ver · arrastra para mover';
+      var targetScene = isNav && h.target_scene_uuid
+        ? scenesData.find(function(s) { return s.uuid === h.target_scene_uuid; })
+        : null;
 
       return {
+        id: h.uuid,
         pitch: h.pitch,
         yaw: h.yaw,
         cssClass: cssClass,
@@ -2204,7 +2237,10 @@
           title: h.title,
           hint: hintText,
           isNav: isNav,
-          isPhoto: isPhoto
+          isPhoto: isPhoto,
+          hotspotUuid: h.uuid,
+          thumb: targetScene ? (targetScene.thumbnail_url || targetScene.panorama_image_url) : null,
+          targetTitle: targetScene ? (targetScene.sequence + '. ' + targetScene.title) : null
         },
         clickHandlerFunc: function() {
           if (isNav && h.target_scene_uuid) {
@@ -2240,6 +2276,7 @@
         northOffset: scene.heading || 0,
         hotSpots: hotspotsConfig
       });
+      document.dispatchEvent(new CustomEvent('studio:panorama-loaded', { detail: { scene: scene, viewer: panoViewer } }));
 
       // Detección Inteligente de Clic vs Arrastre (Permite girar la cámara libremente)
       var mdX = 0, mdY = 0, mdTime = 0;
@@ -2310,6 +2347,7 @@
     if (card) card.classList.add('active');
 
     loadPanorama(scene, targetYaw, targetPitch);
+    document.dispatchEvent(new CustomEvent('studio:scene-selected', { detail: { scene: scene } }));
 
     if (scene.latitude && scene.longitude && leafletMap) {
       leafletMap.flyTo([scene.latitude, scene.longitude], 15, { duration: 1.2 });
@@ -2577,7 +2615,7 @@
 
   // Indicador de sincronización (pastilla de la barra superior)
   var STUDIO_SYNC_STATES = {
-    dirty:   { label: 'Sin guardar',    title: 'Hay cambios en el hito que aún no se guardaron. Pulsa «Guardar».' },
+    dirty:   { label: 'Guardando…',     title: 'Hay cambios que se están guardando automáticamente' },
     synced:  { label: 'Sincronizado',   title: 'Todos los cambios están guardados y sincronizados con la app móvil' },
     syncing: { label: 'Sincronizando…', title: 'Guardando y sincronizando cambios…' },
     error:   { label: 'Sin sincronizar', title: 'Error de sincronización: revisa tu conexión y vuelve a guardar' }
@@ -2599,8 +2637,8 @@
     options = options || {};
     setStudioSyncStatus('syncing');
 
-    fetch('/api/v1/routes/' + routeUuid + '/studio-data/')
-      .then(function(res) { return res.json(); })
+    return fetch('/admin/tourism/route/' + routePk + '/studio/data/', { credentials: 'same-origin' })
+      .then(function(res) { if (!res.ok) throw new Error(res.status); return res.json(); })
       .then(function(data) {
         scenesData = data.scenes || [];
         poisData = data.points_of_interest || [];
@@ -2667,6 +2705,7 @@
         }
 
         // 5. Estado guardado
+        document.dispatchEvent(new CustomEvent('studio:synced', { detail: { data: data, options: options } }));
         setStudioSyncStatus('synced');
         window.refreshStudioHealth();
         if (options.refreshInspector && activeSceneUuid) {
@@ -2882,6 +2921,44 @@
   }
 
   window.showToast = showToast;
+
+  // API interna para studio-plus.js (asistente, autoguardado, mapa↔360, arrastrar y soltar)
+  window.Studio = {
+    routePk: routePk,
+    routeUuid: routeUuid,
+    csrfToken: csrfToken,
+    get viewer() { return panoViewer; },
+    get map() { return leafletMap; },
+    get scenes() { return scenesData; },
+    get geojsonTrack() { return geojsonTrack; },
+    get activeSceneUuid() { return activeSceneUuid; },
+    get activeScene() {
+      return scenesData.find(function(s) { return s.uuid === activeSceneUuid; }) || null;
+    },
+    get isDirty() { return studioDirty; },
+    setDirty: setStudioDirty,
+    selectScene: selectScene,
+    openScene: function(uuid, targetYaw, targetPitch) {
+      var sc = scenesData.find(function(s) { return s.uuid === uuid; });
+      if (!sc) return false;
+      if (selectScene(uuid, sc.sequence, targetYaw, targetPitch) === false) return false;
+      htmx.ajax('GET', '/admin/tourism/route/' + routePk + '/studio/scene-inspector/' + uuid + '/', {
+        target: '#scene-inspector-panel',
+        swap: 'innerHTML'
+      });
+      return true;
+    },
+    reloadPanorama: function(keepView) {
+      var sc = this.activeScene;
+      if (!sc) return;
+      if (keepView && panoViewer) loadPanorama(sc, panoViewer.getYaw(), panoViewer.getPitch());
+      else loadPanorama(sc);
+    },
+    renderSceneMarkers: function() { renderSceneMarkers(); },
+    sync: function(options) { return window.syncStudioState(options); },
+    showToast: showToast,
+    escapeHtml: escapeHtml
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', startStudio);

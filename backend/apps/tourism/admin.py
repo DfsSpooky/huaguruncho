@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import path, reverse
 from django.utils.html import format_html
 from apps.tourism.utils.gpx_parser import parse_gpx_content
-from .serializers import TourSceneSerializer, PointOfInterestSerializer
+from .serializers import TourSceneSerializer, PointOfInterestSerializer, HotspotSerializer
 from .models import (
     Route,
     TourScene,
@@ -114,6 +114,14 @@ class RouteAdmin(admin.ModelAdmin):
             path('<path:object_id>/studio/upload-gpx/', self.admin_site.admin_view(self.upload_gpx_htmx_view), name='tourism_route_upload_gpx_htmx'),
             path('<path:object_id>/studio/health/', self.admin_site.admin_view(self.studio_health_view), name='tourism_route_studio_health'),
             path('<path:object_id>/studio/fill-altitudes/', self.admin_site.admin_view(self.fill_altitudes_view), name='tourism_route_fill_altitudes'),
+            path('<path:object_id>/studio/data/', self.admin_site.admin_view(self.studio_data_view), name='tourism_route_studio_data'),
+            path('<path:object_id>/studio/scene/<uuid:scene_uuid>/patch/', self.admin_site.admin_view(self.patch_scene_view), name='tourism_route_patch_scene'),
+            path('<path:object_id>/studio/hotspot/<uuid:hotspot_uuid>/patch/', self.admin_site.admin_view(self.patch_hotspot_view), name='tourism_route_patch_hotspot'),
+            path('<path:object_id>/studio/reorder/', self.admin_site.admin_view(self.reorder_scenes_view), name='tourism_route_reorder_scenes'),
+            path('<path:object_id>/studio/auto-order/', self.admin_site.admin_view(self.auto_order_view), name='tourism_route_auto_order'),
+            path('<path:object_id>/studio/upload-scene/', self.admin_site.admin_view(self.upload_scene_view), name='tourism_route_upload_scene'),
+            path('<path:object_id>/studio/orient-links/', self.admin_site.admin_view(self.orient_links_view), name='tourism_route_orient_links'),
+            path('<path:object_id>/studio/publish/', self.admin_site.admin_view(self.publish_view), name='tourism_route_publish'),
         ]
         return custom_urls + urls
 
@@ -177,6 +185,208 @@ class RouteAdmin(admin.ModelAdmin):
         updated = fill_missing_altitudes(route)
         return JsonResponse({'updated': updated, 'health': route_health(route)})
 
+
+    # ------------------------------------------------------------------
+    # API JSON del Studio (autoguardado, arrastrar, orientar, publicar)
+    # ------------------------------------------------------------------
+    SCENE_PATCH_FIELDS = {
+        'title': str, 'description': str,
+        'latitude': float, 'longitude': float, 'altitude_masl': int,
+        'heading': float, 'initial_yaw': float, 'initial_pitch': float,
+    }
+    HOTSPOT_PATCH_FIELDS = {
+        'title': str, 'content': str, 'yaw': float, 'pitch': float,
+        'target_yaw': float, 'target_pitch': float,
+    }
+
+    def _studio_json_request(self, request):
+        """Valida método y permiso; devuelve (payload, error_response)."""
+        if request.method != 'POST':
+            return None, JsonResponse({'detail': 'Método no permitido.'}, status=405)
+        if not self.has_change_permission(request):
+            return None, JsonResponse({'detail': 'Sin permiso para editar rutas.'}, status=403)
+        if request.content_type == 'application/json':
+            try:
+                return json.loads(request.body or b'{}'), None
+            except ValueError:
+                return None, JsonResponse({'detail': 'JSON inválido.'}, status=400)
+        return request.POST, None
+
+    @staticmethod
+    def _coerce_fields(payload, allowed):
+        """Convierte solo los campos presentes; '' o null → None (o '' en textos)."""
+        values = {}
+        for field, cast in allowed.items():
+            if field not in payload:
+                continue
+            raw = payload.get(field)
+            if raw is None or (isinstance(raw, str) and raw.strip() == ''):
+                values[field] = '' if cast is str else None
+                continue
+            try:
+                if cast is str:
+                    values[field] = str(raw).strip()
+                elif cast is int:
+                    values[field] = int(round(float(str(raw).replace(',', '.'))))
+                else:
+                    values[field] = float(str(raw).replace(',', '.'))
+            except (TypeError, ValueError):
+                raise ValueError(field)
+        return values
+
+    def studio_data_view(self, request, object_id):
+        """Mismos datos que /api/v1/routes/<uuid>/studio-data/, también para rutas en borrador."""
+        route = get_object_or_404(Route, pk=object_id)
+        scenes = route.scenes.filter(is_active=True).order_by('sequence').prefetch_related('hotspots')
+        pois = route.points_of_interest.filter(is_active=True).order_by('order')
+        return JsonResponse({
+            'route': {
+                'uuid': str(route.uuid),
+                'name': route.name,
+                'is_active': route.is_active,
+                'distance_km': float(route.distance_km),
+                'elevation_gain_m': float(route.elevation_gain_m),
+                'max_altitude_m': route.max_altitude_m,
+                'min_altitude_m': route.min_altitude_m,
+                'geojson_track': route.geojson_track,
+                'elevation_profile': route.elevation_profile,
+            },
+            'scenes': TourSceneSerializer(scenes, many=True, context={'request': request}).data,
+            'points_of_interest': PointOfInterestSerializer(pois, many=True, context={'request': request}).data,
+        }, encoder=DjangoJSONEncoder)
+
+    def patch_scene_view(self, request, object_id, scene_uuid):
+        payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        route = get_object_or_404(Route, pk=object_id)
+        scene = get_object_or_404(TourScene, uuid=scene_uuid, route=route)
+        try:
+            values = self._coerce_fields(payload, self.SCENE_PATCH_FIELDS)
+        except ValueError as exc:
+            return JsonResponse({'detail': f'Valor inválido en «{exc}».'}, status=400)
+        if 'title' in values and not values['title']:
+            return JsonResponse({'detail': 'El nombre no puede quedar vacío.'}, status=400)
+        if 'description' in values and values['description'] is None:
+            values['description'] = ''
+
+        previous = {f: getattr(scene, f) for f in values}
+        for field, value in values.items():
+            setattr(scene, field, value)
+        scene.save()
+
+        # Si cambió la ubicación o la orientación, reorientar las flechas de la escena
+        if {'latitude', 'longitude', 'heading', 'altitude_masl'} & set(values):
+            from apps.tourism.services.route_studio import orient_navigation_hotspots
+            orient_navigation_hotspots(route, scene_uuid=scene.uuid)
+
+        scene.refresh_from_db()
+        return JsonResponse({
+            'scene': TourSceneSerializer(scene, context={'request': request}).data,
+            'previous': previous,
+        }, encoder=DjangoJSONEncoder)
+
+    def patch_hotspot_view(self, request, object_id, hotspot_uuid):
+        payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        route = get_object_or_404(Route, pk=object_id)
+        hotspot = get_object_or_404(Hotspot, uuid=hotspot_uuid, source_scene__route=route)
+        try:
+            values = self._coerce_fields(payload, self.HOTSPOT_PATCH_FIELDS)
+        except ValueError as exc:
+            return JsonResponse({'detail': f'Valor inválido en «{exc}».'}, status=400)
+        for f in ('yaw', 'pitch', 'target_yaw', 'target_pitch'):
+            if f in values and values[f] is None:
+                values[f] = 0.0
+        if 'title' in values and not values['title']:
+            return JsonResponse({'detail': 'El título no puede quedar vacío.'}, status=400)
+        previous = {f: getattr(hotspot, f) for f in values}
+        for field, value in values.items():
+            setattr(hotspot, field, value)
+        hotspot.save()
+        return JsonResponse({
+            'hotspot': HotspotSerializer(hotspot, context={'request': request}).data,
+            'previous': previous,
+        }, encoder=DjangoJSONEncoder)
+
+    def reorder_scenes_view(self, request, object_id):
+        payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        from apps.tourism.services.route_studio import apply_scene_order
+        route = get_object_or_404(Route, pk=object_id)
+        order = payload.get('order') if hasattr(payload, 'get') else None
+        if not isinstance(order, list) or not all(isinstance(u, str) for u in order):
+            return JsonResponse({'detail': 'Se esperaba «order»: lista de UUIDs.'}, status=400)
+        return JsonResponse({'order': apply_scene_order(route, order)})
+
+    def auto_order_view(self, request, object_id):
+        _payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        from apps.tourism.services.route_studio import auto_order_scenes
+        route = get_object_or_404(Route, pk=object_id)
+        previous = [str(u) for u in route.scenes.order_by('sequence').values_list('uuid', flat=True)]
+        order = auto_order_scenes(route)
+        if order is None:
+            return JsonResponse({'detail': 'La ruta no tiene sendero GPX para ordenar las paradas.'}, status=400)
+        return JsonResponse({'order': order, 'previous': previous, 'changed': order != previous})
+
+    def upload_scene_view(self, request, object_id):
+        """Crea una parada a partir de una foto 360° (subida masiva / arrastrar al mapa)."""
+        _payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        import os
+        route = get_object_or_404(Route, pk=object_id)
+        pano = request.FILES.get('panorama_image')
+        if not pano:
+            return JsonResponse({'detail': 'Falta la foto 360°.'}, status=400)
+        if not (pano.content_type or '').startswith('image/'):
+            return JsonResponse({'detail': 'El archivo no es una imagen.'}, status=400)
+        try:
+            coords = self._coerce_fields(request.POST, {'latitude': float, 'longitude': float})
+        except ValueError:
+            return JsonResponse({'detail': 'Coordenadas inválidas.'}, status=400)
+        default_title = os.path.splitext(os.path.basename(pano.name))[0].replace('_', ' ').replace('-', ' ').strip()
+        title = (request.POST.get('title') or default_title or 'Nueva parada 360°')[:200]
+        last = route.scenes.order_by('-sequence').values_list('sequence', flat=True).first() or 0
+        scene = TourScene.objects.create(
+            route=route,
+            title=title,
+            sequence=last + 1,
+            latitude=coords.get('latitude'),
+            longitude=coords.get('longitude'),
+            panorama_image=pano,
+        )
+        return JsonResponse({
+            'scene': TourSceneSerializer(scene, context={'request': request}).data,
+            'has_gps': scene.latitude is not None and scene.longitude is not None,
+        }, status=201, encoder=DjangoJSONEncoder)
+
+    def orient_links_view(self, request, object_id):
+        payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        from apps.tourism.services.route_studio import orient_navigation_hotspots
+        route = get_object_or_404(Route, pk=object_id)
+        scene_uuid = payload.get('scene_uuid') if hasattr(payload, 'get') else None
+        return JsonResponse({'updated': orient_navigation_hotspots(route, scene_uuid=scene_uuid or None)})
+
+    def publish_view(self, request, object_id):
+        payload, error = self._studio_json_request(request)
+        if error:
+            return error
+        route = get_object_or_404(Route, pk=object_id)
+        published = payload.get('published') if hasattr(payload, 'get') else None
+        if isinstance(published, str):
+            published = published.lower() in ('1', 'true', 'on', 'yes')
+        if not isinstance(published, bool):
+            return JsonResponse({'detail': 'Se esperaba «published»: true/false.'}, status=400)
+        Route.objects.filter(pk=route.pk).update(is_active=published)
+        return JsonResponse({'published': published})
+
     def update_scene_view(self, request, object_id, scene_uuid):
         route = get_object_or_404(Route, pk=object_id)
         scene = get_object_or_404(TourScene, uuid=scene_uuid, route=route)
@@ -208,16 +418,22 @@ class RouteAdmin(admin.ModelAdmin):
             if init_pitch:
                 init_pitch = str(init_pitch).replace(',', '.').strip()
 
-            scene.latitude = lat if lat else None
-            scene.longitude = lng if lng else None
-            try:
-                scene.altitude_masl = int(float(alt)) if alt and str(alt).strip() != '' else None
-            except (ValueError, TypeError):
-                scene.altitude_masl = None
-            try:
-                scene.heading = float(head) if head and str(head).strip() != '' else 0.0
-            except (ValueError, TypeError):
-                scene.heading = 0.0
+            # Solo se actualizan los campos enviados: arrastrar un marcador o fijar la
+            # vista inicial no debe borrar rumbo, altitud ni descripción.
+            if 'latitude' in request.POST:
+                scene.latitude = lat if lat else None
+            if 'longitude' in request.POST:
+                scene.longitude = lng if lng else None
+            if 'altitude_masl' in request.POST:
+                try:
+                    scene.altitude_masl = int(float(alt)) if alt and str(alt).strip() != '' else None
+                except (ValueError, TypeError):
+                    scene.altitude_masl = None
+            if 'heading' in request.POST:
+                try:
+                    scene.heading = float(head) if head and str(head).strip() != '' else 0.0
+                except (ValueError, TypeError):
+                    scene.heading = 0.0
             if init_yaw is not None and str(init_yaw).strip() != '':
                 try:
                     scene.initial_yaw = float(init_yaw)
@@ -228,7 +444,8 @@ class RouteAdmin(admin.ModelAdmin):
                     scene.initial_pitch = float(init_pitch)
                 except (ValueError, TypeError):
                     pass
-            scene.description = desc
+            if 'description' in request.POST:
+                scene.description = desc
             pano_file = request.FILES.get('panorama_image')
             if pano_file:
                 scene.panorama_image = pano_file
@@ -257,36 +474,10 @@ class RouteAdmin(admin.ModelAdmin):
         return HttpResponse("", status=200)
 
     def auto_link_htmx_view(self, request, object_id):
+        from apps.tourism.services.route_studio import link_consecutive_scenes
         route = get_object_or_404(Route, pk=object_id)
-        scenes = list(route.scenes.filter(is_active=True).order_by('sequence'))
-
-        for i in range(len(scenes) - 1):
-            curr_scene = scenes[i]
-            next_scene = scenes[i + 1]
-            Hotspot.objects.update_or_create(
-                source_scene=curr_scene,
-                target_scene=next_scene,
-                type=Hotspot.HotspotType.NAVIGATION,
-                defaults={
-                    'title': f'Avanzar hacia {next_scene.title}',
-                    'content': f'Continuar sendero hacia {next_scene.title}',
-                    'yaw': 0.0,
-                    'pitch': -5.0,
-                    'icon': 'arrow_forward',
-                }
-            )
-            Hotspot.objects.update_or_create(
-                source_scene=next_scene,
-                target_scene=curr_scene,
-                type=Hotspot.HotspotType.NAVIGATION,
-                defaults={
-                    'title': f'Retroceder hacia {curr_scene.title}',
-                    'content': f'Regresar sendero hacia {curr_scene.title}',
-                    'yaw': 180.0,
-                    'pitch': -5.0,
-                    'icon': 'arrow_back',
-                }
-            )
+        # Enlaces de ida y vuelta orientados con el GPS real de cada parada
+        link_consecutive_scenes(route)
 
         updated_scenes = route.scenes.all().order_by('sequence').prefetch_related('hotspots')
         return render(request, 'admin/tourism/route/partials/scenes_list.html', {

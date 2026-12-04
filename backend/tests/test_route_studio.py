@@ -134,3 +134,163 @@ class StudioAdminEndpointsTests(TestCase):
         data = self.client.post(self.fill_url).json()
         self.assertEqual(data['updated'], 1)
         self.assertEqual(data['health']['fillable_altitudes'], 0)
+
+
+# ----------------------------------------------------------------------
+# Studio interactivo: geometría de enlaces y API JSON
+# ----------------------------------------------------------------------
+import io
+import json
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+
+from apps.tourism.services.route_studio import (
+    auto_order_scenes,
+    link_consecutive_scenes,
+    navigation_angles,
+)
+
+
+def jpeg(name='Mirador_Cumbre.jpg'):
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new('RGB', (64, 32), (40, 120, 200)).save(buf, 'JPEG')
+    return SimpleUploadedFile(name, buf.getvalue(), content_type='image/jpeg')
+
+
+class NavigationGeometryTests(TestCase):
+    def setUp(self):
+        self.route = Route.objects.create(
+            name='Ruta Geo', description='x', distance_km=2.2,
+            estimated_duration_minutes=60, geojson_track=TRACK,
+        )
+
+    def _scene(self, seq, lat, lng, **kw):
+        return TourScene.objects.create(route=self.route, title=f'S{seq}', sequence=seq, latitude=lat, longitude=lng, **kw)
+
+    def test_yaw_points_to_target_relative_to_heading(self):
+        src = self._scene(1, -10.59, -75.95)
+        east = self._scene(2, -10.59, -75.949)
+        self.assertAlmostEqual(navigation_angles(src, east)['yaw'], 90, delta=1)
+        src.heading = 90
+        self.assertAlmostEqual(navigation_angles(src, east)['yaw'], 0, delta=1)
+        # Al llegar, el visitante sigue mirando en la dirección de la marcha
+        self.assertAlmostEqual(navigation_angles(src, east)['target_yaw'], 90, delta=1)
+
+    def test_link_consecutive_scenes_creates_round_trip_arrows(self):
+        s1 = self._scene(1, -10.60, -75.95)
+        s2 = self._scene(2, -10.59, -75.95)
+        link_consecutive_scenes(self.route)
+        link_consecutive_scenes(self.route)  # idempotente
+        forward = Hotspot.objects.get(source_scene=s1, target_scene=s2)
+        back = Hotspot.objects.get(source_scene=s2, target_scene=s1)
+        self.assertAlmostEqual(forward.yaw, 0, delta=1)              # s2 está al norte
+        self.assertAlmostEqual(abs(back.yaw), 180, delta=1)
+        self.assertEqual(Hotspot.objects.filter(type='navigation').count(), 2)
+
+    def test_auto_order_follows_track(self):
+        north = self._scene(1, -10.581, -75.95)
+        south = self._scene(2, -10.599, -75.95)
+        middle = self._scene(3, -10.59, -75.95)
+        order = auto_order_scenes(self.route)
+        self.assertEqual(order, [str(south.uuid), str(middle.uuid), str(north.uuid)])
+        self.route.geojson_track = None
+        self.route.save()
+        self.assertIsNone(auto_order_scenes(self.route))
+
+
+class StudioJsonApiTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.admin = User.objects.create_superuser(email='studio-api@test.pe', password='x-test-pass-1')
+        self.client.force_login(self.admin)
+        self.route = Route.objects.create(
+            name='Ruta API', description='x', distance_km=2.2,
+            estimated_duration_minutes=60, geojson_track=TRACK, is_active=False,
+        )
+        self.s1 = TourScene.objects.create(route=self.route, title='A', sequence=1, latitude=-10.60, longitude=-75.95,
+                                           description='Texto A', heading=0)
+        self.s2 = TourScene.objects.create(route=self.route, title='B', sequence=2, latitude=-10.59, longitude=-75.95)
+        self.nav = Hotspot.objects.create(source_scene=self.s1, target_scene=self.s2, type='navigation', title='Ir', yaw=0)
+
+    def url(self, name, *args):
+        return reverse(f'admin:tourism_route_{name}', args=[self.route.pk, *args])
+
+    def post(self, name, data, *args):
+        return self.client.post(self.url(name, *args), json.dumps(data), content_type='application/json')
+
+    def test_requires_post_and_login(self):
+        self.assertEqual(self.client.get(self.url('publish')).status_code, 405)
+        self.client.logout()
+        self.assertEqual(self.post('publish', {'published': True}).status_code, 302)
+
+    def test_studio_data_works_for_draft_route(self):
+        data = self.client.get(self.url('studio_data')).json()
+        self.assertFalse(data['route']['is_active'])
+        self.assertEqual([s['title'] for s in data['scenes']], ['A', 'B'])
+
+    def test_patch_scene_returns_previous_and_reorients_arrows(self):
+        res = self.post('patch_scene', {'title': ' Mirador ', 'heading': 90}, self.s1.uuid)
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body['scene']['title'], 'Mirador')
+        self.assertEqual(body['previous'], {'title': 'A', 'heading': 0.0})
+        self.nav.refresh_from_db()
+        self.assertAlmostEqual(abs(self.nav.yaw), 90, delta=1)  # s2 al norte, mirando al este
+        self.s1.refresh_from_db()
+        self.assertEqual(self.s1.description, 'Texto A')  # campos no enviados intactos
+
+    def test_patch_scene_validates_values(self):
+        self.assertEqual(self.post('patch_scene', {'title': ''}, self.s1.uuid).status_code, 400)
+        self.assertEqual(self.post('patch_scene', {'latitude': 'abc'}, self.s1.uuid).status_code, 400)
+
+    def test_patch_hotspot_moves_it(self):
+        res = self.post('patch_hotspot', {'yaw': 45.5, 'pitch': -10}, self.nav.uuid)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()['previous']['yaw'], 0)
+        self.nav.refresh_from_db()
+        self.assertEqual((self.nav.yaw, self.nav.pitch), (45.5, -10.0))
+
+    def test_reorder_and_auto_order(self):
+        res = self.post('reorder_scenes', {'order': [str(self.s2.uuid), str(self.s1.uuid)]})
+        self.assertEqual(res.status_code, 200)
+        self.s2.refresh_from_db()
+        self.assertEqual(self.s2.sequence, 1)
+        self.assertEqual(self.post('reorder_scenes', {'order': 'x'}).status_code, 400)
+
+        data = self.post('auto_order', {}).json()
+        self.assertTrue(data['changed'])
+        self.assertEqual(data['order'], [str(self.s1.uuid), str(self.s2.uuid)])
+        self.assertEqual(data['previous'], [str(self.s2.uuid), str(self.s1.uuid)])
+
+    def test_upload_scene_creates_next_stop(self):
+        res = self.client.post(self.url('upload_scene'), {'panorama_image': jpeg(), 'latitude': '-10,585', 'longitude': '-75.95'})
+        self.assertEqual(res.status_code, 201, res.content)
+        body = res.json()
+        self.assertTrue(body['has_gps'])
+        self.assertEqual(body['scene']['title'], 'Mirador Cumbre')
+        self.assertEqual(body['scene']['sequence'], 3)
+        bad = self.client.post(self.url('upload_scene'), {'panorama_image': SimpleUploadedFile('a.txt', b'x', content_type='text/plain')})
+        self.assertEqual(bad.status_code, 400)
+
+    def test_publish_toggles_route(self):
+        self.assertEqual(self.post('publish', {'published': True}).json(), {'published': True})
+        self.route.refresh_from_db()
+        self.assertTrue(self.route.is_active)
+        self.assertEqual(self.post('publish', {}).status_code, 400)
+
+    def test_orient_links(self):
+        self.nav.yaw = 123
+        self.nav.save()
+        self.assertEqual(self.post('orient_links', {}).status_code, 200)
+        self.nav.refresh_from_db()
+        self.assertAlmostEqual(self.nav.yaw, 0, delta=1)
+
+    def test_update_scene_form_keeps_fields_not_sent(self):
+        Hotspot.objects.filter(pk=self.nav.pk).update(yaw=0)
+        TourScene.objects.filter(pk=self.s1.pk).update(heading=33)
+        res = self.client.post(self.url('update_scene', self.s1.uuid), {'latitude': '-10.6', 'longitude': '-75.95'})
+        self.assertLess(res.status_code, 400)
+        self.s1.refresh_from_db()
+        self.assertEqual(self.s1.heading, 33)
+        self.assertEqual(self.s1.description, 'Texto A')

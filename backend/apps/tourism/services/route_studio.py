@@ -220,3 +220,192 @@ def route_health(route):
         'fillable_altitudes': fillable_altitudes,
         'issues': issues,
     }
+
+
+# ---------------------------------------------------------------------------
+# Orientación de enlaces de navegación por rumbo GPS
+# ---------------------------------------------------------------------------
+
+def bearing_deg(lat1, lng1, lat2, lng2):
+    """Rumbo geográfico (0° = norte, sentido horario) de 1 → 2."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dl = math.radians(lng2 - lng1)
+    x = math.sin(dl) * math.cos(p2)
+    y = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    return (math.degrees(math.atan2(x, y)) + 360.0) % 360.0
+
+
+def distance_m(lat1, lng1, lat2, lng2):
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * _EARTH_RADIUS_M * math.asin(min(1.0, math.sqrt(a)))
+
+
+def normalize_yaw(deg):
+    """Ángulo en el rango [-180, 180) que usa el visor 360."""
+    return ((deg + 180.0) % 360.0) - 180.0
+
+
+def _has_gps(scene):
+    return scene.latitude is not None and scene.longitude is not None
+
+
+def navigation_angles(source, target):
+    """
+    Ángulos de un enlace source → target calculados con GPS y orientación (heading) de cada escena:
+    yaw/pitch de la flecha en el panorama de origen y target_yaw/target_pitch de llegada.
+    Devuelve None si alguna escena no tiene GPS.
+    """
+    if not (_has_gps(source) and _has_gps(target)):
+        return None
+    lat1, lng1 = float(source.latitude), float(source.longitude)
+    lat2, lng2 = float(target.latitude), float(target.longitude)
+    bearing = bearing_deg(lat1, lng1, lat2, lng2)
+    pitch = -8.0  # flecha ligeramente bajo el horizonte, sobre el sendero
+    if source.altitude_masl is not None and target.altitude_masl is not None:
+        dist = max(distance_m(lat1, lng1, lat2, lng2), 1.0)
+        slope = math.degrees(math.atan2(target.altitude_masl - source.altitude_masl, dist))
+        pitch = max(-25.0, min(15.0, slope - 8.0))
+    return {
+        'yaw': round(normalize_yaw(bearing - (source.heading or 0.0)), 2),
+        'pitch': round(pitch, 2),
+        # Al llegar, seguir mirando en la misma dirección de marcha
+        'target_yaw': round(normalize_yaw(bearing - (target.heading or 0.0)), 2),
+        'target_pitch': 0.0,
+    }
+
+
+def orient_navigation_hotspots(route, scene_uuid=None):
+    """
+    Recalcula los ángulos de las flechas de navegación con GPS. Si se indica scene_uuid,
+    solo las que salen de esa escena o llegan a ella. Devuelve cuántas se actualizaron.
+    """
+    from apps.tourism.models import Hotspot
+
+    qs = Hotspot.objects.filter(
+        type=Hotspot.HotspotType.NAVIGATION,
+        source_scene__route=route,
+        target_scene__isnull=False,
+    ).select_related('source_scene', 'target_scene')
+    if scene_uuid:
+        from django.db.models import Q
+        qs = qs.filter(Q(source_scene__uuid=scene_uuid) | Q(target_scene__uuid=scene_uuid))
+
+    updated = 0
+    for h in qs:
+        angles = navigation_angles(h.source_scene, h.target_scene)
+        if angles is None:
+            continue
+        for field, value in angles.items():
+            setattr(h, field, value)
+        h.save(update_fields=list(angles.keys()) + ['updated_at'])
+        updated += 1
+    return updated
+
+
+def link_consecutive_scenes(route):
+    """
+    Crea (o reorienta) enlaces de ida y vuelta entre escenas consecutivas.
+    Con GPS, las flechas apuntan hacia la escena real; sin GPS, se conservan los
+    ángulos existentes o se usan 0°/180° para enlaces nuevos.
+    """
+    from apps.tourism.models import Hotspot
+
+    scenes = list(route.scenes.filter(is_active=True).order_by('sequence'))
+    created = 0
+    for curr, nxt in zip(scenes, scenes[1:]):
+        for source, target, verb, icon, fallback_yaw in (
+            (curr, nxt, 'Avanzar', 'arrow_forward', 0.0),
+            (nxt, curr, 'Regresar', 'arrow_back', 180.0),
+        ):
+            angles = navigation_angles(source, target)
+            hotspot = Hotspot.objects.filter(
+                source_scene=source, target_scene=target, type=Hotspot.HotspotType.NAVIGATION,
+            ).first()
+            if hotspot is None:
+                hotspot = Hotspot(
+                    source_scene=source, target_scene=target, type=Hotspot.HotspotType.NAVIGATION,
+                    title=f'{verb} hacia {target.title}'[:150],
+                    content=f'{verb} por el sendero hacia {target.title}',
+                    yaw=fallback_yaw, pitch=-8.0, icon=icon,
+                )
+                created += 1
+            if angles:
+                for field, value in angles.items():
+                    setattr(hotspot, field, value)
+            hotspot.save()
+    return created
+
+
+# ---------------------------------------------------------------------------
+# Orden de las escenas a lo largo del sendero
+# ---------------------------------------------------------------------------
+
+def along_track_position(lines, lat, lng):
+    """Distancia (m) desde el inicio del sendero hasta el punto más cercano a (lat, lng)."""
+    best = None
+    offset = 0.0
+    px, py = _project(lat, lng, lat)
+    for pts in lines:
+        for (lon1, lat1, _a1), (lon2, lat2, _a2) in zip(pts, pts[1:]):
+            ax, ay = _project(lat, lon1, lat1)
+            bx, by = _project(lat, lon2, lat2)
+            dx, dy = bx - ax, by - ay
+            seg_len = math.hypot(dx, dy)
+            t = 0.0 if seg_len == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (seg_len ** 2)))
+            d = math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+            if best is None or d < best[0]:
+                best = (d, offset + t * seg_len)
+            offset += seg_len
+    return best[1] if best else None
+
+
+def _track_lines_any(route):
+    """Líneas del sendero aunque no tengan altitud (para ordenar por recorrido)."""
+    lines = []
+    for raw in _iter_lines(route.geojson_track):
+        pts = []
+        for c in raw:
+            if isinstance(c, (list, tuple)) and len(c) >= 2:
+                try:
+                    pts.append((float(c[0]), float(c[1]), float(c[2]) if len(c) > 2 and c[2] is not None else 0.0))
+                except (TypeError, ValueError):
+                    continue
+        if len(pts) >= 2:
+            lines.append(pts)
+    return lines
+
+
+def apply_scene_order(route, ordered_uuids):
+    """Asigna secuencias 1..n según la lista de UUIDs; las escenas no listadas van al final."""
+    from apps.tourism.models import TourScene
+
+    scenes = {str(s.uuid): s for s in route.scenes.all()}
+    ordered = [scenes[u] for u in ordered_uuids if u in scenes]
+    rest = sorted((s for u, s in scenes.items() if u not in set(ordered_uuids)), key=lambda s: (s.sequence, s.created_at))
+    for seq, scene in enumerate(ordered + rest, start=1):
+        if scene.sequence != seq:
+            TourScene.objects.filter(pk=scene.pk).update(sequence=seq)
+    # update() no dispara señales: invalidar a mano el paquete offline
+    from django.utils import timezone
+    from apps.tourism.models import Route
+    Route.objects.filter(pk=route.pk).update(updated_at=timezone.now())
+    return [str(s.uuid) for s in ordered + rest]
+
+
+def auto_order_scenes(route):
+    """
+    Ordena las escenas activas según su posición a lo largo del sendero GPX.
+    Las escenas sin GPS conservan su orden relativo al final. Devuelve el orden o None si no hay sendero.
+    """
+    lines = _track_lines_any(route)
+    if not lines:
+        return None
+    scenes = list(route.scenes.filter(is_active=True).order_by('sequence'))
+    with_pos, without = [], []
+    for s in scenes:
+        pos = along_track_position(lines, float(s.latitude), float(s.longitude)) if _has_gps(s) else None
+        (with_pos if pos is not None else without).append((pos, s))
+    with_pos.sort(key=lambda x: x[0])
+    return apply_scene_order(route, [str(s.uuid) for _, s in with_pos] + [str(s.uuid) for _, s in without])

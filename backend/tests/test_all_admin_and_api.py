@@ -391,7 +391,7 @@ class ComprehensiveAdminAndAPITests(TestCase):
         response = self.admin_client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertContains(response, 'Escena Test')
-        self.assertContains(response, 'Hotspots en esta escena')
+        self.assertContains(response, 'Puntos en esta foto')
 
     def test_admin_htmx_update_scene(self):
         url = f'/admin/tourism/route/{self.route.id}/studio/update-scene/{self.scene.uuid}/'
