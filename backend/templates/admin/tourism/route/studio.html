@@ -1020,6 +1020,188 @@
     color: rgba(255, 255, 255, 0.65) !important;
     margin-top: 3px !important;
   }
+
+  /* ===== Cabecera del Studio: alineación y simetría ===== */
+  /* position: relative para que el z-index aplique y el panel de salud quede sobre el mapa (z 1000) */
+  .google-top-bar { gap: 16px; min-height: 64px; position: relative; z-index: 1100; }
+  .top-bar-left { min-width: 0; flex: 1 1 auto; gap: 10px; }
+  .top-bar-actions { flex: 0 0 auto; gap: 8px; }
+  .route-heading { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .route-main-title { font-size: 17px; line-height: 22px; white-space: nowrap; min-width: 0; }
+  .route-main-title span { overflow: hidden; text-overflow: ellipsis; }
+  .route-meta { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+
+  .meta-chip {
+    height: 24px; padding: 0 10px; box-sizing: border-box;
+    display: inline-flex; align-items: center; gap: 5px;
+    border-radius: 12px; border: 1px solid var(--google-border);
+    background: #f8f9fa; color: var(--google-text-secondary);
+    font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-icon { font-size: 11px; opacity: .85; }
+  .meta-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+  .difficulty-facil    { background: #e6f4ea; border-color: #ceead6; color: #137333; }
+  .difficulty-moderada { background: #fef7e0; border-color: #feefc3; color: #b06000; }
+  .difficulty-dificil  { background: #fce8e6; border-color: #fad2cf; color: #c5221f; }
+  .difficulty-experto  { background: #f3e8fd; border-color: #e9d2fd; color: #8430ce; }
+
+  .studio-sync-box { display: flex; align-items: center; gap: 8px; }
+  .sync-pill {
+    height: 36px; padding: 0 12px; box-sizing: border-box;
+    display: inline-flex; align-items: center; gap: 7px;
+    border-radius: 18px; border: 1px solid transparent;
+    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .sync-pill .status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+  .sync-pill.is-synced  { background: #e6f4ea; border-color: #ceead6; color: #137333; }
+  .sync-pill.is-syncing { background: #fef7e0; border-color: #feefc3; color: #b06000; }
+  .sync-pill.is-syncing .status-dot { animation: studioSyncPulse 1s ease-in-out infinite; }
+  .sync-pill.is-error   { background: #fce8e6; border-color: #fad2cf; color: #c5221f; }
+  @keyframes studioSyncPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+
+  .toolbar-divider { width: 1px; height: 24px; background: var(--google-border); margin: 0 2px; }
+
+  /* Todos los controles de la barra con la misma altura y en una sola línea */
+  .top-bar-actions .btn-google,
+  .top-bar-actions .segmented-control { height: 36px; box-sizing: border-box; white-space: nowrap; }
+  .top-bar-actions .btn-google { padding: 0 14px; justify-content: center; }
+  .top-bar-actions .btn-save { font-weight: 600; }
+  .top-bar-actions .segmented-btn { white-space: nowrap; height: 100%; }
+
+  /* Pantallas medianas: acciones secundarias solo con icono (tooltip en title) */
+  @media (max-width: 1680px) {
+    .top-bar-actions .btn-google:not(.btn-save) .btn-label { display: none; }
+    .top-bar-actions .btn-google:not(.btn-save) { width: 36px; padding: 0; }
+  }
+  @media (max-width: 1180px) {
+    .google-top-bar { flex-wrap: wrap; row-gap: 10px; }
+    .top-bar-actions { flex-wrap: wrap; }
+  }
+
+  /* ===== Escenario: mapa y visor 360° con controles simétricos ===== */
+  #map-panel, #pano-panel { container-type: inline-size; }
+
+  /* Docks flotantes compartidos (capas del mapa / herramientas 360) */
+  .google-map-layer-dock, .pano-bottom-tools {
+    height: 40px; box-sizing: border-box; padding: 4px; gap: 2px;
+    background: rgba(255,255,255,.97); border: 1px solid var(--google-border);
+    border-radius: 20px; box-shadow: var(--google-shadow-md);
+    display: flex; align-items: stretch;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .google-map-layer-dock { top: 14px; left: 14px; max-width: calc(100% - 28px); }
+  .map-layer-pill, .pano-tool {
+    height: 100%; padding: 0 12px; border-radius: 16px; border: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit; font-size: 12.5px; font-weight: 500; line-height: 1;
+    white-space: nowrap; cursor: pointer; transition: background .15s ease, color .15s ease;
+  }
+  .pill-icon { font-size: 13px; line-height: 1; }
+
+  /* Visor 360: herramientas centradas abajo, a juego con el dock de capas */
+  .pano-bottom-tools { left: 50%; right: auto; bottom: 22px; transform: translateX(-50%); }
+  .pano-tool { background: transparent; color: var(--google-text); }
+  .pano-tool:hover { background: #f1f3f4; }
+  .pano-tool-accent { color: #A43716; font-weight: 600; }
+  .pano-tool-accent:hover { background: #fbe9e3; }
+  .pano-tool-primary { background: var(--google-blue); color: #fff; font-weight: 600; }
+  .pano-tool-primary:hover { background: var(--google-blue-hover); }
+  .pano-tool-primary.is-cancel { background: var(--google-red); }
+
+  /* Título de la escena: una línea, sin tapar controles */
+  .pano-header-badge {
+    height: 32px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center;
+    max-width: calc(100% - 84px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Controles de Pannellum (zoom + pantalla completa) arriba a la derecha y brújula debajo */
+  #pano-panel .pnlm-controls-container { top: 14px !important; right: 14px !important; left: auto !important; }
+  #pano-panel .pnlm-control { border-radius: 8px; box-shadow: var(--google-shadow-sm); border-color: var(--google-border); }
+  #pano-panel .pnlm-compass { top: 106px !important; right: 14px !important; bottom: auto !important; left: auto !important; }
+
+  /* Mapa: HUD de coordenadas y zoom alineados a la misma línea base */
+  .google-gps-hud {
+    bottom: 26px; left: 14px; height: 32px; box-sizing: border-box; padding: 0 12px;
+    border-radius: 16px; gap: 6px; font-size: 12px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  #map-panel .leaflet-bottom.leaflet-right .leaflet-control-zoom { margin-bottom: 12px; margin-right: 14px; }
+  #map-panel .leaflet-control-attribution {
+    font-size: 10px; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(255,255,255,.75) !important;
+  }
+
+  /* Paneles estrechos: solo iconos (el nombre queda en el tooltip) */
+  @container (max-width: 470px) {
+    .map-layer-pill .pill-label, .pano-tool:not(.pano-tool-primary) .pill-label { display: none; }
+    .map-layer-pill, .pano-tool { padding: 0 11px; }
+  }
+
+  /* ===== Estado «Sin guardar» ===== */
+  .sync-pill.is-dirty { background: #fff4e5; border-color: #fdd8a8; color: #b35c00; }
+  .sync-pill.is-dirty .status-dot { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+
+  /* ===== Salud de la ruta ===== */
+  .health-wrap { position: relative; }
+  .health-pill {
+    height: 36px; padding: 0 12px; box-sizing: border-box; border-radius: 18px;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    border: 1px solid var(--google-border); background: #fff; color: var(--google-text-secondary);
+    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .health-pill:hover { box-shadow: 0 1px 3px rgba(60,64,67,.18); }
+  .health-pill .health-icon { font-size: 12px; line-height: 1; }
+  .health-pill.is-ok      { background: #e6f4ea; border-color: #ceead6; color: #137333; }
+  .health-pill.is-warning { background: #fef7e0; border-color: #feefc3; color: #b06000; }
+  .health-pill.is-error   { background: #fce8e6; border-color: #fad2cf; color: #c5221f; }
+
+  .health-panel {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 2000;
+    width: 380px; max-height: min(70vh, 560px); display: flex; flex-direction: column;
+    background: #fff; border: 1px solid var(--google-border); border-radius: 14px;
+    box-shadow: var(--google-shadow-lg); overflow: hidden;
+  }
+  .health-panel[hidden] { display: none; }
+  .health-panel-header {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 14px 16px 10px; border-bottom: 1px solid #f1f3f4;
+  }
+  .health-panel-title { font-size: 14px; font-weight: 700; color: var(--google-text); }
+  .health-panel-summary { font-size: 12px; color: var(--google-text-secondary); margin-top: 2px; }
+  .health-close {
+    width: 28px; height: 28px; border-radius: 50%; border: none; background: transparent;
+    color: var(--google-text-secondary); cursor: pointer; font-size: 13px; flex: 0 0 auto;
+  }
+  .health-close:hover { background: #f1f3f4; }
+  .health-fill-btn {
+    margin: 10px 16px 4px; height: 36px; border-radius: 18px; border: 1px solid #d2e3fc;
+    background: var(--google-blue-surface); color: var(--google-blue);
+    font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .health-fill-btn:hover { background: #d2e3fc; }
+  .health-fill-btn[hidden] { display: none; }
+  .health-fill-btn:disabled { opacity: .6; cursor: progress; }
+  .health-issue-list { list-style: none; margin: 0; padding: 6px 8px 10px; overflow-y: auto; }
+  .health-issue {
+    display: flex; gap: 10px; align-items: flex-start; padding: 8px; border-radius: 10px;
+    font-size: 12.5px; line-height: 1.4;
+  }
+  .health-issue.is-clickable { cursor: pointer; }
+  .health-issue.is-clickable:hover, .health-issue.is-clickable:focus { background: #f8f9fa; outline: none; }
+  .health-issue-icon {
+    width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+  .health-issue.is-error .health-issue-icon   { background: #fce8e6; color: #c5221f; }
+  .health-issue.is-warning .health-issue-icon { background: #fef7e0; color: #b06000; }
+  .health-issue-body { display: flex; flex-direction: column; min-width: 0; }
+  .health-issue-scene { font-weight: 600; color: var(--google-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .health-issue-msg { color: var(--google-text-secondary); }
+  .health-empty { padding: 18px 8px; text-align: center; color: var(--google-text-secondary); font-size: 13px; }
 </style>
 {% endblock %}
 
@@ -1035,30 +1217,53 @@
       <a href="{% url 'admin:tourism_route_changelist' %}" class="btn-back-link" title="Volver a lista de rutas">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
       </a>
-      <div>
-        <h1 class="route-main-title">
+      <div class="route-heading">
+        <h1 class="route-main-title" title="{{ route.name }}">
           <span>🏔️ {{ route.name }}</span>
         </h1>
+        <div class="route-meta">
+          <span class="meta-chip" title="Distancia total del sendero">
+            <span class="meta-icon">📍</span>{{ route.distance_km|default:'22.0' }} km
+          </span>
+          <span class="meta-chip" title="Desnivel positivo acumulado">
+            <span class="meta-icon">↗</span>+{{ route.elevation_gain_m|floatformat:0|default:'639' }} m
+          </span>
+          <span class="meta-chip meta-chip-difficulty difficulty-{{ route.difficulty }}" title="Dificultad de la ruta">
+            <span class="meta-dot"></span>{{ route.get_difficulty_display }}
+          </span>
+        </div>
       </div>
-      <span class="google-chip google-chip-blue">
-        📍 {{ route.distance_km|default:'22.0' }} km • +{{ route.elevation_gain_m|default:'639' }}m D+
-      </span>
-      <span class="google-chip google-chip-green">
-        {{ route.get_difficulty_display }}
-      </span>
     </div>
     
     <div class="top-bar-actions">
       <!-- Guardar Recorrido y Sincronización Global -->
-      <div class="studio-sync-box" style="display: flex; align-items: center; gap: 8px; margin-right: 6px;">
-        <span id="studio-global-status" style="font-size: 11.5px; font-weight: 600; color: #1e8e3e; display: flex; align-items: center; gap: 5px;">
-          <span class="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #1e8e3e; display: inline-block;"></span>
-          Guardado sincronizado
+      <div class="studio-sync-box">
+        <div class="health-wrap">
+          <button type="button" id="studio-health-btn" class="health-pill is-loading" onclick="toggleHealthPanel()" aria-haspopup="true" aria-expanded="false" title="Diagnóstico de la ruta antes de publicarla en la app">
+            <span class="health-icon">🩺</span><span class="health-label">Revisando…</span>
+          </button>
+          <div id="studio-health-panel" class="health-panel" role="dialog" aria-label="Salud de la ruta" hidden>
+            <div class="health-panel-header">
+              <div>
+                <div class="health-panel-title">Salud de la ruta</div>
+                <div id="health-panel-summary" class="health-panel-summary">Revisando…</div>
+              </div>
+              <button type="button" class="health-close" onclick="toggleHealthPanel(false)" title="Cerrar">✕</button>
+            </div>
+            <button type="button" id="health-fill-alt-btn" class="health-fill-btn" onclick="fillAltitudesFromGpx()" hidden>
+              ⛰️ <span>Completar altitudes desde el GPX</span>
+            </button>
+            <ul id="health-issue-list" class="health-issue-list"></ul>
+          </div>
+        </div>
+        <span id="studio-global-status" class="sync-pill is-synced" role="status" aria-live="polite" title="Todos los cambios están guardados y sincronizados con la app móvil">
+          <span class="status-dot"></span><span class="sync-label">Sincronizado</span>
         </span>
-        <button type="button" class="btn-google btn-google-primary" onclick="handleGlobalSaveAndSync()" style="font-weight: 600; background: #1a73e8; color: white;" title="Guardar todos los cambios del recorrido y sincronizar">
-          💾 Guardar Recorrido
+        <button type="button" class="btn-google btn-google-primary btn-save" onclick="handleGlobalSaveAndSync()" title="Guardar todos los cambios del recorrido y sincronizar">
+          💾 <span class="btn-label">Guardar</span>
         </button>
       </div>
+      <span class="toolbar-divider" aria-hidden="true"></span>
 
       <!-- Segmented View Mode -->
       <div class="segmented-control">
@@ -1074,9 +1279,10 @@
         hx-target="#scenes-list-container"
         hx-swap="innerHTML"
         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+        title="Auto-Generar Nodos 360° desde el GPX"
         hx-on::after-request="if (event.detail.successful) { window.syncStudioState({ showToastMsg: '⚡ Nodos 360° generados y sincronizados' }); }"
         onclick="showToast('⚡ Generando y enlazando nodos 360° a lo largo del sendero GPX...')">
-        ⚡ Auto-Generar Nodos
+        ⚡ <span class="btn-label">Auto-Generar Nodos</span>
       </button>
 
       <!-- Auto-Enlazar Hotspots Street View -->
@@ -1086,24 +1292,25 @@
         hx-target="#scenes-list-container"
         hx-swap="innerHTML"
         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+        title="Enlazar Nodos en cadena Street View"
         hx-on::after-request="if (event.detail.successful) { window.syncStudioState({ refreshHotspots: true, showToastMsg: '🔗 Enlaces Street View sincronizados' }); }"
         onclick="showToast('🔗 Conectando nodos en cadena Street View...')">
-        🔗 Enlazar Nodos
+        🔗 <span class="btn-label">Enlazar Nodos</span>
       </button>
 
       <!-- Simulador de Recorrido Virtual -->
-      <button class="btn-google" onclick="startVirtualTourSimulator()">
-        🚶 Simular Recorrido
+      <button class="btn-google" onclick="startVirtualTourSimulator()" title="Simular Recorrido">
+        🚶 <span class="btn-label">Simular Recorrido</span>
       </button>
 
       <!-- Subir Nuevo GPX -->
-      <button class="btn-google" onclick="openGpxModal()">
-        📂 Reemplazar GPX
+      <button class="btn-google" onclick="openGpxModal()" title="Reemplazar GPX">
+        📂 <span class="btn-label">Reemplazar GPX</span>
       </button>
 
       <!-- Exportar PDF -->
       <a href="{% url 'admin:tourism_route_export_pdf' route.id %}" target="_blank" class="btn-google" title="Descargar Ficha Técnica">
-        📄 Ficha Técnica
+        📄 <span class="btn-label">Ficha Técnica</span>
       </a>
     </div>
   </div>
@@ -1134,17 +1341,17 @@
           
           <!-- Floating Map Layer Switcher Dock -->
           <div class="google-map-layer-dock">
-            <button id="layer-hybrid-btn" class="map-layer-pill active" onclick="switchMapLayer('google-hybrid')">
-              🛰️ Google Híbrido
+            <button id="layer-hybrid-btn" class="map-layer-pill active" onclick="switchMapLayer('google-hybrid')" title="Google Híbrido (satélite + etiquetas)">
+              <span class="pill-icon">🛰️</span><span class="pill-label">Satélite</span>
             </button>
-            <button id="layer-terrain-btn" class="map-layer-pill" onclick="switchMapLayer('google-terrain')">
-              🏔️ Google Relieve
+            <button id="layer-terrain-btn" class="map-layer-pill" onclick="switchMapLayer('google-terrain')" title="Google Relieve">
+              <span class="pill-icon">🏔️</span><span class="pill-label">Relieve</span>
             </button>
-            <button id="layer-osm-btn" class="map-layer-pill" onclick="switchMapLayer('osm')">
-              🗺️ OpenStreetMap
+            <button id="layer-osm-btn" class="map-layer-pill" onclick="switchMapLayer('osm')" title="OpenStreetMap">
+              <span class="pill-icon">🗺️</span><span class="pill-label">Calles</span>
             </button>
-            <button id="layer-topo-btn" class="map-layer-pill" onclick="switchMapLayer('opentopo')">
-              📐 Topográfico
+            <button id="layer-topo-btn" class="map-layer-pill" onclick="switchMapLayer('opentopo')" title="Mapa topográfico (curvas de nivel)">
+              <span class="pill-icon">📐</span><span class="pill-label">Topo</span>
             </button>
           </div>
 
@@ -1152,8 +1359,8 @@
           <div id="map-view"></div>
 
           <!-- Live GPS Coordinate HUD -->
-          <div id="map-coords-hud" class="google-gps-hud">
-            <span>📍 Coordenadas: <strong id="hud-lat">-10.5489</strong>, <strong id="hud-lng">-75.9541</strong></span>
+          <div id="map-coords-hud" class="google-gps-hud" title="Coordenadas del cursor sobre el mapa">
+            <span class="gps-hud-icon">📍</span><span><strong id="hud-lat">-10.5489</strong>, <strong id="hud-lng">-75.9541</strong></span>
           </div>
         </div>
 
@@ -1173,14 +1380,14 @@
           </div>
 
           <div class="pano-bottom-tools">
-            <button class="btn-google" style="background: #ffffff;" onclick="setCurrentViewAsInitialHeading()" title="Fijar ángulo de vista inicial al entrar a esta foto">
-              🎯 Fijar como Inicio
+            <button class="pano-tool" onclick="setCurrentViewAsInitialHeading()" title="Fijar ángulo de vista inicial al entrar a esta foto">
+              <span class="pill-icon">🧭</span><span class="pill-label">Fijar inicio</span>
             </button>
-            <button class="btn-google" style="background: #ffffff; font-weight: 600; color: #A43716; border-color: #A43716;" onclick="addHotspotAtCenterView('photo_poi')" title="Gira la foto al elemento deseado y pulsa para agregar una foto aquí">
-              📷 Añadir Foto / POI Aquí
+            <button class="pano-tool pano-tool-accent" onclick="addHotspotAtCenterView('photo_poi')" title="Gira la foto al elemento deseado y pulsa para agregar una foto aquí">
+              <span class="pill-icon">📷</span><span class="pill-label">Foto / POI aquí</span>
             </button>
-            <button id="add-hotspot-mode-btn" class="btn-google btn-google-primary" onclick="toggleAddHotspotMode()" title="Hacer clic libremente en cualquier punto del 360">
-              🎯 Clic en Punto 360
+            <button id="add-hotspot-mode-btn" class="pano-tool pano-tool-primary" onclick="toggleAddHotspotMode()" title="Hacer clic libremente en cualquier punto del 360">
+              <span class="pill-icon">🎯</span><span class="pill-label">Colocar punto</span>
             </button>
           </div>
 
@@ -2093,6 +2300,7 @@
   }
 
   function selectScene(uuid, seq, targetYaw, targetPitch) {
+    if (uuid !== activeSceneUuid && !window.confirmDiscardStudioChanges()) return false;
     activeSceneUuid = uuid;
     var scene = scenesData.find(function(s) { return s.uuid === uuid; });
     if (!scene) return;
@@ -2175,14 +2383,221 @@
     document.getElementById('poi-preview-modal').style.display = 'flex';
   }
 
+  // ===== Cambios sin guardar en el inspector del hito =====
+  var studioDirty = false;
+  var lastDiscardDeclinedAt = 0;
+
+  function setStudioDirty(dirty) {
+    if (studioDirty === dirty) return;
+    studioDirty = dirty;
+    var status = document.getElementById('studio-global-status');
+    if (status && !status.classList.contains('is-syncing') && !status.classList.contains('is-error')) {
+      window.setStudioSyncStatus('synced');  // muestra «Sin guardar» si hay cambios
+    }
+  }
+  window.isStudioDirty = function() { return studioDirty; };
+
+  // Pregunta antes de descartar cambios. Devuelve true si se puede continuar.
+  window.confirmDiscardStudioChanges = function() {
+    if (!studioDirty) return true;
+    if (Date.now() - lastDiscardDeclinedAt < 800) return false;  // evita preguntar dos veces por el mismo clic
+    if (window.confirm('Tienes cambios sin guardar en este hito.\n\n¿Descartarlos y continuar?')) {
+      setStudioDirty(false);
+      return true;
+    }
+    lastDiscardDeclinedAt = Date.now();
+    return false;
+  };
+
+  function onInspectorEdit(evt) {
+    if (evt.target && evt.target.closest && evt.target.closest('#scene-inspector-form')) setStudioDirty(true);
+  }
+  document.addEventListener('input', onInspectorEdit);
+  document.addEventListener('change', onInspectorEdit);
+
+  // Al recargar el inspector desde el servidor (guardado o cambio de hito) ya no hay cambios pendientes
+  document.addEventListener('htmx:afterSwap', function(evt) {
+    var targetId = evt.detail && evt.detail.target && evt.detail.target.id;
+    if (targetId === 'scene-inspector-panel') setStudioDirty(false);
+  });
+
+  // La lista recargada marca el primer hito como activo: restaurar el hito que se está editando.
+  // Se hace en afterSettle porque htmx reaplica las clases del HTML nuevo durante el «settle».
+  document.addEventListener('htmx:afterSettle', function(evt) {
+    var targetId = evt.detail && evt.detail.target && evt.detail.target.id;
+    if (targetId === 'scenes-list-container' && activeSceneUuid) {
+      document.querySelectorAll('.scene-card').forEach(function(el) {
+        el.classList.toggle('active', el.id === 'scene-card-' + activeSceneUuid);
+      });
+    }
+  });
+
+  // Bloquea la carga de otro hito en el inspector si el usuario no quiere perder sus cambios
+  document.addEventListener('htmx:beforeRequest', function(evt) {
+    var d = evt.detail || {};
+    var verb = d.requestConfig && d.requestConfig.verb;
+    if (d.target && d.target.id === 'scene-inspector-panel' && verb === 'get' && !window.confirmDiscardStudioChanges()) {
+      evt.preventDefault();
+    }
+  });
+
+  window.addEventListener('beforeunload', function(evt) {
+    if (!studioDirty) return;
+    evt.preventDefault();
+    evt.returnValue = '';
+  });
+
+  // ===== Salud de la ruta =====
+  var HEALTH_ICONS = { error: '✕', warning: '⚠' };
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderStudioHealth(h) {
+    var btn = document.getElementById('studio-health-btn');
+    var summary = document.getElementById('health-panel-summary');
+    var list = document.getElementById('health-issue-list');
+    var fillBtn = document.getElementById('health-fill-alt-btn');
+    if (!btn || !list) return;
+
+    btn.classList.remove('is-loading', 'is-ok', 'is-warning', 'is-error');
+    btn.classList.add('is-' + h.status);
+    var label = btn.querySelector('.health-label');
+    var icon = btn.querySelector('.health-icon');
+    if (h.status === 'ok') {
+      icon.textContent = '✓'; label.textContent = 'Ruta lista';
+    } else if (h.status === 'error') {
+      icon.textContent = '✕'; label.textContent = h.errors + (h.errors === 1 ? ' error' : ' errores');
+    } else {
+      icon.textContent = '⚠'; label.textContent = h.warnings + (h.warnings === 1 ? ' aviso' : ' avisos');
+    }
+
+    if (summary) {
+      summary.textContent = h.status === 'ok'
+        ? 'Todo listo: ' + h.scenes + ' escenas sin problemas para la app móvil.'
+        : h.errors + ' errores · ' + h.warnings + ' avisos en ' + h.scenes + ' escenas';
+    }
+
+    if (fillBtn) {
+      fillBtn.hidden = !(h.fillable_altitudes > 0);
+      fillBtn.querySelector('span').textContent = 'Completar ' + h.fillable_altitudes +
+        (h.fillable_altitudes === 1 ? ' altitud' : ' altitudes') + ' desde el GPX';
+    }
+
+    if (!h.issues.length) {
+      list.innerHTML = '<li class="health-empty">🎉 Sin problemas detectados.</li>';
+      return;
+    }
+    list.innerHTML = h.issues.map(function(i) {
+      var clickable = i.scene_uuid ? ' data-scene-uuid="' + escapeHtml(i.scene_uuid) + '" tabindex="0" role="button"' : '';
+      return '<li class="health-issue is-' + i.level + (i.scene_uuid ? ' is-clickable' : '') + '"' + clickable + '>' +
+        '<span class="health-issue-icon">' + HEALTH_ICONS[i.level] + '</span>' +
+        '<span class="health-issue-body">' +
+          (i.scene_title ? '<span class="health-issue-scene">' + escapeHtml(i.scene_title) + '</span>' : '') +
+          '<span class="health-issue-msg">' + escapeHtml(i.message) + '</span>' +
+        '</span></li>';
+    }).join('');
+  }
+
+  window.refreshStudioHealth = function() {
+    return fetch('/admin/tourism/route/' + routePk + '/studio/health/', { credentials: 'same-origin' })
+      .then(function(res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(renderStudioHealth)
+      .catch(function(err) { console.warn('No se pudo revisar la salud de la ruta:', err); });
+  };
+
+  window.toggleHealthPanel = function(force) {
+    var panel = document.getElementById('studio-health-panel');
+    var btn = document.getElementById('studio-health-btn');
+    if (!panel) return;
+    var open = force !== undefined ? force : panel.hidden;
+    panel.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  document.addEventListener('click', function(evt) {
+    var panel = document.getElementById('studio-health-panel');
+    if (!panel || panel.hidden) return;
+    if (!evt.target.closest('.health-wrap')) window.toggleHealthPanel(false);
+  });
+  document.addEventListener('keydown', function(evt) {
+    if (evt.key === 'Escape') window.toggleHealthPanel(false);
+  });
+
+  function openIssueScene(item) {
+    var uuid = item.getAttribute('data-scene-uuid');
+    var scene = scenesData.find(function(s) { return s.uuid === uuid; });
+    if (!scene || !window.confirmDiscardStudioChanges()) return;
+    selectScene(scene.uuid, scene.sequence);
+    htmx.ajax('GET', '/admin/tourism/route/' + routePk + '/studio/scene-inspector/' + scene.uuid + '/', {
+      target: '#scene-inspector-panel',
+      swap: 'innerHTML'
+    });
+    window.toggleHealthPanel(false);
+  }
+  document.addEventListener('click', function(evt) {
+    var item = evt.target.closest && evt.target.closest('.health-issue.is-clickable');
+    if (item) openIssueScene(item);
+  });
+  document.addEventListener('keydown', function(evt) {
+    var item = evt.target.closest && evt.target.closest('.health-issue.is-clickable');
+    if (item && (evt.key === 'Enter' || evt.key === ' ')) { evt.preventDefault(); openIssueScene(item); }
+  });
+
+  window.fillAltitudesFromGpx = function() {
+    var btn = document.getElementById('health-fill-alt-btn');
+    if (btn) btn.disabled = true;
+    fetch('/admin/tourism/route/' + routePk + '/studio/fill-altitudes/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrfToken }
+    })
+      .then(function(res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function(data) {
+        renderStudioHealth(data.health);
+        var msg = data.updated
+          ? '⛰️ ' + data.updated + (data.updated === 1 ? ' altitud completada' : ' altitudes completadas') + ' desde el GPX'
+          : 'No había altitudes que completar';
+        // Recargar el inspector solo si no hay cambios sin guardar
+        window.syncStudioState({ showToastMsg: msg, refreshInspector: !studioDirty });
+        if (data.updated) {
+          // La lista de hitos muestra la altitud: refrescarla conservando el hito activo
+          htmx.ajax('GET', '/admin/tourism/route/' + routePk + '/studio/scenes/', {
+            target: '#scenes-list-container',
+            swap: 'innerHTML'
+          });
+        }
+      })
+      .catch(function() { showToast('⚠️ No se pudieron completar las altitudes'); })
+      .then(function() { if (btn) btn.disabled = false; });
+  };
+
+  // Indicador de sincronización (pastilla de la barra superior)
+  var STUDIO_SYNC_STATES = {
+    dirty:   { label: 'Sin guardar',    title: 'Hay cambios en el hito que aún no se guardaron. Pulsa «Guardar».' },
+    synced:  { label: 'Sincronizado',   title: 'Todos los cambios están guardados y sincronizados con la app móvil' },
+    syncing: { label: 'Sincronizando…', title: 'Guardando y sincronizando cambios…' },
+    error:   { label: 'Sin sincronizar', title: 'Error de sincronización: revisa tu conexión y vuelve a guardar' }
+  };
+  window.setStudioSyncStatus = function(state) {
+    if (state === 'synced' && studioDirty) state = 'dirty';
+    var el = document.getElementById('studio-global-status');
+    var cfg = STUDIO_SYNC_STATES[state];
+    if (!el || !cfg) return;
+    el.classList.remove('is-synced', 'is-syncing', 'is-error', 'is-dirty');
+    el.classList.add('is-' + state);
+    el.title = cfg.title;
+    var label = el.querySelector('.sync-label');
+    if (label) label.textContent = cfg.label;
+  };
+
   // Sincronización Global Reactiva (Elimina la necesidad de presionar F5)
   window.syncStudioState = function(options) {
     options = options || {};
-    var statusEl = document.getElementById('studio-global-status');
-    if (statusEl) {
-      statusEl.innerHTML = '<span class="status-dot" style="width:8px;height:8px;border-radius:50%;background:#f2994a;display:inline-block;"></span> Sincronizando...';
-      statusEl.style.color = '#e67e22';
-    }
+    setStudioSyncStatus('syncing');
 
     fetch('/api/v1/routes/' + routeUuid + '/studio-data/')
       .then(function(res) { return res.json(); })
@@ -2252,9 +2667,13 @@
         }
 
         // 5. Estado guardado
-        if (statusEl) {
-          statusEl.innerHTML = '<span class="status-dot" style="width:8px;height:8px;border-radius:50%;background:#1e8e3e;display:inline-block;"></span> Guardado sincronizado';
-          statusEl.style.color = '#1e8e3e';
+        setStudioSyncStatus('synced');
+        window.refreshStudioHealth();
+        if (options.refreshInspector && activeSceneUuid) {
+          htmx.ajax('GET', '/admin/tourism/route/' + routePk + '/studio/scene-inspector/' + activeSceneUuid + '/', {
+            target: '#scene-inspector-panel',
+            swap: 'innerHTML'
+          });
         }
 
         if (options.showToastMsg) {
@@ -2263,10 +2682,7 @@
       })
       .catch(function(err) {
         console.warn('Error al sincronizar estudio:', err);
-        if (statusEl) {
-          statusEl.innerHTML = '<span class="status-dot" style="width:8px;height:8px;border-radius:50%;background:#d93025;display:inline-block;"></span> Error de sincronización';
-          statusEl.style.color = '#d93025';
-        }
+        setStudioSyncStatus('error');
       });
   };
 
@@ -2424,16 +2840,18 @@
 
     if (isAddHotspotMode) {
       if (btn) {
-        btn.style.background = '#d93025';
-        btn.innerText = '🎯 Cancelar';
+        btn.classList.add('is-cancel');
+        btn.querySelector('.pill-icon').textContent = '✕';
+        btn.querySelector('.pill-label').textContent = 'Cancelar';
       }
       if (banner) banner.style.display = 'flex';
       if (viewerEl) viewerEl.style.cursor = 'crosshair';
       showToast('🎯 Modo Colocación Activo: Gira la foto y haz un clic en el punto exacto');
     } else {
       if (btn) {
-        btn.style.background = 'var(--google-blue)';
-        btn.innerText = '🎯 Clic en Punto 360';
+        btn.classList.remove('is-cancel');
+        btn.querySelector('.pill-icon').textContent = '🎯';
+        btn.querySelector('.pill-label').textContent = 'Colocar punto';
       }
       if (banner) banner.style.display = 'none';
       if (viewerEl) viewerEl.style.cursor = 'default';
@@ -2470,6 +2888,7 @@
   } else {
     startStudio();
   }
+  window.refreshStudioHealth();
 })();
 </script>
 {% endblock %}

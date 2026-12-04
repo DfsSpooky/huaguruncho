@@ -261,6 +261,14 @@ class TourScene(UUIDModel, TimeStampedModel):
             except Exception:
                 pass
 
+        # 1b. Si no hay altitud (ni en EXIF), tomarla del sendero GPX junto a la escena
+        if self.altitude_masl is None and self.latitude is not None and self.longitude is not None and self.route_id:
+            try:
+                from apps.tourism.services.route_studio import altitude_from_track
+                self.altitude_masl = altitude_from_track(self.route, self.latitude, self.longitude)
+            except Exception:
+                pass
+
         # 2. Optimización WebGL inteligente (máx 4096px, 2:1 ratio, JPEG progresivo Q86)
         if is_new_image and self.panorama_image and not getattr(self, '_skip_image_optimization', False):
             try:

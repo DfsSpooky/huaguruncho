@@ -112,6 +112,8 @@ class RouteAdmin(admin.ModelAdmin):
             path('<path:object_id>/studio/auto-link/', self.admin_site.admin_view(self.auto_link_htmx_view), name='tourism_route_auto_link'),
             path('<path:object_id>/studio/generate-trail-nodes/', self.admin_site.admin_view(self.generate_trail_nodes_htmx_view), name='tourism_route_generate_trail_nodes'),
             path('<path:object_id>/studio/upload-gpx/', self.admin_site.admin_view(self.upload_gpx_htmx_view), name='tourism_route_upload_gpx_htmx'),
+            path('<path:object_id>/studio/health/', self.admin_site.admin_view(self.studio_health_view), name='tourism_route_studio_health'),
+            path('<path:object_id>/studio/fill-altitudes/', self.admin_site.admin_view(self.fill_altitudes_view), name='tourism_route_fill_altitudes'),
         ]
         return custom_urls + urls
 
@@ -159,6 +161,21 @@ class RouteAdmin(admin.ModelAdmin):
             'route': route,
             'scene': scene,
         })
+
+    def studio_health_view(self, request, object_id):
+        from apps.tourism.services.route_studio import route_health
+        route = get_object_or_404(Route, pk=object_id)
+        return JsonResponse(route_health(route))
+
+    def fill_altitudes_view(self, request, object_id):
+        from apps.tourism.services.route_studio import fill_missing_altitudes, route_health
+        if request.method != 'POST':
+            return JsonResponse({'detail': 'Método no permitido.'}, status=405)
+        if not self.has_change_permission(request):
+            return JsonResponse({'detail': 'Sin permiso para editar rutas.'}, status=403)
+        route = get_object_or_404(Route, pk=object_id)
+        updated = fill_missing_altitudes(route)
+        return JsonResponse({'updated': updated, 'health': route_health(route)})
 
     def update_scene_view(self, request, object_id, scene_uuid):
         route = get_object_or_404(Route, pk=object_id)
