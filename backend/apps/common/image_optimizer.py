@@ -27,6 +27,10 @@ THUMBNAIL_WIDTH = 640
 THUMBNAIL_HEIGHT = 320
 THUMBNAIL_QUALITY = 80
 
+# Miniaturas cuadradas para tooltips de hotspots 360° en móvil (~8-15 KB)
+HOTSPOT_THUMBNAIL_SIZE = 256
+HOTSPOT_THUMBNAIL_QUALITY = 80
+
 # Imágenes estándar (portadas, evidencias de reportes, fauna/flora)
 MAX_IMAGE_DIMENSION = 1920
 IMAGE_QUALITY = 85
@@ -188,4 +192,38 @@ def optimize_standard_image(image_input, max_dimension=MAX_IMAGE_DIMENSION, qual
 
     except Exception as e:
         logger.error("Error optimizando imagen estándar: %s", e)
+        return None, None
+
+
+def generate_square_thumbnail(image_input, size=HOTSPOT_THUMBNAIL_SIZE, quality=HOTSPOT_THUMBNAIL_QUALITY):
+    """
+    Genera una miniatura cuadrada (center-crop) ultrarrápida para tooltips y chips móviles.
+    Reduce fotos de varios MB a ~8-15 KB sin bloquear el visor 360° en móvil.
+    Retorna: (ContentFile, str filename)
+    """
+    try:
+        img = _open_image_safely(image_input)
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+
+        thumb = ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS)
+        buffer = io.BytesIO()
+        thumb.save(
+            buffer,
+            format='JPEG',
+            quality=quality,
+            optimize=True,
+            progressive=True,
+        )
+        buffer.seek(0)
+
+        original_name = getattr(image_input, 'name', 'hotspot.jpg') or 'hotspot.jpg'
+        base_name = os.path.basename(original_name)
+        root_name, _ = os.path.splitext(base_name)
+        thumb_name = f"thumb_{root_name}.jpg"
+
+        return ContentFile(buffer.getvalue(), name=thumb_name), thumb_name
+
+    except Exception as e:
+        logger.error("Error generando miniatura cuadrada de hotspot: %s", e)
         return None, None

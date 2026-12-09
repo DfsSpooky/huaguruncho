@@ -357,6 +357,12 @@ class Hotspot(UUIDModel, TimeStampedModel):
         null=True,
         verbose_name='Fotografía Detallada del POI'
     )
+    media_thumbnail = models.ImageField(
+        upload_to='hotspots/thumbnails/',
+        blank=True,
+        null=True,
+        verbose_name='Miniatura Optimizada para Móvil'
+    )
     audio_url = models.URLField(
         blank=True,
         null=True,
@@ -375,6 +381,52 @@ class Hotspot(UUIDModel, TimeStampedModel):
 
     def __str__(self):
         return f"{self.source_scene.title} -> {self.title} ({self.get_type_display()})"
+
+    def save(self, *args, **kwargs):
+        is_new_image = False
+        if self.media_image:
+            if not self.pk:
+                is_new_image = True
+            else:
+                try:
+                    orig = Hotspot.objects.filter(pk=self.pk).values('media_image').first()
+                    if orig and orig.get('media_image') != self.media_image.name:
+                        is_new_image = True
+                    elif getattr(self.media_image, '_committed', True) is False:
+                        is_new_image = True
+                except Exception:
+                    is_new_image = True
+
+        if not self.media_image:
+            self.media_thumbnail = None
+        elif not getattr(self, '_skip_image_optimization', False):
+            if is_new_image:
+                try:
+                    from apps.common.image_optimizer import (
+                        optimize_standard_image,
+                        generate_square_thumbnail,
+                    )
+                    opt_file, filename = optimize_standard_image(self.media_image)
+                    if opt_file:
+                        self.media_image.save(filename, opt_file, save=False)
+
+                    thumb_file, thumb_name = generate_square_thumbnail(self.media_image)
+                    if thumb_file:
+                        self.media_thumbnail.save(thumb_name, thumb_file, save=False)
+                except Exception as e:
+                    import logging
+                    logging.getLogger(__name__).warning("Error optimizando imagen de hotspot: %s", e)
+            elif not self.media_thumbnail:
+                try:
+                    from apps.common.image_optimizer import generate_square_thumbnail
+                    thumb_file, thumb_name = generate_square_thumbnail(self.media_image)
+                    if thumb_file:
+                        self.media_thumbnail.save(thumb_name, thumb_file, save=False)
+                except Exception as e:
+                    import logging
+                    logging.getLogger(__name__).warning("Error generando miniatura de hotspot: %s", e)
+
+        super().save(*args, **kwargs)
 
 
 class PointOfInterest(UUIDModel, TimeStampedModel):

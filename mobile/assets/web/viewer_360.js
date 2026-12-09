@@ -8,6 +8,17 @@
   let vertexBuffer = null;
   let hotspots = [];
 
+  // Cached WebGL locations & viewport dimensions (avoid per-frame lookups/reflows)
+  let uResolutionLoc = null;
+  let uRotMatLoc = null;
+  let uFocalLoc = null;
+  let uSamplerLoc = null;
+  let viewWidth = 1;
+  let viewHeight = 1;
+  let rafId = null;
+  const rotMat = new Float32Array(9);
+  const thumbDataUrlCache = new Map();
+
   // Camera orientation & view state
   let yaw = 0;      // Horizontal rotation in radians
   let pitch = 0;    // Vertical rotation in radians
@@ -48,7 +59,15 @@
     hotspotsLayer = document.getElementById('hotspots-layer');
     loadingOverlay = document.getElementById('loading-overlay');
 
-    gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    const glOptions = {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: false,
+      powerPreference: 'high-performance'
+    };
+    gl = canvas.getContext('webgl', glOptions) || canvas.getContext('experimental-webgl', glOptions);
     if (!gl) {
       console.error('WebGL no disponible');
       sendToFlutter({ type: 'error', message: 'WebGL no soportado' });
@@ -69,9 +88,8 @@
       varying vec2 vUv;
       uniform sampler2D uSampler;
       uniform vec2 uResolution;
-      uniform float uYaw;
-      uniform float uPitch;
-      uniform float uFov;
+      uniform mat3 uRotMat;
+      uniform float uFocal;
 
       #define PI 3.14159265359
 
@@ -79,30 +97,7 @@
         vec2 screenPos = (gl_FragCoord.xy / uResolution.xy) * 2.0 - 1.0;
         screenPos.x *= uResolution.x / uResolution.y;
 
-        float fovRad = uFov * PI / 180.0;
-        float focalLength = 1.0 / tan(fovRad * 0.5);
-
-        vec3 ray = normalize(vec3(screenPos.x, screenPos.y, focalLength));
-
-        // Rotate ray by Pitch (X axis)
-        float cp = cos(uPitch);
-        float sp = sin(uPitch);
-        mat3 pitchMat = mat3(
-          1.0, 0.0, 0.0,
-          0.0, cp, -sp,
-          0.0, sp, cp
-        );
-        ray = pitchMat * ray;
-
-        // Rotate ray by Yaw (Y axis)
-        float cy = cos(uYaw);
-        float sy = sin(uYaw);
-        mat3 yawMat = mat3(
-          cy, 0.0, -sy,
-          0.0, 1.0, 0.0,
-          sy, 0.0, cy
-        );
-        ray = yawMat * ray;
+        vec3 ray = normalize(uRotMat * vec3(screenPos.x, screenPos.y, uFocal));
 
         // Convert 3D direction to spherical UV
         float phi = atan(ray.x, ray.z);
@@ -137,10 +132,25 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
 
+    // Cache attribute & uniform locations once
+    gl.useProgram(shaderProgram);
+    const posAttr = gl.getAttribLocation(shaderProgram, 'aPosition');
+    gl.enableVertexAttribArray(posAttr);
+    gl.vertexAttribPointer(posAttr, 2, gl.FLOAT, false, 0, 0);
+
+    uResolutionLoc = gl.getUniformLocation(shaderProgram, 'uResolution');
+    uRotMatLoc = gl.getUniformLocation(shaderProgram, 'uRotMat');
+    uFocalLoc = gl.getUniformLocation(shaderProgram, 'uFocal');
+    uSamplerLoc = gl.getUniformLocation(shaderProgram, 'uSampler');
+    gl.uniform1i(uSamplerLoc, 0);
+
     setupEvents();
     resize();
     window.addEventListener('resize', resize);
-    requestAnimationFrame(renderLoop);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resize).observe(container);
+    }
+    scheduleRender();
 
     sendToFlutter({ type: 'ready' });
   }
@@ -157,14 +167,26 @@
     return shader;
   }
 
+  function scheduleRender() {
+    if (rafId === null) {
+      rafId = requestAnimationFrame(renderLoop);
+    }
+  }
+
   function resize() {
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    canvas.width = width * (window.devicePixelRatio || 1);
-    canvas.height = height * (window.devicePixelRatio || 1);
+    viewWidth = container.clientWidth || window.innerWidth || 1;
+    viewHeight = container.clientHeight || window.innerHeight || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(viewWidth * dpr);
+    canvas.height = Math.round(viewHeight * dpr);
     if (gl) {
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
+    for (let i = 0; i < hotspots.length; i++) {
+      hotspots[i].lastX = -99999;
+      hotspots[i].lastY = -99999;
+    }
+    scheduleRender();
   }
 
   function setupEvents() {
@@ -200,6 +222,7 @@
         yaw += velocityYaw;
         pitch += velocityPitch;
         clampPitch();
+        scheduleRender();
       } else if (e.touches.length === 2) {
         const dist = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
@@ -208,6 +231,7 @@
         if (lastPinchDistance > 0) {
           const delta = dist - lastPinchDistance;
           fov = Math.max(30, Math.min(100, fov - delta * 0.15));
+          scheduleRender();
         }
         lastPinchDistance = dist;
       }
@@ -216,6 +240,9 @@
     container.addEventListener('touchend', () => {
       isPointerDown = false;
       lastPinchDistance = 0;
+      if (Math.abs(velocityYaw) > 0.0001 || Math.abs(velocityPitch) > 0.0001) {
+        scheduleRender();
+      }
     });
 
     container.addEventListener('mousedown', (e) => {
@@ -242,14 +269,19 @@
       yaw += velocityYaw;
       pitch += velocityPitch;
       clampPitch();
+      scheduleRender();
     });
 
     window.addEventListener('mouseup', () => {
       isPointerDown = false;
+      if (Math.abs(velocityYaw) > 0.0001 || Math.abs(velocityPitch) > 0.0001) {
+        scheduleRender();
+      }
     });
 
     container.addEventListener('wheel', (e) => {
       fov = Math.max(30, Math.min(100, fov + e.deltaY * 0.05));
+      scheduleRender();
       e.preventDefault();
     }, { passive: false });
   }
@@ -267,6 +299,9 @@
   }
 
   function renderLoop() {
+    rafId = null;
+    let keepAnimating = false;
+
     if (animTargetYaw !== null && animTargetPitch !== null) {
       const dyaw = shortestAngleDiff(yaw, animTargetYaw);
       const dpitch = animTargetPitch - pitch;
@@ -278,78 +313,88 @@
         pitch = animTargetPitch;
         animTargetYaw = null;
         animTargetPitch = null;
+      } else {
+        keepAnimating = true;
       }
     } else if (!isPointerDown) {
-      velocityYaw *= 0.92;
-      velocityPitch *= 0.92;
-      if (Math.abs(velocityYaw) > 0.0001) yaw += velocityYaw;
-      if (Math.abs(velocityPitch) > 0.0001) {
+      velocityYaw *= 0.90;
+      velocityPitch *= 0.90;
+      if (Math.abs(velocityYaw) > 0.0003) {
+        yaw += velocityYaw;
+        keepAnimating = true;
+      } else {
+        velocityYaw = 0;
+      }
+      if (Math.abs(velocityPitch) > 0.0003) {
         pitch += velocityPitch;
         clampPitch();
+        keepAnimating = true;
+      } else {
+        velocityPitch = 0;
       }
     }
 
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const focalLength = 1.0 / Math.tan((fov * Math.PI / 180) * 0.5);
+
     if (gl && shaderProgram && currentTexture) {
-      gl.useProgram(shaderProgram);
+      // Column-major combined rotation matrix (yawMat * pitchMat)
+      rotMat[0] = cy;
+      rotMat[1] = 0.0;
+      rotMat[2] = -sy;
+      rotMat[3] = -sy * sp;
+      rotMat[4] = cp;
+      rotMat[5] = -cy * sp;
+      rotMat[6] = sy * cp;
+      rotMat[7] = sp;
+      rotMat[8] = cy * cp;
 
-      const posAttr = gl.getAttribLocation(shaderProgram, 'aPosition');
-      gl.enableVertexAttribArray(posAttr);
-      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-      gl.vertexAttribPointer(posAttr, 2, gl.FLOAT, false, 0, 0);
-
-      gl.uniform2f(gl.getUniformLocation(shaderProgram, 'uResolution'), canvas.width, canvas.height);
-      gl.uniform1f(gl.getUniformLocation(shaderProgram, 'uYaw'), yaw);
-      gl.uniform1f(gl.getUniformLocation(shaderProgram, 'uPitch'), pitch);
-      gl.uniform1f(gl.getUniformLocation(shaderProgram, 'uFov'), fov);
-
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, currentTexture);
-      gl.uniform1i(gl.getUniformLocation(shaderProgram, 'uSampler'), 0);
+      gl.uniform2f(uResolutionLoc, canvas.width, canvas.height);
+      gl.uniformMatrix3fv(uRotMatLoc, false, rotMat);
+      gl.uniform1f(uFocalLoc, focalLength);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
 
-    updateHotspotsPosition();
-    requestAnimationFrame(renderLoop);
+    updateHotspotsPosition(cy, sy, cp, sp, focalLength);
+
+    if (keepAnimating) {
+      scheduleRender();
+    }
   }
 
-  function updateHotspotsPosition() {
+  function updateHotspotsPosition(cy, sy, cp, sp, focalLength) {
     if (!hotspotsLayer || hotspots.length === 0) return;
 
-    const width = container.clientWidth;
-    const height = container.clientHeight;
-    const fovRad = fov * Math.PI / 180;
-    const focalLength = 1.0 / Math.tan(fovRad * 0.5);
+    const width = viewWidth;
+    const height = viewHeight;
     const aspect = width / height;
 
-    hotspots.forEach((h) => {
+    for (let i = 0; i < hotspots.length; i++) {
+      const h = hotspots[i];
       const el = h.element;
-      if (!el) return;
+      if (!el) continue;
 
-      const hYaw = (h.data.yaw || 0) * Math.PI / 180;
-      const hPitch = (h.data.pitch || 0) * Math.PI / 180;
-
-      const wx = Math.sin(hYaw) * Math.cos(hPitch);
-      const wy = Math.sin(hPitch);
-      const wz = Math.cos(hYaw) * Math.cos(hPitch);
-
-      // 1. Inverse Yaw (around Y axis)
-      const cy = Math.cos(yaw);
-      const sy = Math.sin(yaw);
-      const x1 = cy * wx - sy * wz;
-      const y1 = wy;
-      const z1 = sy * wx + cy * wz;
+      // 1. Inverse Yaw (around Y axis) using precomputed unit vector
+      const x1 = cy * h.wx - sy * h.wz;
+      const y1 = h.wy;
+      const z1 = sy * h.wx + cy * h.wz;
 
       // 2. Inverse Pitch (around X axis)
-      const cp = Math.cos(pitch);
-      const sp = Math.sin(pitch);
       const camX = x1;
       const camY = cp * y1 - sp * z1;
       const camZ = sp * y1 + cp * z1;
 
       if (camZ <= 0.08) {
-        el.style.display = 'none';
-        return;
+        if (h.visible) {
+          h.visible = false;
+          el.style.visibility = 'hidden';
+          el.style.pointerEvents = 'none';
+        }
+        continue;
       }
 
       const projX = (camX / camZ) * focalLength;
@@ -358,14 +403,23 @@
       const screenX = (projX / aspect + 1.0) * 0.5 * width;
       const screenY = (-projY + 1.0) * 0.5 * height;
 
-      if (screenX >= -100 && screenX <= width + 100 && screenY >= -100 && screenY <= height + 100) {
-        el.style.display = 'flex';
-        el.style.left = `${screenX}px`;
-        el.style.top = `${screenY}px`;
-      } else {
-        el.style.display = 'none';
+      if (screenX >= -120 && screenX <= width + 120 && screenY >= -120 && screenY <= height + 120) {
+        if (!h.visible) {
+          h.visible = true;
+          el.style.visibility = 'visible';
+          el.style.pointerEvents = 'auto';
+        }
+        if (Math.abs(screenX - h.lastX) >= 0.25 || Math.abs(screenY - h.lastY) >= 0.25) {
+          h.lastX = screenX;
+          h.lastY = screenY;
+          el.style.transform = `translate3d(${screenX.toFixed(1)}px, ${(screenY - 22).toFixed(1)}px, 0) translateX(-50%)`;
+        }
+      } else if (h.visible) {
+        h.visible = false;
+        el.style.visibility = 'hidden';
+        el.style.pointerEvents = 'none';
       }
-    });
+    }
   }
 
   function escapeHtml(str) {
@@ -406,6 +460,7 @@
       if (currentTexture) gl.deleteTexture(currentTexture);
 
       currentTexture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, currentTexture);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
@@ -416,6 +471,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
       if (loadingOverlay) loadingOverlay.style.display = 'none';
+      scheduleRender();
 
       sendToFlutter({ type: 'scene_loaded' });
     };
@@ -454,6 +510,59 @@
     return '🔗 AVANZAR 360°';
   }
 
+  function drawCoverThumbnail(canvasEl, source, srcW, srcH) {
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx || !srcW || !srcH) return;
+    const size = canvasEl.width;
+    const scale = Math.max(size / srcW, size / srcH);
+    const drawW = srcW * scale;
+    const drawH = srcH * scale;
+    const dx = (size - drawW) * 0.5;
+    const dy = (size - drawH) * 0.5;
+    ctx.drawImage(source, dx, dy, drawW, drawH);
+  }
+
+  function loadDownscaledThumb(url, canvasEl) {
+    if (!url || !canvasEl) return;
+
+    const cached = thumbDataUrlCache.get(url);
+    if (cached) {
+      const img = new Image();
+      img.onload = () => drawCoverThumbnail(canvasEl, img, img.width, img.height);
+      img.src = cached;
+      return;
+    }
+
+    const fallbackLoad = () => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.decoding = 'async';
+      img.onload = () => {
+        drawCoverThumbnail(canvasEl, img, img.naturalWidth, img.naturalHeight);
+        try {
+          thumbDataUrlCache.set(url, canvasEl.toDataURL('image/jpeg', 0.78));
+        } catch (_) {}
+      };
+      img.src = url;
+    };
+
+    if (typeof fetch === 'function' && typeof createImageBitmap === 'function') {
+      fetch(url, { mode: 'cors' })
+        .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('HTTP ' + res.status))))
+        .then((blob) => createImageBitmap(blob, { resizeWidth: 96, resizeQuality: 'medium' }))
+        .then((bitmap) => {
+          drawCoverThumbnail(canvasEl, bitmap, bitmap.width, bitmap.height);
+          bitmap.close();
+          try {
+            thumbDataUrlCache.set(url, canvasEl.toDataURL('image/jpeg', 0.78));
+          } catch (_) {}
+        })
+        .catch(fallbackLoad);
+    } else {
+      fallbackLoad();
+    }
+  }
+
   function renderHotspots(dataList) {
     if (!hotspotsLayer) return;
     hotspotsLayer.innerHTML = '';
@@ -473,11 +582,10 @@
 
       let cardHtml = '';
       if (hasPhoto) {
-        const safeImg = escapeHtml(data.media_image_url);
         cardHtml = `
           <div class="hotspot-rich-card hotspot-rich-card-photo">
             <div class="hotspot-photo-thumb-wrap">
-              <img class="hotspot-photo-thumb" src="${safeImg}" alt="${safeTitle}" />
+              <canvas class="hotspot-photo-thumb" width="96" height="96"></canvas>
               <span class="hotspot-photo-pill">📷 FOTO</span>
             </div>
             <div class="hotspot-card-meta">
@@ -508,11 +616,20 @@
         ${cardHtml}
       `;
 
+      if (hasPhoto) {
+        const thumbCanvas = el.querySelector('canvas.hotspot-photo-thumb');
+        const thumbSrc = (data.media_thumbnail_url && String(data.media_thumbnail_url).trim())
+          || String(data.media_image_url).trim();
+        loadDownscaledThumb(thumbSrc, thumbCanvas);
+      }
+
       let lastTriggerTime = 0;
       let touchStartX = 0;
       let touchStartY = 0;
+      let wasDragged = false;
 
       const triggerHotspot = (e) => {
+        if (wasDragged) return;
         if (e) e.stopPropagation();
         const now = Date.now();
         if (now - lastTriggerTime < 350) return;
@@ -523,8 +640,10 @@
         });
       };
 
+      // Do NOT stopPropagation on touchstart/touchend so dragging on top of a card
+      // still smoothly rotates the 360° panorama!
       el.addEventListener('touchstart', (e) => {
-        e.stopPropagation();
+        wasDragged = false;
         if (e.touches && e.touches.length === 1) {
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
@@ -532,23 +651,39 @@
       }, { passive: true });
 
       el.addEventListener('touchend', (e) => {
-        e.stopPropagation();
         if (e.changedTouches && e.changedTouches.length === 1) {
           const dist = Math.hypot(
             e.changedTouches[0].clientX - touchStartX,
             e.changedTouches[0].clientY - touchStartY
           );
-          if (dist < 15) {
+          if (dist < 12) {
+            wasDragged = false;
             triggerHotspot(e);
+          } else {
+            wasDragged = true;
           }
         }
-      });
+      }, { passive: true });
 
       el.addEventListener('click', triggerHotspot);
 
+      const hYaw = (data.yaw || 0) * Math.PI / 180;
+      const hPitch = (data.pitch || 0) * Math.PI / 180;
+      const cosPitch = Math.cos(hPitch);
+
       hotspotsLayer.appendChild(el);
-      hotspots.push({ data: data, element: el });
+      hotspots.push({
+        data: data,
+        element: el,
+        wx: Math.sin(hYaw) * cosPitch,
+        wy: Math.sin(hPitch),
+        wz: Math.cos(hYaw) * cosPitch,
+        visible: false,
+        lastX: -99999,
+        lastY: -99999
+      });
     });
+    scheduleRender();
   }
 
   window.lookAt = function (targetYaw, targetPitch) {
@@ -556,6 +691,7 @@
     animTargetPitch = (targetPitch || 0) * Math.PI / 180;
     const limit = (Math.PI / 2) - 0.05;
     animTargetPitch = Math.max(-limit, Math.min(limit, animTargetPitch));
+    scheduleRender();
   };
 
   document.addEventListener('DOMContentLoaded', initWebGL);

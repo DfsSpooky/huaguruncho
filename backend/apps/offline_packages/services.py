@@ -20,6 +20,11 @@ def generate_package_manifest(route, request=None):
             media_image_url = None
             if h.media_image and hasattr(h.media_image, 'url'):
                 media_image_url = request.build_absolute_uri(h.media_image.url) if request else h.media_image.url
+            media_thumbnail_url = None
+            if h.media_thumbnail and hasattr(h.media_thumbnail, 'url'):
+                media_thumbnail_url = request.build_absolute_uri(h.media_thumbnail.url) if request else h.media_thumbnail.url
+            elif media_image_url:
+                media_thumbnail_url = media_image_url
             hotspots_data.append({
                 'uuid': str(h.uuid),
                 'source_scene_uuid': str(scene.uuid),
@@ -31,6 +36,7 @@ def generate_package_manifest(route, request=None):
                 'title': h.title,
                 'content': h.content,
                 'media_image_url': media_image_url,
+                'media_thumbnail_url': media_thumbnail_url,
                 'audio_url': h.audio_url or '',
                 'icon': h.icon,
                 'target_scene_uuid': str(h.target_scene.uuid) if h.target_scene else None,

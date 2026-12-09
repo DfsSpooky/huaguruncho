@@ -27,6 +27,7 @@ class HotspotSerializer(serializers.ModelSerializer):
     source_scene_uuid = serializers.UUIDField(source='source_scene.uuid', read_only=True)
     type_display = serializers.CharField(source='get_type_display', read_only=True)
     media_image_url = serializers.SerializerMethodField()
+    media_thumbnail_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Hotspot
@@ -44,6 +45,7 @@ class HotspotSerializer(serializers.ModelSerializer):
             'title',
             'content',
             'media_image_url',
+            'media_thumbnail_url',
             'audio_url',
             'icon',
         )
@@ -51,6 +53,15 @@ class HotspotSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_media_image_url(self, obj):
         request = self.context.get('request')
+        if obj.media_image and hasattr(obj.media_image, 'url'):
+            return request.build_absolute_uri(obj.media_image.url) if request else obj.media_image.url
+        return None
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_media_thumbnail_url(self, obj):
+        request = self.context.get('request')
+        if obj.media_thumbnail and hasattr(obj.media_thumbnail, 'url'):
+            return request.build_absolute_uri(obj.media_thumbnail.url) if request else obj.media_thumbnail.url
         if obj.media_image and hasattr(obj.media_image, 'url'):
             return request.build_absolute_uri(obj.media_image.url) if request else obj.media_image.url
         return None

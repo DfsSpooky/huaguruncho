@@ -11,6 +11,7 @@ class HotspotModel {
   final double? targetPitch;
   final String? targetSceneUuid;
   final String? mediaImageUrl;
+  final String? mediaThumbnailUrl;
   final String? audioUrl;
   final String icon;
 
@@ -27,11 +28,16 @@ class HotspotModel {
     this.targetPitch,
     this.targetSceneUuid,
     this.mediaImageUrl,
+    this.mediaThumbnailUrl,
     this.audioUrl,
     required this.icon,
   });
 
   bool get hasPhoto => mediaImageUrl != null && mediaImageUrl!.trim().isNotEmpty;
+  String? get thumbnailUrl =>
+      (mediaThumbnailUrl != null && mediaThumbnailUrl!.trim().isNotEmpty)
+          ? mediaThumbnailUrl
+          : mediaImageUrl;
   bool get hasAudio => audioUrl != null && audioUrl!.trim().isNotEmpty;
   bool get isNavigation =>
       type == 'navigation' &&
@@ -65,6 +71,7 @@ class HotspotModel {
       targetPitch: _parseDoubleNullable(json['target_pitch']),
       targetSceneUuid: json['target_scene_uuid']?.toString(),
       mediaImageUrl: json['media_image_url']?.toString(),
+      mediaThumbnailUrl: json['media_thumbnail_url']?.toString(),
       audioUrl: json['audio_url']?.toString(),
       icon: (json['icon'] != null && json['icon'].toString().isNotEmpty)
           ? json['icon'].toString()
@@ -99,6 +106,7 @@ class HotspotModel {
         'target_pitch': targetPitch,
         'target_scene_uuid': targetSceneUuid,
         'media_image_url': mediaImageUrl,
+        'media_thumbnail_url': mediaThumbnailUrl,
         'audio_url': audioUrl,
         'icon': icon,
       };

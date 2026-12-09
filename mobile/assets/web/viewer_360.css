@@ -44,18 +44,22 @@ body, html {
 
 .hotspot {
   position: absolute;
-  pointer-events: auto;
+  top: 0;
+  left: 0;
+  pointer-events: none;
   cursor: pointer;
-  transform: translate(-50%, -22px);
   display: flex;
+  visibility: hidden;
   flex-direction: column;
   align-items: center;
-  transition: transform 0.15s ease-out;
   z-index: 15;
+  will-change: transform;
+  contain: layout style;
 }
 
-.hotspot:active {
-  transform: translate(-50%, -22px) scale(0.94);
+.hotspot:active .hotspot-pin-anchor,
+.hotspot:active .hotspot-rich-card {
+  transform: scale(0.95);
 }
 
 .hotspot-pin-anchor {
@@ -74,17 +78,16 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   position: relative;
   border: 2.5px solid #FFFFFF;
 }
 
 .hotspot-pulse {
   position: absolute;
-  width: 42px;
-  height: 42px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  animation: pulse-animation 2s infinite ease-out;
+  opacity: 0.45;
   pointer-events: none;
 }
 
@@ -134,19 +137,16 @@ body, html {
   background: rgba(234, 134, 0, 0.25);
 }
 
-/* Rich Glassmorphic Card attached to 360 Hotspot */
+/* High-contrast Card attached to 360 Hotspot (no backdrop-filter over WebGL) */
 .hotspot-rich-card {
   margin-top: 6px;
-  background: rgba(20, 23, 26, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(17, 21, 26, 0.94);
   color: #FFFFFF;
   padding: 6px 11px;
   border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   max-width: 195px;
   min-width: 110px;
-  border: 1.2px solid rgba(255, 255, 255, 0.26);
+  border: 1.2px solid rgba(255, 255, 255, 0.28);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -155,8 +155,8 @@ body, html {
 .hotspot-rich-card-photo {
   padding: 5px 10px 5px 5px;
   max-width: 220px;
-  border-color: rgba(217, 93, 57, 0.75);
-  background: rgba(20, 23, 26, 0.95);
+  border-color: rgba(217, 93, 57, 0.78);
+  background: rgba(17, 21, 26, 0.96);
 }
 
 .hotspot-photo-thumb-wrap {

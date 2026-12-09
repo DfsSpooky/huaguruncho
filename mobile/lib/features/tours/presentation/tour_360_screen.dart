@@ -422,9 +422,11 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(18),
                                     child: Image.network(
-                                      h.mediaImageUrl!,
+                                      h.thumbnailUrl!,
                                       width: 34,
                                       height: 34,
+                                      cacheWidth: 102,
+                                      cacheHeight: 102,
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, __, ___) => Container(
                                         width: 34,

@@ -10,9 +10,11 @@ from django.contrib.auth import get_user_model
 from apps.common.image_optimizer import (
     optimize_panorama_image,
     generate_panorama_thumbnail,
+    generate_square_thumbnail,
     optimize_standard_image,
 )
-from apps.tourism.models import Route, TourScene
+from apps.tourism.models import Route, TourScene, Hotspot
+from apps.tourism.serializers import HotspotSerializer
 
 User = get_user_model()
 
@@ -99,6 +101,52 @@ class ImageOptimizerTests(TestCase):
         self.assertTrue(bool(scene.panorama_image))
         self.assertTrue(bool(scene.thumbnail))
         self.assertIn("thumb_test_pano", scene.thumbnail.name)
+
+    def test_square_thumbnail_generation(self):
+        img = Image.new('RGB', (3000, 2000), color=(90, 140, 210))
+        buf = io.BytesIO()
+        img.save(buf, format='JPEG', quality=95)
+        buf.seek(0)
+
+        content_file = ContentFile(buf.getvalue(), name="hotspot_raw.jpg")
+        thumb_cf, thumb_name = generate_square_thumbnail(content_file, size=256, quality=80)
+
+        self.assertIsNotNone(thumb_cf)
+        self.assertEqual(thumb_name, "thumb_hotspot_raw.jpg")
+        with Image.open(thumb_cf) as thumb_img:
+            self.assertEqual(thumb_img.size, (256, 256))
+            self.assertEqual(thumb_img.format, 'JPEG')
+
+    def test_hotspot_auto_optimizes_image_and_creates_thumbnail_on_save(self):
+        scene = TourScene.objects.create(
+            route=self.route,
+            title="Escena Hotspot",
+            sequence=2,
+        )
+        img = Image.new('RGB', (3200, 2400), color=(180, 120, 60))
+        buf = io.BytesIO()
+        img.save(buf, format='JPEG', quality=95)
+        buf.seek(0)
+
+        hotspot = Hotspot(
+            source_scene=scene,
+            type=Hotspot.HotspotType.PHOTO_POI,
+            title="Mirador Glaciar",
+        )
+        hotspot.media_image.save("poi_glaciar.jpg", ContentFile(buf.getvalue()), save=True)
+
+        self.assertTrue(bool(hotspot.media_image))
+        self.assertTrue(bool(hotspot.media_thumbnail))
+        self.assertIn("thumb_poi_glaciar", hotspot.media_thumbnail.name)
+
+        with Image.open(hotspot.media_image) as hd_img:
+            self.assertLessEqual(max(hd_img.size), 1920)
+        with Image.open(hotspot.media_thumbnail) as th_img:
+            self.assertEqual(th_img.size, (256, 256))
+
+        serialized = HotspotSerializer(hotspot).data
+        self.assertEqual(serialized['media_image_url'], hotspot.media_image.url)
+        self.assertEqual(serialized['media_thumbnail_url'], hotspot.media_thumbnail.url)
 
 
 class MediaServingTests(TestCase):
