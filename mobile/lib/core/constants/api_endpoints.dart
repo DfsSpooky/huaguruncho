@@ -16,9 +16,17 @@ class ApiEndpoints {
     baseUrl = newUrl;
   }
 
+  // Google OAuth (Web Client ID para emitir id_token verificado por el backend)
+  static const String googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue:
+        '43693750415-nobkgp0bicr69mofe531t0ma39r2rv9r.apps.googleusercontent.com',
+  );
+
   // Auth
   static String get register => '$baseUrl/auth/register/';
   static String get login => '$baseUrl/auth/login/';
+  static String get googleLogin => '$baseUrl/auth/google/';
   static String get refresh => '$baseUrl/auth/refresh/';
   static String get profile => '$baseUrl/auth/profile/';
 

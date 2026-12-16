@@ -120,7 +120,7 @@ class _RangerCheckpointDashboardScreenState
                     child: ElevatedButton.icon(
                       onPressed: () => context.push('/login'),
                       icon: const Icon(Icons.badge_outlined, size: 18),
-                      label: const Text('INICIAR SESIÓN COMO GUARDAPARQUE'),
+                      label: const Text('INGRESAR CON GOOGLE'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.cordilleraOchre,
                         foregroundColor: Colors.white,

@@ -181,7 +181,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         const Text(
-                          'Inicia sesión o regístrate para guardar tus reportes, sellos de visita y recorridos en Huaguruncho.',
+                          'Inicia sesión con tu cuenta de Google para guardar tus reportes, sellos de visita y recorridos en Huaguruncho.',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.graniteMuted,
@@ -189,26 +189,17 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () => context.push('/login'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.cordilleraOchre,
-                                  foregroundColor: Colors.white,
-                                ),
-                                child: const Text('INICIAR SESIÓN'),
-                              ),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () => context.push('/login'),
+                            icon: const Icon(Icons.login_rounded, size: 18),
+                            label: const Text('CONTINUAR CON GOOGLE'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.cordilleraOchre,
+                              foregroundColor: Colors.white,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: () => context.push('/register'),
-                                child: const Text('REGISTRARME'),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
@@ -300,7 +291,38 @@ class ProfileScreen extends ConsumerWidget {
             ),
 
             if (authState.isAuthenticated) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: authState.isLoading
+                    ? null
+                    : () async {
+                        final ok = await ref
+                            .read(authControllerProvider.notifier)
+                            .refreshProfile();
+                        if (context.mounted) {
+                          final role =
+                              ref.read(authControllerProvider).user?.role ?? '';
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? 'Credencial actualizada (Rol: ${role.toUpperCase()})'
+                                    : 'No se pudo actualizar tu rol. Verifica tu conexión.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                icon: const Icon(Icons.sync_rounded, color: AppColors.yaretaPine),
+                label: const Text(
+                  'ACTUALIZAR ROL / CREDENCIAL',
+                  style: TextStyle(color: AppColors.yaretaPine),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.yaretaPine, width: 1.5),
+                ),
+              ),
+              const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () async {
                   await ref.read(authControllerProvider.notifier).logout();

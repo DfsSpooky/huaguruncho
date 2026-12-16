@@ -28,7 +28,6 @@ import '../features/reports/presentation/create_report_screen.dart';
 import '../features/reports/presentation/my_reports_screen.dart';
 import '../features/reports/presentation/report_detail_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
-import '../features/auth/presentation/register_screen.dart';
 import '../features/biodiversity/presentation/biodiversity_screen.dart';
 import '../features/weather/presentation/mountain_weather_screen.dart';
 import '../features/safety/presentation/trekking_checklist_screen.dart';
@@ -263,11 +262,6 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/login',
       builder: (context, state) => const LoginScreen(),
-    ),
-    GoRoute(
-      parentNavigatorKey: _rootNavigatorKey,
-      path: '/register',
-      builder: (context, state) => const RegisterScreen(),
     ),
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,

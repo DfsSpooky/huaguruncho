@@ -8,4 +8,6 @@ Pillow>=10.4.0
 python-decouple>=3.8
 gpxpy>=1.6.2
 reportlab>=4.2.0
+google-auth>=2.35.0
+requests>=2.32.0
 

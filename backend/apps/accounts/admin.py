@@ -6,11 +6,29 @@ from .models import User
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
-    list_display = ('email', 'full_name', 'role_badge', 'whatsapp_link', 'is_active', 'is_staff', 'date_joined')
+    list_display = (
+        'email',
+        'full_name',
+        'role',
+        'role_badge',
+        'auth_method_badge',
+        'whatsapp_link',
+        'is_active',
+        'is_staff',
+        'date_joined',
+    )
+    list_editable = ('role',)
     list_filter = ('role', 'is_active', 'is_staff', 'date_joined')
     search_fields = ('email', 'full_name', 'phone')
     ordering = ('-date_joined',)
-    actions = ['marcar_como_guia', 'marcar_como_municipalidad', 'activar_usuarios', 'desactivar_usuarios']
+    actions = [
+        'marcar_como_guardaparque',
+        'marcar_como_guia',
+        'marcar_como_municipalidad',
+        'marcar_como_turista',
+        'activar_usuarios',
+        'desactivar_usuarios',
+    ]
 
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
@@ -28,19 +46,30 @@ class UserAdmin(BaseUserAdmin):
         }),
     )
 
-    @admin.display(description='Rol')
+    @admin.display(description='Rol Actual')
     def role_badge(self, obj):
         colors = {
             User.Role.ADMINISTRADOR: '#4A148C',   # Deep purple
             User.Role.MUNICIPALIDAD: '#0D47A1',   # Navy blue
-            User.Role.GUIA: '#1B5E20',           # Forest green
-            User.Role.TURISTA: '#455A64',        # Slate grey
+            User.Role.GUARDAPARQUE: '#2E7D32',    # Ranger emerald green
+            User.Role.GUIA: '#1B5E20',            # Forest green
+            User.Role.TURISTA: '#455A64',         # Slate grey
         }
         color = colors.get(obj.role, '#666')
         return format_html(
             '<span style="background-color: {}; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;">{}</span>',
             color,
             obj.get_role_display()
+        )
+
+    @admin.display(description='Acceso')
+    def auth_method_badge(self, obj):
+        if obj.has_usable_password():
+            return format_html(
+                '<span style="background-color: #ECEFF1; color: #37474F; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;">Clásico</span>'
+            )
+        return format_html(
+            '<span style="background-color: #E8F0FE; color: #1967D2; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;">Google</span>'
         )
 
     @admin.display(description='WhatsApp')
@@ -63,6 +92,11 @@ class UserAdmin(BaseUserAdmin):
             )
         return "Sin teléfono registrado"
 
+    @admin.action(description='Asignar Rol: Guardaparque / Guardabosques (App)')
+    def marcar_como_guardaparque(self, request, queryset):
+        count = queryset.update(role=User.Role.GUARDAPARQUE)
+        self.message_user(request, f"Se asignó rol de Guardaparque / Guardabosques a {count} usuarios.")
+
     @admin.action(description='Asignar Rol: Guía Autorizado')
     def marcar_como_guia(self, request, queryset):
         count = queryset.update(role=User.Role.GUIA)
@@ -72,6 +106,11 @@ class UserAdmin(BaseUserAdmin):
     def marcar_como_municipalidad(self, request, queryset):
         count = queryset.update(role=User.Role.MUNICIPALIDAD, is_staff=True)
         self.message_user(request, f"Se asignó rol Municipal/Guardaparque a {count} usuarios con acceso staff.")
+
+    @admin.action(description='Asignar Rol: Turista')
+    def marcar_como_turista(self, request, queryset):
+        count = queryset.update(role=User.Role.TURISTA)
+        self.message_user(request, f"Se asignó rol de Turista a {count} usuarios.")
 
     @admin.action(description='Activar usuarios seleccionados')
     def activar_usuarios(self, request, queryset):

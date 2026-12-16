@@ -46,38 +46,47 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> checkSavedSession() async {
     state = state.copyWith(isLoading: true);
     try {
-      final user = await _repository.getSavedUser();
-      state = state.copyWith(isLoading: false, user: user);
+      final savedUser = await _repository.getSavedUser();
+      state = state.copyWith(isLoading: false, user: savedUser);
+      if (savedUser != null) {
+        await refreshProfile(silent: true);
+      }
     } catch (_) {
       state = state.copyWith(isLoading: false);
     }
   }
 
-  Future<bool> login(String email, String password) async {
+  Future<bool> loginWithGoogle() async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final user = await _repository.login(email: email, password: password);
+      final user = await _repository.loginWithGoogle();
       state = state.copyWith(isLoading: false, user: user);
       return true;
+    } on AuthCancelledException {
+      state = state.copyWith(isLoading: false, error: null);
+      return false;
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
       return false;
     }
   }
 
-  Future<bool> register(String email, String password, String fullName, String? phone) async {
-    state = state.copyWith(isLoading: true, error: null);
+  Future<bool> refreshProfile({bool silent = false}) async {
+    if (!silent) {
+      state = state.copyWith(isLoading: true, error: null);
+    }
     try {
-      final user = await _repository.register(
-        email: email,
-        password: password,
-        fullName: fullName,
-        phone: phone,
-      );
-      state = state.copyWith(isLoading: false, user: user);
+      final updatedUser = await _repository.refreshProfile();
+      if (updatedUser == null) {
+        state = state.copyWith(isLoading: false, clearUser: true);
+        return false;
+      }
+      state = state.copyWith(isLoading: false, user: updatedUser);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      if (!silent) {
+        state = state.copyWith(isLoading: false, error: e.toString());
+      }
       return false;
     }
   }
@@ -88,7 +97,8 @@ class AuthController extends StateNotifier<AuthState> {
   }
 }
 
-final authControllerProvider = StateNotifierProvider<AuthController, AuthState>((ref) {
+final authControllerProvider =
+    StateNotifierProvider<AuthController, AuthState>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   return AuthController(repository);
 });

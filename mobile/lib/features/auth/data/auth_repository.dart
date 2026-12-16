@@ -1,13 +1,23 @@
 import 'package:dio/dio.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../../core/constants/api_endpoints.dart';
-import '../../../core/network/dio_client.dart';
 import '../../../core/network/api_exceptions.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../domain/user_model.dart';
+
+class AuthCancelledException implements Exception {
+  const AuthCancelledException();
+
+  @override
+  String toString() => 'Inicio de sesión con Google cancelado.';
+}
 
 class AuthRepository {
   final DioClient _dioClient;
   final SecureStorageService _storage;
+
+  static Future<void>? _googleInitFuture;
 
   AuthRepository({
     required DioClient dioClient,
@@ -15,11 +25,32 @@ class AuthRepository {
   })  : _dioClient = dioClient,
         _storage = storage;
 
-  Future<UserModel> login({required String email, required String password}) async {
+  Future<void> _ensureGoogleInitialized() {
+    return _googleInitFuture ??= GoogleSignIn.instance
+        .initialize(serverClientId: ApiEndpoints.googleWebClientId)
+        .catchError((Object error) {
+      _googleInitFuture = null;
+      throw error;
+    });
+  }
+
+  Future<UserModel> loginWithGoogle() async {
     try {
+      await _ensureGoogleInitialized();
+      final GoogleSignInAccount account =
+          await GoogleSignIn.instance.authenticate();
+
+      final String? idToken = account.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw ApiException(
+          message:
+              'Google no devolvió un token de identidad válido. Verifica la configuración OAuth.',
+        );
+      }
+
       final response = await _dioClient.dio.post(
-        ApiEndpoints.login,
-        data: {'email': email, 'password': password},
+        ApiEndpoints.googleLogin,
+        data: {'id_token': idToken},
       );
 
       final data = response.data;
@@ -39,47 +70,53 @@ class AuthRepository {
       );
 
       return user;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled ||
+          e.code == GoogleSignInExceptionCode.interrupted) {
+        throw const AuthCancelledException();
+      }
+      throw ApiException(
+        message: _mapGoogleSignInError(e),
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
   }
 
-  Future<UserModel> register({
-    required String email,
-    required String password,
-    required String fullName,
-    String? phone,
-  }) async {
+  String _mapGoogleSignInError(GoogleSignInException error) {
+    switch (error.code) {
+      case GoogleSignInExceptionCode.clientConfigurationError:
+        return 'Configuración de Google Sign-In incompleta (revisa SHA-1 y Client ID).';
+      case GoogleSignInExceptionCode.providerConfigurationError:
+        return 'Servicios de Google Play no disponibles o desactualizados en este dispositivo.';
+      case GoogleSignInExceptionCode.uiUnavailable:
+        return 'No se pudo mostrar la ventana de cuentas de Google.';
+      default:
+        return error.description ??
+            'No se pudo iniciar sesión con Google (${error.code.name}).';
+    }
+  }
+
+  Future<UserModel?> refreshProfile() async {
+    final hasSession = await _storage.hasValidSession();
+    if (!hasSession) return null;
+
     try {
-      final response = await _dioClient.dio.post(
-        ApiEndpoints.register,
-        data: {
-          'email': email,
-          'password': password,
-          'full_name': fullName,
-          'phone': phone ?? '',
-        },
-      );
-
-      final data = response.data;
-      final user = UserModel.fromJson(data['user']);
-      final tokens = data['tokens'];
-
-      await _storage.saveTokens(
-        accessToken: tokens['access'],
-        refreshToken: tokens['refresh'],
-      );
-
+      final response = await _dioClient.dio.get(ApiEndpoints.profile);
+      final user = UserModel.fromJson(response.data);
       await _storage.saveUserData(
         id: user.id,
         email: user.email,
         fullName: user.fullName,
         role: user.role,
       );
-
       return user;
     } on DioException catch (e) {
-      throw ApiException.fromDioException(e);
+      if (e.response?.statusCode == 401) {
+        await _storage.clearSession();
+        return null;
+      }
+      rethrow;
     }
   }
 
@@ -98,5 +135,11 @@ class AuthRepository {
 
   Future<void> logout() async {
     await _storage.clearSession();
+    try {
+      await _ensureGoogleInitialized();
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {
+      // Ignoramos fallos de SDK en logout (p. ej. sin conexión o en tests)
+    }
   }
 }

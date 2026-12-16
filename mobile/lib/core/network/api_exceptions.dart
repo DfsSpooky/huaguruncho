@@ -30,8 +30,18 @@ class ApiException implements Exception {
             message = data['message'].toString();
           } else if (data.containsKey('detail')) {
             message = data['detail'].toString();
+          } else if (data.containsKey('non_field_errors')) {
+            final errs = data['non_field_errors'];
+            message = errs is List && errs.isNotEmpty
+                ? errs.first.toString()
+                : errs.toString();
           } else if (data.containsKey('errors')) {
             message = data['errors'].toString();
+          } else if (data.isNotEmpty) {
+            final firstValue = data.values.first;
+            message = firstValue is List && firstValue.isNotEmpty
+                ? firstValue.first.toString()
+                : firstValue.toString();
           }
         }
 

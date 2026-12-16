@@ -209,3 +209,14 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
     r"^https:\/\/.*\.aquienpasco\.com$",
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+# Google OAuth (Sign-In desde app móvil Flutter)
+GOOGLE_OAUTH_CLIENT_ID = config(
+    'GOOGLE_OAUTH_CLIENT_ID',
+    default='43693750415-nobkgp0bicr69mofe531t0ma39r2rv9r.apps.googleusercontent.com',
+)
+GOOGLE_OAUTH_CLIENT_IDS = config(
+    'GOOGLE_OAUTH_CLIENT_IDS',
+    default='43693750415-nobkgp0bicr69mofe531t0ma39r2rv9r.apps.googleusercontent.com,43693750415-qlebsj174au2l8bvalqn00ho7pnifr8p.apps.googleusercontent.com',
+    cast=Csv(),
+)

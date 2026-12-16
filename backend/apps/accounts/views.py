@@ -8,6 +8,7 @@ from .serializers import (
     UserSerializer,
     RegisterSerializer,
     LoginSerializer,
+    GoogleLoginSerializer,
     AuthResponseSerializer
 )
 from .models import User
@@ -59,6 +60,28 @@ class LoginView(APIView):
         return Response({
             'user': UserSerializer(user).data,
             'tokens': tokens
+        }, status=status.HTTP_200_OK)
+
+
+class GoogleLoginView(APIView):
+    permission_classes = (permissions.AllowAny,)
+    serializer_class = GoogleLoginSerializer
+
+    @extend_schema(
+        summary="Inicio de sesión / registro con Google",
+        description="Verifica el ID Token de Google, crea el usuario como turista si no existe y retorna tokens JWT.",
+        request=GoogleLoginSerializer,
+        responses={200: AuthResponseSerializer}
+    )
+    def post(self, request):
+        serializer = GoogleLoginSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        tokens = get_tokens_for_user(user)
+        return Response({
+            'user': UserSerializer(user).data,
+            'tokens': tokens,
+            'created': serializer.validated_data.get('created', False),
         }, status=status.HTTP_200_OK)
 
 

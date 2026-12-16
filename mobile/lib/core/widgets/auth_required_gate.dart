@@ -144,7 +144,7 @@ Future<void> showAuthRequiredModal(
                   context.push('/login');
                 },
                 icon: const Icon(Icons.login_rounded, size: 18),
-                label: const Text('INICIAR SESIÓN CON MI CUENTA'),
+                label: const Text('CONTINUAR CON GOOGLE'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.cordilleraOchre,
                   foregroundColor: Colors.white,
@@ -152,23 +152,6 @@ Future<void> showAuthRequiredModal(
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                     side: const BorderSide(color: AppColors.basaltInk, width: 1.5),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  context.push('/register');
-                },
-                icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                label: const Text('CREAR CUENTA DE EXCURSIONISTA'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.basaltInk,
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  side: const BorderSide(color: AppColors.basaltInk, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
               ),
@@ -272,24 +255,11 @@ class AuthRequiredView extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: () => context.push('/login'),
                   icon: const Icon(Icons.login_rounded, size: 18),
-                  label: const Text('INICIAR SESIÓN'),
+                  label: const Text('CONTINUAR CON GOOGLE'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.cordilleraOchre,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 13),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => context.push('/register'),
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: const Text('REGISTRARME GRATIS'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.basaltInk,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
               ),
