@@ -55,12 +55,14 @@ class SecureStorageService {
   }
 
   Future<void> clearSession() async {
-    await _storage.delete(key: _keyAccessToken);
-    await _storage.delete(key: _keyRefreshToken);
-    await _storage.delete(key: _keyUserId);
-    await _storage.delete(key: _keyUserEmail);
-    await _storage.delete(key: _keyUserName);
-    await _storage.delete(key: _keyUserRole);
+    await Future.wait([
+      _storage.delete(key: _keyAccessToken),
+      _storage.delete(key: _keyRefreshToken),
+      _storage.delete(key: _keyUserId),
+      _storage.delete(key: _keyUserEmail),
+      _storage.delete(key: _keyUserName),
+      _storage.delete(key: _keyUserRole),
+    ]);
   }
 
   Future<bool> hasCompletedOnboarding() async {

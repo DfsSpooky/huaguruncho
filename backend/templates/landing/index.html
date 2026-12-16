@@ -1088,7 +1088,7 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
             <div class="space-y-2.5 sm:space-y-3 text-xs font-mono mb-5">
                 <!-- Google Play -->
                 <a 
-                    href="https://play.google.com/store" 
+                    href="{{ hero_config.google_play_url|default:'https://play.google.com/store' }}" 
                     target="_blank"
                     class="p-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] rounded-xl flex items-center justify-between group transition-all hover:border-[#191C1F]">
                     <img 
@@ -1100,7 +1100,7 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
 
                 <!-- App Store -->
                 <a 
-                    href="https://www.apple.com/app-store/" 
+                    href="{{ hero_config.app_store_url|default:'https://www.apple.com/app-store/' }}" 
                     target="_blank"
                     class="p-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] rounded-xl flex items-center justify-between group transition-all hover:border-[#191C1F]">
                     <img 
@@ -1111,19 +1111,29 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
                 </a>
 
                 <!-- Descarga Directa APK -->
-                <div class="p-3 bg-[#F8F9FD] border border-[#DCE0DC] rounded-xl flex items-center justify-between">
+                <div class="p-3 bg-[#F8F9FD] border border-[#DCE0DC] rounded-xl flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 sm:gap-3">
                         <span class="material-symbols-outlined text-[24px] text-ochre">android</span>
                         <div>
                             <strong class="text-[#191C1F] block font-heading text-xs sm:text-sm">Descarga Directa APK</strong>
-                            <span class="text-[9px] sm:text-[10px] text-[#6E767D]">Instalador para Android · 48 MB</span>
+                            <span class="text-[9px] sm:text-[10px] text-[#6E767D]">
+                                Instalador para Android{% if hero_config and hero_config.apk_version %} · {{ hero_config.apk_version }}{% endif %}{% if hero_config and hero_config.apk_size_mb %} · {{ hero_config.apk_size_mb }}{% endif %}
+                            </span>
                         </div>
                     </div>
-                    <button 
-                        @click="alert('Iniciando descarga directa del instalador Huaguruncho 360° APK.'); downloadModalOpen = false;"
-                        class="px-3 py-1.5 bg-ochre hover:bg-ochre-hover active:scale-95 text-white rounded-lg text-[10px] font-bold transition-all">
+                    {% if hero_config and hero_config.apk_file %}
+                    <a
+                        href="{{ hero_config.apk_file.url }}"
+                        download="huaguruncho-360.apk"
+                        @click="downloadModalOpen = false"
+                        class="px-3 py-1.5 bg-ochre hover:bg-ochre-hover active:scale-95 text-white rounded-lg text-[10px] font-bold transition-all whitespace-nowrap">
                         DESCARGAR
-                    </button>
+                    </a>
+                    {% else %}
+                    <span class="px-3 py-1.5 bg-[#E2E6E1] text-[#6E767D] rounded-lg text-[10px] font-bold whitespace-nowrap">
+                        PRONTO
+                    </span>
+                    {% endif %}
                 </div>
             </div>
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../../../core/constants/api_endpoints.dart';
@@ -18,6 +19,7 @@ class AuthRepository {
   final SecureStorageService _storage;
 
   static Future<void>? _googleInitFuture;
+  static Future<void>? _pendingGoogleSignOut;
 
   AuthRepository({
     required DioClient dioClient,
@@ -34,8 +36,30 @@ class AuthRepository {
     });
   }
 
+  Future<void> _signOutGoogleInBackground({bool disconnect = false}) async {
+    try {
+      await _ensureGoogleInitialized();
+      if (disconnect) {
+        await GoogleSignIn.instance
+            .disconnect()
+            .timeout(const Duration(seconds: 3));
+      } else {
+        await GoogleSignIn.instance
+            .signOut()
+            .timeout(const Duration(seconds: 3));
+      }
+    } catch (_) {
+      // Ignoramos fallos o timeouts del SDK en logout/delete (p. ej. sin conexión)
+    }
+  }
+
   Future<UserModel> loginWithGoogle() async {
     try {
+      if (_pendingGoogleSignOut != null) {
+        await _pendingGoogleSignOut;
+        _pendingGoogleSignOut = null;
+      }
+
       await _ensureGoogleInitialized();
       final GoogleSignInAccount account =
           await GoogleSignIn.instance.authenticate();
@@ -57,17 +81,18 @@ class AuthRepository {
       final user = UserModel.fromJson(data['user']);
       final tokens = data['tokens'];
 
-      await _storage.saveTokens(
-        accessToken: tokens['access'],
-        refreshToken: tokens['refresh'],
-      );
-
-      await _storage.saveUserData(
-        id: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        role: user.role,
-      );
+      await Future.wait([
+        _storage.saveTokens(
+          accessToken: tokens['access'],
+          refreshToken: tokens['refresh'],
+        ),
+        _storage.saveUserData(
+          id: user.id,
+          email: user.email,
+          fullName: user.fullName,
+          role: user.role,
+        ),
+      ]);
 
       return user;
     } on GoogleSignInException catch (e) {
@@ -135,11 +160,18 @@ class AuthRepository {
 
   Future<void> logout() async {
     await _storage.clearSession();
+    _pendingGoogleSignOut = _signOutGoogleInBackground();
+    unawaited(_pendingGoogleSignOut);
+  }
+
+  Future<void> deleteAccount() async {
     try {
-      await _ensureGoogleInitialized();
-      await GoogleSignIn.instance.signOut();
-    } catch (_) {
-      // Ignoramos fallos de SDK en logout (p. ej. sin conexión o en tests)
+      await _dioClient.dio.delete(ApiEndpoints.deleteAccount);
+      await _storage.clearSession();
+      _pendingGoogleSignOut = _signOutGoogleInBackground(disconnect: true);
+      unawaited(_pendingGoogleSignOut);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
     }
   }
 }

@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import status, generics, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -95,3 +96,20 @@ class ProfileView(generics.RetrieveUpdateAPIView):
     )
     def get_object(self):
         return self.request.user
+
+
+class DeleteAccountView(APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+
+    @extend_schema(
+        summary="Eliminar cuenta del usuario autenticado",
+        description="Elimina permanentemente la cuenta del usuario en sesión.",
+        responses={200: None}
+    )
+    def delete(self, request):
+        with transaction.atomic():
+            request.user.delete()
+        return Response(
+            {'detail': 'Tu cuenta ha sido eliminada permanentemente.'},
+            status=status.HTTP_200_OK,
+        )

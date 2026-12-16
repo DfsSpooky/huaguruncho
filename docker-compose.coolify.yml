@@ -29,8 +29,8 @@ services:
       - SECURE_SSL_REDIRECT=False
       - SERVE_MEDIA=True
       - AUTO_SEED=${AUTO_SEED:-True}
-      - DATA_UPLOAD_MAX_MEMORY_SIZE=52428800
-      - FILE_UPLOAD_MAX_MEMORY_SIZE=52428800
+      - DATA_UPLOAD_MAX_MEMORY_SIZE=157286400
+      - FILE_UPLOAD_MAX_MEMORY_SIZE=157286400
       - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-43693750415-nobkgp0bicr69mofe531t0ma39r2rv9r.apps.googleusercontent.com}
       - GOOGLE_OAUTH_CLIENT_IDS=${GOOGLE_OAUTH_CLIENT_IDS:-43693750415-nobkgp0bicr69mofe531t0ma39r2rv9r.apps.googleusercontent.com,43693750415-qlebsj174au2l8bvalqn00ho7pnifr8p.apps.googleusercontent.com}
     volumes:

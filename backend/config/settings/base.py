@@ -25,8 +25,8 @@ CSRF_TRUSTED_ORIGINS = config(
 )
 
 # Límites de carga de archivos (panoramas 360 alta resolución, paquetes offline, audios, APK)
-DATA_UPLOAD_MAX_MEMORY_SIZE = config('DATA_UPLOAD_MAX_MEMORY_SIZE', default=52428800, cast=int)  # 50MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = config('FILE_UPLOAD_MAX_MEMORY_SIZE', default=52428800, cast=int)  # 50MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = config('DATA_UPLOAD_MAX_MEMORY_SIZE', default=157286400, cast=int)  # 150MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = config('FILE_UPLOAD_MAX_MEMORY_SIZE', default=157286400, cast=int)  # 150MB
 
 
 # Application definition

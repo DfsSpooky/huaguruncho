@@ -101,3 +101,20 @@ class AuthAPITests(TestCase):
 
         response = self.client.post(google_url, {'id_token': 'fake-google-id-token'}, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_delete_account_requires_auth_and_deletes_user(self):
+        delete_url = reverse('api-v1:accounts:delete_account')
+
+        unauth_resp = self.client.delete(delete_url)
+        self.assertEqual(unauth_resp.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        user = User.objects.create_user(
+            email='eliminar@gmail.com',
+            password=None,
+            full_name='Usuario Eliminar',
+            role=User.Role.GUARDAPARQUE,
+        )
+        self.client.force_authenticate(user=user)
+        resp = self.client.delete(delete_url)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertFalse(User.objects.filter(email='eliminar@gmail.com').exists())

@@ -1,9 +1,13 @@
-from django.test import TestCase
+import shutil
+import tempfile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APIClient
 from apps.environmental_reports.models import EnvironmentalReport
+from apps.landing.models import LandingHeroConfig
 from apps.tourism.models import Route
 from apps.offline_packages.services import update_or_create_offline_package
 
@@ -70,3 +74,24 @@ class AdminAndOfflineAPITests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('manifest', response.data)
         self.assertEqual(response.data['manifest']['route']['name'], 'Ruta Offline Test')
+
+    def test_landing_renders_real_apk_download_link(self):
+        tmp_media = tempfile.mkdtemp()
+        try:
+            with override_settings(MEDIA_ROOT=tmp_media):
+                apk = SimpleUploadedFile('huaguruncho-test.apk', b'PK\x03\x04test-apk')
+                hero = LandingHeroConfig.objects.create(
+                    apk_file=apk,
+                    apk_version='v1.0.5',
+                    apk_size_mb='75.6 MB',
+                    is_active=True,
+                )
+                response = self.client.get(reverse('landing:index'))
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                content = response.content.decode('utf-8')
+                self.assertIn(hero.apk_file.url, content)
+                self.assertIn('v1.0.5', content)
+                self.assertIn('75.6 MB', content)
+                self.assertNotIn("alert('Iniciando descarga directa", content)
+        finally:
+            shutil.rmtree(tmp_media, ignore_errors=True)

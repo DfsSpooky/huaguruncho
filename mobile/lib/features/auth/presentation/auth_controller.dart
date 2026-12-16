@@ -92,8 +92,20 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
+    state = state.copyWith(clearUser: true, error: null);
     await _repository.logout();
-    state = state.copyWith(clearUser: true);
+  }
+
+  Future<bool> deleteAccount() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      await _repository.deleteAccount();
+      state = state.copyWith(isLoading: false, clearUser: true, error: null);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+      return false;
+    }
   }
 }
 

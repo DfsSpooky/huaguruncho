@@ -29,6 +29,7 @@ class ApiEndpoints {
   static String get googleLogin => '$baseUrl/auth/google/';
   static String get refresh => '$baseUrl/auth/refresh/';
   static String get profile => '$baseUrl/auth/profile/';
+  static String get deleteAccount => '$baseUrl/auth/delete-account/';
 
   // Tourism
   static String get routes => '$baseUrl/routes/';
