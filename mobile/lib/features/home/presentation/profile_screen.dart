@@ -5,11 +5,26 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_translations.dart';
 import '../../auth/presentation/auth_controller.dart';
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted && ref.read(authControllerProvider).isAuthenticated) {
+        ref.read(authControllerProvider.notifier).refreshProfile(silent: true);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authControllerProvider);
     final user = authState.user;
     final isRangerOrAdmin = authState.isAuthenticated && (user?.isRangerOrAdmin ?? false);
@@ -47,8 +62,18 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+      body: RefreshIndicator(
+        color: AppColors.cordilleraOchre,
+        onRefresh: () async {
+          if (ref.read(authControllerProvider).isAuthenticated) {
+            await ref
+                .read(authControllerProvider.notifier)
+                .refreshProfile(silent: true);
+          }
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -291,38 +316,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
 
             if (authState.isAuthenticated) ...[
-              const SizedBox(height: 20),
-              OutlinedButton.icon(
-                onPressed: authState.isLoading
-                    ? null
-                    : () async {
-                        final ok = await ref
-                            .read(authControllerProvider.notifier)
-                            .refreshProfile();
-                        if (context.mounted) {
-                          final role =
-                              ref.read(authControllerProvider).user?.role ?? '';
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                ok
-                                    ? 'Credencial actualizada (Rol: ${role.toUpperCase()})'
-                                    : 'No se pudo actualizar tu rol. Verifica tu conexión.',
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                icon: const Icon(Icons.sync_rounded, color: AppColors.yaretaPine),
-                label: const Text(
-                  'ACTUALIZAR ROL / CREDENCIAL',
-                  style: TextStyle(color: AppColors.yaretaPine),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.yaretaPine, width: 1.5),
-                ),
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 24),
               OutlinedButton.icon(
                 onPressed: () async {
                   await ref.read(authControllerProvider.notifier).logout();
@@ -341,6 +335,7 @@ class ProfileScreen extends ConsumerWidget {
             ],
             const SizedBox(height: 30),
           ],
+        ),
         ),
       ),
     );
