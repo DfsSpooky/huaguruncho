@@ -1,13 +1,6 @@
-/* ==========================================================================
-   HUAGURUNCHO 360 • ANDEAN PEAKS UI DESIGN SYSTEM FOR DJANGO ADMIN
-   Author: Google Antigravity Agent
-   Palette: Twilight Navy, Glacial Teal, Forest Green, Warm Sun Gold
-   ========================================================================== */
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
-  /* Andean Peaks & Cordillera Field Palette (Matching Landing Design System) */
   --hp-basalt-900: #14171A;
   --hp-basalt-800: #191C1F;
   --hp-basalt-700: #2E3134;
@@ -36,7 +29,6 @@
   --hp-alert-red:     #D93025;
   --hp-alert-red-100: #FCE8E6;
 
-  /* Legacy compatibility mappings */
   --hp-navy-900: #14171A;
   --hp-navy-800: #191C1F;
   --hp-navy-700: #2E3134;
@@ -44,7 +36,6 @@
   --hp-teal-500: #C54F2C;
   --hp-green-600: #2A5C43;
 
-  /* Surface & Semantic Tokens (Light) */
   --hp-bg-canvas: #F8FAFC;
   --hp-card-bg: #FFFFFF;
   --hp-card-border: #E2E8F0;
@@ -53,7 +44,6 @@
   --hp-card-shadow: 0 4px 14px rgba(20, 23, 26, 0.05);
   --hp-card-shadow-hover: 0 8px 24px rgba(20, 23, 26, 0.09);
 
-  /* Override Django Admin Variables with Huaguruncho Landing Aesthetics */
   --primary: var(--hp-basalt-800);
   --secondary: var(--hp-ochre);
   --accent: var(--hp-ochre-hover);
@@ -70,7 +60,6 @@
   --hairline-color: var(--hp-basalt-200);
 }
 
-/* Dark Mode Tokens */
 html[data-theme="dark"],
 body.theme-dark {
   --hp-bg-canvas: #0B1320;
@@ -93,7 +82,6 @@ body.theme-dark {
   --hairline-color: var(--hp-card-border);
 }
 
-/* Global Font Setup */
 body, input, textarea, select, button {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
   -webkit-font-smoothing: antialiased;
@@ -108,9 +96,6 @@ code, pre, .mono-data {
   font-family: 'JetBrains Mono', monospace !important;
 }
 
-/* --------------------------------------------------------------------------
-   HEADER & TOP NAVIGATION (LANDING-INSPIRED MODERN TECH SYSTEM)
-   -------------------------------------------------------------------------- */
 #header {
   background: #FFFFFF !important;
   color: #191C1F !important;
@@ -221,7 +206,6 @@ body.theme-dark .hp-brand-subtitle {
   color: #94A3B8 !important;
 }
 
-/* User Tools Container */
 #header #user-tools,
 .hp-user-tools {
   display: flex !important;
@@ -236,7 +220,6 @@ body.theme-dark #header #user-tools {
   color: #CBD5E1 !important;
 }
 
-/* User Profile Badge */
 .hp-user-badge {
   display: inline-flex;
   align-items: center;
@@ -313,7 +296,6 @@ body.theme-dark .hp-role-pill {
   border-color: #334155;
 }
 
-/* Action Buttons in Header */
 .hp-tool-btn {
   display: inline-flex;
   align-items: center;
@@ -331,7 +313,6 @@ body.theme-dark .hp-role-pill {
   border: 1px solid transparent;
 }
 
-/* Ver Sitio Web Button */
 .hp-btn-site {
   background: #F1F5F9;
   border-color: #DCE0DC;
@@ -368,7 +349,6 @@ body.theme-dark .hp-btn-site:hover {
   color: #FF8F70 !important;
 }
 
-/* Subtle Action Buttons (Password change) */
 .hp-btn-subtle {
   background: transparent;
   color: #575D5F !important;
@@ -393,7 +373,6 @@ body.theme-dark .hp-btn-subtle:hover {
   color: #FFFFFF !important;
 }
 
-/* Logout Action Form & Button */
 .hp-logout-form {
   display: inline-flex;
   margin: 0;
@@ -424,7 +403,6 @@ body.theme-dark .hp-btn-logout:hover {
   color: #FCA5A5 !important;
 }
 
-/* Legacy Tools Fallback Compatibility */
 .hp-tool-link {
   color: #191C1F !important;
   text-decoration: none !important;
@@ -464,7 +442,6 @@ body.theme-dark .hp-btn-logout:hover {
   color: #DC2626 !important;
 }
 
-/* Theme Toggle Button Styling */
 #header .theme-toggle {
   background: #F1F5F9;
   border: 1px solid #DCE0DC;
@@ -500,9 +477,6 @@ body.theme-dark #header .theme-toggle:hover {
   color: #FF8F70;
 }
 
-/* --------------------------------------------------------------------------
-   SUBHEADER & BREADCRUMBS NAVIGATION (CORDILLERA FIELD INSTRUMENT BAR)
-   -------------------------------------------------------------------------- */
 nav[aria-label="Breadcrumbs"],
 nav[aria-label="Migas de pan"],
 .hp-subbar {
@@ -544,7 +518,6 @@ body.theme-dark .hp-subbar {
   flex-grow: 1;
 }
 
-/* Breadcrumbs Container (Normalizes default Django admin markup) */
 .breadcrumbs,
 div.breadcrumbs,
 ol.breadcrumbs {
@@ -572,13 +545,11 @@ body.theme-dark ol.breadcrumbs {
   color: #E2E8F0 !important;
 }
 
-/* Padding fallback if rendered outside hp-subbar-container */
 body:not(:has(.hp-subbar-container)) .breadcrumbs,
 body:not(:has(.hp-subbar-container)) div.breadcrumbs {
   padding: 10px 24px !important;
 }
 
-/* Navigation Route Links (Distinct, crisp pills - "Las rutas") */
 .breadcrumbs a,
 div.breadcrumbs a,
 ol.breadcrumbs a {
@@ -629,14 +600,12 @@ body.theme-dark ol.breadcrumbs a:hover {
   color: #FF8F70 !important;
 }
 
-/* Initial Home Icon if standard text without svg */
 .breadcrumbs a:first-of-type:not(:has(svg))::before {
   content: "🏔️";
   font-size: 12px;
   margin-right: 2px;
 }
 
-/* Breadcrumbs Separator */
 .hp-crumb-sep {
   color: #A43716 !important;
   font-weight: 800 !important;
@@ -652,7 +621,6 @@ body.theme-dark .hp-crumb-sep {
   color: #FF8F70 !important;
 }
 
-/* Current Active Page Leaf Element */
 .hp-crumb-current {
   display: inline-flex;
   align-items: center;
@@ -673,7 +641,6 @@ body.theme-dark .hp-crumb-current {
   color: #FFFFFF;
 }
 
-/* Right Telemetry Badge (Cordillera Field Information) */
 .hp-subbar-telemetry {
   display: flex;
   align-items: center;
@@ -761,9 +728,6 @@ body.theme-dark .hp-telemetry-loc {
   color: #94A3B8;
 }
 
-/* --------------------------------------------------------------------------
-   DASHBOARD CARDS & WIDGETS
-   -------------------------------------------------------------------------- */
 .huaguruncho-dashboard {
   margin-bottom: 28px;
 }
@@ -778,7 +742,6 @@ body.theme-dark .hp-telemetry-loc {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Quick Actions Strip */
 .hp-quick-actions {
   display: flex;
   flex-wrap: wrap;
@@ -817,7 +780,6 @@ body.theme-dark .hp-telemetry-loc {
   color: #FFFFFF !important;
 }
 
-/* Metric Cards Grid: 4 Balanced Columns */
 .hp-metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -922,7 +884,6 @@ body.theme-dark .hp-telemetry-loc {
   gap: 8px;
 }
 
-/* Chart Container Cards */
 .hp-charts-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -951,7 +912,6 @@ body.theme-dark .hp-telemetry-loc {
   color: var(--hp-text-main);
 }
 
-/* Modules Hub / Domain Launcher */
 .hp-modules-hub {
   margin-top: 24px;
   margin-bottom: 24px;
@@ -1064,7 +1024,6 @@ body.theme-dark .hp-telemetry-loc {
   color: #0f172a !important;
 }
 
-/* Recent Actions List */
 .hp-recent-card {
   background: var(--hp-card-bg);
   border: 1px solid var(--hp-card-border);
@@ -1141,9 +1100,6 @@ html[data-theme="dark"] .hp-btn-add {
   color: #38BDF8 !important;
 }
 
-/* --------------------------------------------------------------------------
-   CHANGELISTS (TABLES, BADGES, FILTERS)
-   -------------------------------------------------------------------------- */
 #changelist {
   background: transparent !important;
   border: none !important;
@@ -1183,7 +1139,6 @@ html[data-theme="dark"] .hp-btn-add {
   vertical-align: middle !important;
 }
 
-/* Search Bar */
 #toolbar {
   background: var(--hp-card-bg) !important;
   border: 1px solid var(--hp-card-border) !important;
@@ -1230,7 +1185,6 @@ html[data-theme="dark"] .hp-btn-add {
   border-color: #862201 !important;
 }
 
-/* Object Tools (Top actions: Añadir, Historial, etc.) */
 .object-tools {
   margin: 0 0 16px 0 !important;
   display: flex !important;
@@ -1299,7 +1253,6 @@ body.theme-dark .object-tools a.historylink {
   color: #F1F5F9 !important;
 }
 
-/* Actions Bar on Changelist */
 .actions {
   display: flex !important;
   align-items: center !important;
@@ -1339,7 +1292,6 @@ body.theme-dark .object-tools a.historylink {
   border-color: #862201 !important;
 }
 
-/* Pill Badges */
 .hp-badge {
   display: inline-flex !important;
   align-items: center !important;
@@ -1353,7 +1305,6 @@ body.theme-dark .object-tools a.historylink {
   line-height: 1.4 !important;
 }
 
-/* Empty thumbnail placeholders */
 .hp-thumb-empty {
   display: inline-flex;
   align-items: center;
@@ -1366,7 +1317,6 @@ body.theme-dark .object-tools a.historylink {
   font-size: 16px;
 }
 
-/* Right Filter Sidebar */
 #changelist-filter {
   background: var(--hp-card-bg) !important;
   border: 1px solid var(--hp-card-border) !important;
@@ -1384,9 +1334,6 @@ body.theme-dark .object-tools a.historylink {
   border-bottom: 1px solid var(--hp-card-border) !important;
 }
 
-/* --------------------------------------------------------------------------
-   CHANGEFORMS & STICKY SAVE BAR
-   -------------------------------------------------------------------------- */
 .change-form fieldset {
   background: var(--hp-card-bg) !important;
   border: 1px solid var(--hp-card-border) !important;
@@ -1442,9 +1389,6 @@ html[data-theme="dark"] .change-form fieldset h2 {
   color: #38BDF8 !important;
 }
 
-/* --------------------------------------------------------------------------
-   STICKY SUBMIT BAR & FORM ACTIONS (SAVE, ADD ANOTHER, CONTINUE, DELETE)
-   -------------------------------------------------------------------------- */
 .submit-row {
   position: sticky !important;
   bottom: 0 !important;
@@ -1469,7 +1413,6 @@ body.theme-dark .submit-row {
   box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* Base style for all submit inputs in submit-row */
 .submit-row input[type="submit"],
 .submit-row input[type="button"],
 .submit-row button {
@@ -1490,7 +1433,6 @@ body.theme-dark .submit-row {
   border: 1px solid transparent !important;
 }
 
-/* Primary Save Button: "Guardar" (.default / name="_save") */
 .submit-row input.default,
 .submit-row input[name="_save"] {
   background: #A43716 !important;
@@ -1509,7 +1451,6 @@ body.theme-dark .submit-row {
   box-shadow: 0 4px 10px rgba(164, 55, 22, 0.38) !important;
 }
 
-/* Secondary Action Buttons: "Guardar y añadir otro", "Guardar y continuar editando", etc. */
 .submit-row input[name="_addanother"],
 .submit-row input[name="_continue"],
 .submit-row input[name="_saveasnew"],
@@ -1555,7 +1496,6 @@ body.theme-dark .submit-row input[name="_saveasnew"]:hover {
   color: #FF8F70 !important;
 }
 
-/* Danger Button: "Eliminar" (.deletelink) */
 .submit-row .deletelink-box {
   margin-left: auto !important;
 }
@@ -1602,7 +1542,6 @@ body.theme-dark .submit-row .deletelink:hover {
   color: #FFFFFF !important;
 }
 
-/* Close Link */
 .submit-row .closelink,
 .submit-row a.closelink {
   display: inline-flex !important;
@@ -1628,7 +1567,6 @@ body.theme-dark .submit-row .deletelink:hover {
   color: #0F172A !important;
 }
 
-/* Inline formsets: "+ Agregar ... adicional" */
 .add-row td,
 tr.add-row td {
   padding: 12px 14px !important;
@@ -1686,9 +1624,6 @@ body.theme-dark .inline-related .add-row a:hover {
   color: #FFFFFF !important;
 }
 
-/* --------------------------------------------------------------------------
-   TOUR 360 STUDIO FULL-BLEED
-   -------------------------------------------------------------------------- */
 body.in-tour-studio #nav-sidebar,
 body.in-tour-studio #toggle-nav-sidebar,
 body.in-tour-studio .breadcrumbs,
@@ -1726,9 +1661,6 @@ body.in-tour-studio .studio-google-app {
   width: 100vw !important;
 }
 
-/* --------------------------------------------------------------------------
-   DASHBOARD CLEANLINESS & RECENT ACTIONS
-   -------------------------------------------------------------------------- */
 .huaguruncho-dashboard ~ #content-main {
   display: none !important;
 }
@@ -1756,13 +1688,11 @@ body.in-tour-studio .studio-google-app {
   padding-bottom: 8px !important;
 }
 
-/* Responsive Table Container */
 #changelist .results {
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch !important;
 }
 
-/* Clean Fieldset Headings in Forms */
 .change-form fieldset h2 {
   background: transparent !important;
   border: none !important;
@@ -1774,7 +1704,6 @@ body.in-tour-studio .studio-google-app {
   margin: 0 0 16px 0 !important;
 }
 
-/* Mobile Responsiveness Improvements */
 @media (max-width: 768px) {
   #header {
     padding: 10px 14px !important;
@@ -1782,7 +1711,7 @@ body.in-tour-studio .studio-google-app {
     align-items: flex-start !important;
     gap: 12px !important;
   }
-  
+
   #header #user-tools {
     flex-wrap: wrap !important;
     font-size: 11px !important;
@@ -1798,29 +1727,26 @@ body.in-tour-studio .studio-google-app {
   .hp-subbar-container {
     padding: 8px 14px !important;
   }
-  
+
   .huaguruncho-banner {
     padding: 18px 16px !important;
   }
-  
+
   .huaguruncho-banner h2 {
     font-size: 18px !important;
   }
-  
+
   .hp-quick-actions {
     flex-direction: column !important;
     align-items: stretch !important;
   }
-  
+
   .hp-quick-btn {
     justify-content: center !important;
     width: 100% !important;
   }
 }
 
-/* --------------------------------------------------------------------------
-   SIDEBAR & NAVIGATION (SOBER & FUNCTIONAL)
-   -------------------------------------------------------------------------- */
 #nav-sidebar, .huaguruncho-sidebar {
   background: #ffffff !important;
   border-right: 1px solid #e2e8f0 !important;
@@ -1876,7 +1802,6 @@ html[data-theme="dark"] .huaguruncho-sidebar {
   top: 60px !important;
 }
 
-/* Evitar doble flecha (Django ::before + SVG personalizado) */
 .toggle-nav-sidebar::before,
 .main.shifted .toggle-nav-sidebar::before {
   content: none !important;
@@ -2030,7 +1955,6 @@ body.nav-sidebar-closed #content-start {
   margin-left: 0 !important;
 }
 
-/* Mantener sidebar oculto solo en pantallas móviles (igual que Django Admin) */
 @media (max-width: 767px) {
   #nav-sidebar, #toggle-nav-sidebar {
     display: none !important;

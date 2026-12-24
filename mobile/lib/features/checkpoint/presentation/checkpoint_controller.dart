@@ -118,7 +118,6 @@ class CheckpointController extends StateNotifier<CheckpointState> {
         successMessage: 'Entrada registrada en base local (SQLite Offline). ¡Buen ascenso!',
       );
 
-      // Intento oportunista de sincronizar si hay red (silencioso)
       _repository.syncPendingWithBackend().catchError((_) => 0);
 
       return true;
@@ -162,7 +161,6 @@ class CheckpointController extends StateNotifier<CheckpointState> {
         successMessage: 'Descenso y retorno de residuos registrado correctamente en SQLite local.',
       );
 
-      // Intento oportunista de sincronizar si hay red (silencioso)
       _repository.syncPendingWithBackend().catchError((_) => 0);
 
       return true;

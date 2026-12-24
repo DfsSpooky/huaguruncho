@@ -130,7 +130,6 @@ class WebView360ViewerState extends State<WebView360Viewer> {
     try {
       String imageSource = '';
 
-      // 1. Si hay archivo local descargado
       if (widget.scene.panoramaLocalPath != null && widget.scene.panoramaLocalPath!.isNotEmpty) {
         final file = File(widget.scene.panoramaLocalPath!);
         if (await file.exists()) {
@@ -140,7 +139,6 @@ class WebView360ViewerState extends State<WebView360Viewer> {
         }
       }
 
-      // 2. Si hay URL remota del Studio Backend (Descargar en Dart para evitar restricciones CORS de WebGL)
       if (imageSource.isEmpty &&
           widget.scene.panoramaImageUrl != null &&
           widget.scene.panoramaImageUrl!.isNotEmpty) {
@@ -148,7 +146,6 @@ class WebView360ViewerState extends State<WebView360Viewer> {
         imageSource = remoteDataUri ?? widget.scene.panoramaImageUrl!;
       }
 
-      // 3. Si hay asset local embebido
       if (imageSource.isEmpty && widget.scene.panoramaAsset != null) {
         try {
           final byteData = await rootBundle.load(widget.scene.panoramaAsset!);
@@ -158,7 +155,6 @@ class WebView360ViewerState extends State<WebView360Viewer> {
         } catch (_) {}
       }
 
-      // Fallback a demo asset si está vacío
       if (imageSource.isEmpty) {
         try {
           final byteData = await rootBundle.load('assets/panoramas/scene_huachon_plaza.jpg');

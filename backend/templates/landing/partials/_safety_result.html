@@ -1,8 +1,6 @@
 <div class="apple-glass-card rounded-[32px] p-7 space-y-6 animate-fade-in relative overflow-hidden">
-    <!-- Reflejo superior -->
     <div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
 
-    <!-- Header: Diagnóstico y Nivel de Riesgo -->
     <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
         <div>
             <span class="text-[10px] uppercase tracking-widest text-apple-gray font-semibold font-mono block mb-1">
@@ -14,7 +12,6 @@
             </div>
         </div>
 
-        <!-- Badge de Riesgo Apple Watch Ultra -->
         <div>
             {% if risk_color == 'teal' %}
                 <div class="px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold flex items-center gap-2">
@@ -40,9 +37,7 @@
         </div>
     </div>
 
-    <!-- Indicadores Biométricos estilo Apple Health -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Oxígeno Efectivo -->
         <div class="p-5 rounded-2xl bg-black/40 border border-white/[0.06] flex flex-col justify-between">
             <div class="flex items-center justify-between text-xs text-apple-gray mb-3">
                 <span class="font-medium">O₂ Efectivo</span>
@@ -57,7 +52,6 @@
             <span class="text-[10px] text-apple-gray font-mono">Vs. 100% a nivel del mar</span>
         </div>
 
-        <!-- Hidratación Requerida -->
         <div class="p-5 rounded-2xl bg-black/40 border border-white/[0.06] flex flex-col justify-between">
             <div class="flex items-center justify-between text-xs text-apple-gray mb-3">
                 <span class="font-medium">Hidratación</span>
@@ -71,7 +65,6 @@
             </span>
         </div>
 
-        <!-- Pauta de Marcha -->
         <div class="p-5 rounded-2xl bg-black/40 border border-white/[0.06] flex flex-col justify-between">
             <div class="flex items-center justify-between text-xs text-apple-gray mb-3">
                 <span class="font-medium">Pausa de Marcha</span>
@@ -86,7 +79,6 @@
         </div>
     </div>
 
-    <!-- Dictamen Médico de Montaña -->
     <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-xs leading-relaxed flex items-start gap-3">
         <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
         <div>
@@ -95,13 +87,12 @@
         </div>
     </div>
 
-    <!-- Botón SOS Apple Style -->
     <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
         <div class="flex items-center gap-2 text-xs text-apple-gray font-mono">
             <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
             <span>Central 105 & Centro de Salud Huachón 24h</span>
         </div>
-        <button 
+        <button
             @click="$dispatch('open-sos-modal')"
             class="px-4 py-2 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold transition-all flex items-center gap-1.5">
             <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>

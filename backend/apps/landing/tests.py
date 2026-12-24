@@ -14,7 +14,6 @@ from apps.tourism.models import MountainWeatherStation, Route, TourScene
 class LandingPageTests(TestCase):
     def setUp(self):
         self.client = Client()
-        # Crear una ruta de prueba
         self.route = Route.objects.create(
             name="Sendero Laguna Huascacocha",
             slug="sendero-laguna-huascacocha",
@@ -42,25 +41,21 @@ class LandingPageTests(TestCase):
         )
 
     def test_landing_page_renders_successfully(self):
-        """Verifica que la página principal de la landing cargue con código 200 y título correcto."""
         response = self.client.get(reverse('landing:index'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "HUAGURUNCHO")
         self.assertContains(response, "Huaguruncho 360°")
 
     def test_htmx_route_filter_endpoint(self):
-        """Verifica el filtrado HTMX de rutas por dificultad."""
         response = self.client.get(reverse('landing:htmx-routes') + '?difficulty=moderada')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Sendero Laguna Huascacocha")
-        
-        # Filtro que no coincide
+
         response_facil = self.client.get(reverse('landing:htmx-routes') + '?difficulty=facil')
         self.assertEqual(response_facil.status_code, 200)
         self.assertContains(response_facil, "No hay rutas para este criterio")
 
     def test_htmx_safety_advisor_endpoint(self):
-        """Verifica el cálculo de altitud y soroche en el asesor de seguridad."""
         response = self.client.post(reverse('landing:htmx-safety-check'), {
             'target_altitude': 4680,
             'experience': 'intermedio',
@@ -72,19 +67,16 @@ class LandingPageTests(TestCase):
         self.assertContains(response, "Riesgo")
 
     def test_htmx_weather_telemetry_endpoint(self):
-        """Verifica la actualización de sensores meteorológicos."""
         response = self.client.get(reverse('landing:htmx-weather-telemetry'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Estación Huascacocha Test")
 
     def test_htmx_tour_scene_endpoint(self):
-        """Verifica el cambio de escena 360 interactiva."""
         response = self.client.get(reverse('landing:htmx-tour-scene') + f'?scene_id={self.scene.id}')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Vista Panorámica Huascacocha")
 
     def test_htmx_subscribe_endpoint(self):
-        """Verifica la suscripción / descarga anticipada."""
         response = self.client.post(reverse('landing:htmx-subscribe'), {
             'email_or_phone': 'montanista@peru.pe',
             'platform': 'android',
@@ -94,7 +86,6 @@ class LandingPageTests(TestCase):
         self.assertContains(response, "montanista@peru.pe")
 
     def test_htmx_guardian_stamp_endpoint(self):
-        """Verifica la simulación de sello en el pasaporte digital."""
         response = self.client.post(reverse('landing:htmx-guardian-stamp'), {
             'stamp_name': 'Cumbre Nevado Huaguruncho',
             'altitude': '5,742 m s.n.m.',

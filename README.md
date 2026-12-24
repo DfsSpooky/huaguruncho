@@ -2,7 +2,7 @@
 > **“Explora, cuida y recorre el Nevado Huaguruncho”**  
 > *Plataforma móvil y backend para turismo sostenible y gestión ambiental participativa en Huachón, Pasco, Perú.*
 
-> 📖 **[Ver Documentación Completa del Sistema (SISTEMA_HUAGURUNCHO_360.md)](file:///Users/miguel/Documents/Proyectos/Aqui%20en%20Huaguruncho/SISTEMA_HUAGURUNCHO_360.md)** — *Guía detallada de qué es, para qué sirve, cómo funciona y manual de cada módulo.*
+> 📖 **[Ver Memoria Descriptiva del Proyecto (MEMORIA_DESCRIPTIVA.md)](./MEMORIA_DESCRIPTIVA.md)** — *Documentación técnica y funcional completa del sistema.*
 
 ---
 
@@ -24,15 +24,10 @@
 ## 🏛️ 2. Arquitectura del Monorepo
 
 ```
-Aqui en Huaguruncho/
+huaguruncho/
 ├── README.md
+├── MEMORIA_DESCRIPTIVA.md
 ├── .gitignore
-├── docs/
-│   ├── arquitectura.md              # Diseño arquitectónico y capas
-│   ├── api.md                       # Especificación de endpoints REST
-│   ├── instalacion.md               # Guía paso a paso multiplataforma
-│   ├── decisiones-tecnicas.md       # Decisiones técnicas y justificaciones
-│   └── captura-de-panoramas.md      # Guía para fotógrafos y guías 360
 ├── rust/
 │   ├── Cargo.toml                   # Workspace Rust (huaguruncho_core + huaguruncho_server)
 │   ├── Dockerfile                   # Contenedor ligero para el microservicio Axum

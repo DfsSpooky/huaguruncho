@@ -1,19 +1,13 @@
-"""
-Herramientas del Tour 360 Studio: altitud desde el GPX y diagnóstico de salud de una ruta.
-"""
 import math
 from collections import deque
 
-# Distancia máxima (m) entre una escena y el sendero para tomar la altitud del GPX
 MAX_TRACK_DISTANCE_M = 500
-# Tolerancia para considerar un panorama equirectangular 2:1
 PANORAMA_RATIO_TOLERANCE = 0.03
 
 _EARTH_RADIUS_M = 6371000.0
 
 
 def _iter_lines(geojson):
-    """Devuelve las listas de coordenadas [lon, lat, (alt)] de cualquier GeoJSON de sendero."""
     if not isinstance(geojson, dict):
         return
     kind = geojson.get('type')
@@ -30,7 +24,6 @@ def _iter_lines(geojson):
 
 
 def track_lines_with_altitude(route):
-    """Líneas del sendero con altitud: [[(lon, lat, alt), ...], ...]."""
     lines = []
     for raw in _iter_lines(route.geojson_track):
         pts = []
@@ -46,17 +39,12 @@ def track_lines_with_altitude(route):
 
 
 def _project(lat0, lon, lat):
-    """Proyección equirectangular local en metros (precisa a escala de un sendero)."""
     x = math.radians(lon) * _EARTH_RADIUS_M * math.cos(math.radians(lat0))
     y = math.radians(lat) * _EARTH_RADIUS_M
     return x, y
 
 
 def nearest_track_point(lines, lat, lng):
-    """
-    Punto del sendero más cercano a (lat, lng), interpolando la altitud sobre el segmento.
-    Devuelve (distancia_m, altitud_m) o None si no hay sendero con altitud.
-    """
     best = None
     px, py = _project(lat, lng, lat)
     for pts in lines:
@@ -80,7 +68,6 @@ def nearest_track_point(lines, lat, lng):
 
 
 def altitude_from_track(route, lat, lng, lines=None, max_distance_m=MAX_TRACK_DISTANCE_M):
-    """Altitud (m s.n.m., entera) del sendero junto a la coordenada, o None si está lejos o no hay datos."""
     if lat is None or lng is None:
         return None
     lines = track_lines_with_altitude(route) if lines is None else lines
@@ -93,7 +80,6 @@ def altitude_from_track(route, lat, lng, lines=None, max_distance_m=MAX_TRACK_DI
 
 
 def fill_missing_altitudes(route):
-    """Completa la altitud de las escenas activas que no la tienen. Devuelve cuántas se actualizaron."""
     lines = track_lines_with_altitude(route)
     if not lines:
         return 0
@@ -105,11 +91,9 @@ def fill_missing_altitudes(route):
     for scene in route.scenes.filter(is_active=True, altitude_masl__isnull=True):
         alt = altitude_from_track(route, scene.latitude, scene.longitude, lines=lines)
         if alt is not None:
-            # update() evita re-procesar la imagen panorámica en save()
             TourScene.objects.filter(pk=scene.pk).update(altitude_masl=alt, updated_at=now)
             updated += 1
     if updated:
-        # Invalida el paquete offline (update() no dispara las señales)
         Route.objects.filter(pk=route.pk).update(updated_at=now)
     return updated
 
@@ -134,10 +118,6 @@ def _panorama_exists(scene):
 
 
 def route_health(route):
-    """
-    Diagnóstico de la ruta para el Studio: lo que impediría o empeoraría el tour en la app móvil.
-    Cada problema: {level: error|warning, code, message, scene_uuid, scene_title}.
-    """
     scenes = list(route.scenes.filter(is_active=True).order_by('sequence').prefetch_related('hotspots'))
     active_ids = {s.id for s in scenes}
     lines = track_lines_with_altitude(route)
@@ -211,7 +191,7 @@ def route_health(route):
 
     errors = sum(1 for i in issues if i['level'] == 'error')
     warnings = sum(1 for i in issues if i['level'] == 'warning')
-    issues.sort(key=lambda i: i['level'] != 'error')  # estable: conserva el orden de las escenas
+    issues.sort(key=lambda i: i['level'] != 'error')
     return {
         'status': 'error' if errors else ('warning' if warnings else 'ok'),
         'errors': errors,
@@ -222,12 +202,7 @@ def route_health(route):
     }
 
 
-# ---------------------------------------------------------------------------
-# Orientación de enlaces de navegación por rumbo GPS
-# ---------------------------------------------------------------------------
-
 def bearing_deg(lat1, lng1, lat2, lng2):
-    """Rumbo geográfico (0° = norte, sentido horario) de 1 → 2."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lng2 - lng1)
     x = math.sin(dl) * math.cos(p2)
@@ -243,7 +218,6 @@ def distance_m(lat1, lng1, lat2, lng2):
 
 
 def normalize_yaw(deg):
-    """Ángulo en el rango [-180, 180) que usa el visor 360."""
     return ((deg + 180.0) % 360.0) - 180.0
 
 
@@ -252,17 +226,12 @@ def _has_gps(scene):
 
 
 def navigation_angles(source, target):
-    """
-    Ángulos de un enlace source → target calculados con GPS y orientación (heading) de cada escena:
-    yaw/pitch de la flecha en el panorama de origen y target_yaw/target_pitch de llegada.
-    Devuelve None si alguna escena no tiene GPS.
-    """
     if not (_has_gps(source) and _has_gps(target)):
         return None
     lat1, lng1 = float(source.latitude), float(source.longitude)
     lat2, lng2 = float(target.latitude), float(target.longitude)
     bearing = bearing_deg(lat1, lng1, lat2, lng2)
-    pitch = -8.0  # flecha ligeramente bajo el horizonte, sobre el sendero
+    pitch = -8.0
     if source.altitude_masl is not None and target.altitude_masl is not None:
         dist = max(distance_m(lat1, lng1, lat2, lng2), 1.0)
         slope = math.degrees(math.atan2(target.altitude_masl - source.altitude_masl, dist))
@@ -270,17 +239,12 @@ def navigation_angles(source, target):
     return {
         'yaw': round(normalize_yaw(bearing - (source.heading or 0.0)), 2),
         'pitch': round(pitch, 2),
-        # Al llegar, seguir mirando en la misma dirección de marcha
         'target_yaw': round(normalize_yaw(bearing - (target.heading or 0.0)), 2),
         'target_pitch': 0.0,
     }
 
 
 def orient_navigation_hotspots(route, scene_uuid=None):
-    """
-    Recalcula los ángulos de las flechas de navegación con GPS. Si se indica scene_uuid,
-    solo las que salen de esa escena o llegan a ella. Devuelve cuántas se actualizaron.
-    """
     from apps.tourism.models import Hotspot
 
     qs = Hotspot.objects.filter(
@@ -305,11 +269,6 @@ def orient_navigation_hotspots(route, scene_uuid=None):
 
 
 def link_consecutive_scenes(route):
-    """
-    Crea (o reorienta) enlaces de ida y vuelta entre escenas consecutivas.
-    Con GPS, las flechas apuntan hacia la escena real; sin GPS, se conservan los
-    ángulos existentes o se usan 0°/180° para enlaces nuevos.
-    """
     from apps.tourism.models import Hotspot
 
     scenes = list(route.scenes.filter(is_active=True).order_by('sequence'))
@@ -338,12 +297,7 @@ def link_consecutive_scenes(route):
     return created
 
 
-# ---------------------------------------------------------------------------
-# Orden de las escenas a lo largo del sendero
-# ---------------------------------------------------------------------------
-
 def along_track_position(lines, lat, lng):
-    """Distancia (m) desde el inicio del sendero hasta el punto más cercano a (lat, lng)."""
     best = None
     offset = 0.0
     px, py = _project(lat, lng, lat)
@@ -362,7 +316,6 @@ def along_track_position(lines, lat, lng):
 
 
 def _track_lines_any(route):
-    """Líneas del sendero aunque no tengan altitud (para ordenar por recorrido)."""
     lines = []
     for raw in _iter_lines(route.geojson_track):
         pts = []
@@ -378,7 +331,6 @@ def _track_lines_any(route):
 
 
 def apply_scene_order(route, ordered_uuids):
-    """Asigna secuencias 1..n según la lista de UUIDs; las escenas no listadas van al final."""
     from apps.tourism.models import TourScene
 
     scenes = {str(s.uuid): s for s in route.scenes.all()}
@@ -387,7 +339,6 @@ def apply_scene_order(route, ordered_uuids):
     for seq, scene in enumerate(ordered + rest, start=1):
         if scene.sequence != seq:
             TourScene.objects.filter(pk=scene.pk).update(sequence=seq)
-    # update() no dispara señales: invalidar a mano el paquete offline
     from django.utils import timezone
     from apps.tourism.models import Route
     Route.objects.filter(pk=route.pk).update(updated_at=timezone.now())
@@ -395,10 +346,6 @@ def apply_scene_order(route, ordered_uuids):
 
 
 def auto_order_scenes(route):
-    """
-    Ordena las escenas activas según su posición a lo largo del sendero GPX.
-    Las escenas sin GPS conservan su orden relativo al final. Devuelve el orden o None si no hay sendero.
-    """
     lines = _track_lines_any(route)
     if not lines:
         return None

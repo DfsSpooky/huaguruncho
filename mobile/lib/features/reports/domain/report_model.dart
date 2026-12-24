@@ -11,7 +11,7 @@ class ReportModel {
   final DateTime capturedAt;
   final String? localImagePath;
   final String? remoteImageUrl;
-  final String syncStatus; // pending, syncing, synced, failed
+  final String syncStatus;
   final String? syncError;
   final DateTime? syncedAt;
 

@@ -49,11 +49,11 @@ class UserAdmin(BaseUserAdmin):
     @admin.display(description='Rol Actual')
     def role_badge(self, obj):
         colors = {
-            User.Role.ADMINISTRADOR: '#4A148C',   # Deep purple
-            User.Role.MUNICIPALIDAD: '#0D47A1',   # Navy blue
-            User.Role.GUARDAPARQUE: '#2E7D32',    # Ranger emerald green
-            User.Role.GUIA: '#1B5E20',            # Forest green
-            User.Role.TURISTA: '#455A64',         # Slate grey
+            User.Role.ADMINISTRADOR: '#4A148C',
+            User.Role.MUNICIPALIDAD: '#0D47A1',
+            User.Role.GUARDAPARQUE: '#2E7D32',
+            User.Role.GUIA: '#1B5E20',
+            User.Role.TURISTA: '#455A64',
         }
         color = colors.get(obj.role, '#666')
         return format_html(

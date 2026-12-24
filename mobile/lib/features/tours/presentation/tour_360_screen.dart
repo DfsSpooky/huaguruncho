@@ -257,7 +257,6 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
 
           return Stack(
             children: [
-              // 1. Visor 360 WebGL con soporte de Fotos HD y Orientación del Studio
               Positioned.fill(
                 child: WebView360Viewer(
                   key: _viewerKey,
@@ -270,7 +269,6 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
                 ),
               ),
 
-              // 2. HUD Táctico Superior 2.0 (Basalt Ink + Cordillera Ochre)
               Positioned(
                 top: 96,
                 left: 16,
@@ -371,7 +369,6 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
                 ),
               ),
 
-              // 3. Barra Rápida de Puntos / Fotografías en la Escena Actual (Directo desde el Studio)
               if (currentScene.hotspots.isNotEmpty)
                 Positioned(
                   bottom: 84,
@@ -485,7 +482,6 @@ class _Tour360ScreenState extends ConsumerState<Tour360Screen> {
                   ),
                 ),
 
-              // 4. Consola Mecánica Inferior de Cambio de Estación
               Positioned(
                 bottom: 20,
                 left: 16,

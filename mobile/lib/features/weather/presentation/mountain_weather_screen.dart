@@ -112,7 +112,6 @@ class _MountainWeatherScreenState extends ConsumerState<MountainWeatherScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Alerta activa de montaña (si existe)
                   alertsAsync.when(
                     data: (alerts) {
                       if (alerts.isEmpty) return const SizedBox.shrink();
@@ -181,7 +180,6 @@ class _MountainWeatherScreenState extends ConsumerState<MountainWeatherScreen> {
                     error: (_, __) => const SizedBox.shrink(),
                   ),
 
-                  // Banner de Telemetría Satelital Glaciar en Vivo 2.0 con Partículas Animadas
                   Container(
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
@@ -251,7 +249,6 @@ class _MountainWeatherScreenState extends ConsumerState<MountainWeatherScreen> {
                     ),
                   ),
 
-                  // Selector de Pisos Altitudinales
                   const Row(
                     children: [
                       Icon(
@@ -338,17 +335,14 @@ class _MountainWeatherScreenState extends ConsumerState<MountainWeatherScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Tarjeta Principal de Clima Actual en la Estación
                   _MainWeatherCard(station: currentStation),
 
                   const SizedBox(height: 14),
 
-                  // Cuadrícula de Métricas de Alta Montaña (Viento, UV, Humedad, Presión)
                   _MetricsGrid(station: currentStation),
 
                   const SizedBox(height: 14),
 
-                  // Recomendación Didáctica del Guardaparque
                   if (currentStation.alertAdvisory.isNotEmpty)
                     Container(
                       padding: const EdgeInsets.all(14),

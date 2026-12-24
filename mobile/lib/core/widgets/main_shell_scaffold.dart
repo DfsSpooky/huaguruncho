@@ -87,7 +87,6 @@ class _AndeanBottomNavBar extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          // Tab 0: Inicio
           _NavBarItem(
             icon: Icons.home_outlined,
             activeIcon: Icons.home_rounded,
@@ -96,7 +95,6 @@ class _AndeanBottomNavBar extends StatelessWidget {
             onTap: () => onTap(0),
           ),
 
-          // Tab 1: Rutas
           _NavBarItem(
             icon: Icons.alt_route_outlined,
             activeIcon: Icons.alt_route_rounded,
@@ -105,12 +103,10 @@ class _AndeanBottomNavBar extends StatelessWidget {
             onTap: () => onTap(1),
           ),
 
-          // Botón Central Táctico Animado "Huella Cero / Reportar" (Stitch 2.0)
           _TacticalReportButton(
             onTap: onCenterActionTap,
           ),
 
-          // Tab 2: Tour 360°
           _NavBarItem(
             icon: Icons.view_in_ar_outlined,
             activeIcon: Icons.view_in_ar_rounded,
@@ -119,7 +115,6 @@ class _AndeanBottomNavBar extends StatelessWidget {
             onTap: () => onTap(2),
           ),
 
-          // Tab 3: Reportes
           _NavBarItem(
             icon: Icons.assignment_outlined,
             activeIcon: Icons.assignment_rounded,
@@ -160,7 +155,6 @@ class _NavBarItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Micro línea indicadora superior para el estado activo (Stitch 2.0)
             Container(
               height: 2,
               width: 18,
@@ -192,10 +186,6 @@ class _NavBarItem extends StatelessWidget {
   }
 }
 
-/// Botón Central Táctico "Reportar" con:
-/// 1. Respuesta mecánica física (hunde la sombra sólida de 2px a 0px al presionar + vibración háptica).
-/// 2. Pulso sutil de radar perimetral en color Ocre Cordillera.
-/// 3. Latido periódico del obturador de cámara y micro-LED de telemetría activa.
 class _TacticalReportButton extends StatefulWidget {
   final VoidCallback onTap;
 
@@ -223,7 +213,6 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
       duration: const Duration(milliseconds: 2200),
     )..repeat();
 
-    // Onda de radar exterior que se expande y se desvanece suavemente
     _radarScale = Tween<double>(begin: 1.0, end: 1.16).animate(
       CurvedAnimation(
         parent: _pulseController,
@@ -238,7 +227,6 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
       ),
     );
 
-    // Latido sutil del ícono de cámara (doble pulso suave tipo obturador/radar)
     _cameraHeartbeat = TweenSequence<double>([
       TweenSequenceItem(
         tween: Tween<double>(begin: 1.0, end: 1.18)
@@ -281,7 +269,6 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
     if (!_isPressed && mounted) {
       setState(() => _isPressed = true);
     }
-    // Breve pausa para que el hundimiento mecánico del botón sea visible antes de abrir la pantalla
     await Future<void>.delayed(const Duration(milliseconds: 115));
     if (mounted) {
       setState(() => _isPressed = false);
@@ -306,7 +293,6 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
             alignment: Alignment.center,
             clipBehavior: Clip.none,
             children: [
-              // Anillo de radar táctico perimetral (se oculta al presionar)
               if (!_isPressed)
                 Positioned.fill(
                   child: IgnorePointer(
@@ -327,7 +313,6 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
                   ),
                 ),
 
-              // Cuerpo del pulsador mecánico
               AnimatedContainer(
                 duration: const Duration(milliseconds: 95),
                 curve: Curves.easeOutCubic,
@@ -335,7 +320,7 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   color: _isPressed
-                      ? const Color(0xFFC04B29) // Ocre ligeramente más profundo al hundirse
+                      ? const Color(0xFFC04B29)
                       : AppColors.cordilleraOchre,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.basaltInk, width: 1.3),
@@ -350,7 +335,6 @@ class _TacticalReportButtonState extends State<_TacticalReportButton>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Ícono de cámara con latido periódico + LED de estado
                     Stack(
                       clipBehavior: Clip.none,
                       children: [

@@ -106,8 +106,6 @@ fn perpendicular_distance(pt: &[f64; 3], start: &[f64; 3], end: &[f64; 3]) -> f6
     }
 }
 
-/// Simplificación Ramer-Douglas-Peucker iterativa (sin recursión en pila)
-/// para evitar stack overflow con tracks masivos de Garmin/Wikiloc.
 pub fn simplify_points_rdp(points: &[[f64; 3]], epsilon: f64) -> Vec<[f64; 3]> {
     let n = points.len();
     if n <= 2 {
@@ -185,7 +183,6 @@ fn local_tag_name(raw: &[u8]) -> &[u8] {
     }
 }
 
-/// Parsea un archivo GPX de forma ultra-rápida con streaming XML (quick-xml).
 pub fn parse_gpx_content(gpx_text: &str) -> Value {
     let mut reader = Reader::from_str(gpx_text);
     reader.config_mut().trim_text(true);
@@ -215,7 +212,6 @@ pub fn parse_gpx_content(gpx_text: &str) -> Value {
 
     let mut waypoints: Vec<WaypointData> = Vec::new();
 
-    // Contexto de lectura XML
     #[derive(Clone, Copy, PartialEq, Eq)]
     enum Section {
         Root,
@@ -577,8 +573,6 @@ pub fn parse_gpx_content(gpx_text: &str) -> Value {
     })
 }
 
-/// Calcula telemetría en tiempo real para Live Trekking GPS:
-/// desvío respecto al eje del sendero en metros, alerta >50m, avance en km y tiempo restante Naismith.
 pub fn evaluate_live_telemetry(
     current_lat: f64,
     current_lon: f64,

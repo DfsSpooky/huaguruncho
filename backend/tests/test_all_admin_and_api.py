@@ -30,7 +30,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
         self.api_client = APIClient()
         self.admin_client = Client()
 
-        # Admin user
         self.admin_user = User.objects.create_superuser(
             email='admin@test.pe',
             password='TestPassword123!',
@@ -38,7 +37,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
         )
         self.admin_client.force_login(self.admin_user)
 
-        # Standard tourist user
         self.tourist_user = User.objects.create_user(
             email='turista@test.pe',
             password='TestPassword123!',
@@ -46,7 +44,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             role=User.Role.TURISTA
         )
 
-        # Base Route
         self.route = Route.objects.create(
             name='Ruta Huaguruncho Test',
             slug='ruta-huaguruncho-test',
@@ -57,7 +54,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Scene and POI
         self.scene = TourScene.objects.create(
             route=self.route,
             title='Escena Test',
@@ -76,7 +72,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Species
         self.species = BiodiversitySpecies.objects.create(
             name='Puya Raimondi Test',
             quechua_name='Tinkaq',
@@ -88,7 +83,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Weather Station
         self.weather_station = MountainWeatherStation.objects.create(
             name='Estación Huascacocha Test',
             altitude_masl=4250,
@@ -99,7 +93,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Weather Alert
         self.alert = WeatherAlert.objects.create(
             title='Alerta Heladas Test',
             severity=WeatherAlert.Severity.PRECAUCION,
@@ -109,7 +102,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Audio Guide
         self.audio_guide = AudioGuide.objects.create(
             title_es='Leyenda del Apu Test',
             title_qu='Apu Willakuy Test',
@@ -121,7 +113,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Community Service
         self.service = CommunityService.objects.create(
             name='Guías Huachón Test',
             category=CommunityService.ServiceCategory.GUIA,
@@ -131,7 +122,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Emergency Contact
         self.emergency = EmergencyContact.objects.create(
             title='Policía de Montaña Test',
             short_phone='105',
@@ -141,7 +131,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Community Post
         self.post = CommunityPost.objects.create(
             author_name='Valeria Test',
             location_name='Laguna Test',
@@ -152,7 +141,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             is_active=True
         )
 
-        # Environmental Report
         self.report = EnvironmentalReport.objects.create(
             local_uuid='test-admin-env-report-01',
             user=self.tourist_user,
@@ -164,7 +152,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
             status=EnvironmentalReport.Status.RECIBIDO
         )
 
-    # 1. Tests de Vistas del Django Admin
     def test_admin_changelist_views_load_successfully(self):
         admin_urls = [
             '/admin/tourism/route/',
@@ -213,7 +200,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
                 f"Error al cargar formulario de edición admin: {url}"
             )
 
-    # 2. Tests de Endpoints de la API REST
     def test_api_biodiversity_list_and_detail(self):
         url = reverse('api-v1:tourism:biodiversity-list')
         response = self.api_client.get(url)
@@ -268,7 +254,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(len(response.data['results']) >= 1)
 
-        # Crear nuevo post (requiere usuario autenticado)
         create_payload = {
             'author_name': 'Turista Nuevo',
             'location_name': 'Mirador Glaciar',
@@ -290,7 +275,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
         self.assertTrue(len(response.data) >= 1)
         self.assertEqual(response.data[0]['name'], 'Laguna Huascacocha Test')
 
-    # 3. Tests del Parser GPX de Wikiloc y Tour 360 Studio
     def test_gpx_parser_utility(self):
         from apps.tourism.utils.gpx_parser import parse_gpx_content
 
@@ -352,7 +336,6 @@ class ComprehensiveAdminAndAPITests(TestCase):
         self.assertIn('points_of_interest', response.data)
 
     def test_api_auto_link_street_view(self):
-        # Crear segunda escena para probar auto-enlace
         scene2 = TourScene.objects.create(
             route=self.route,
             title='Escena 2 Test',
@@ -477,14 +460,12 @@ class ComprehensiveAdminAndAPITests(TestCase):
         self.assertTrue(len(response.data) >= 1)
 
     def test_health_check_endpoints(self):
-        # 1. Endpoint /health/
         response_root = self.api_client.get(reverse('root-health-check'))
         self.assertEqual(response_root.status_code, status.HTTP_200_OK)
         self.assertEqual(response_root.data['status'], 'ok')
         self.assertEqual(response_root.data['database'], 'operational')
         self.assertEqual(response_root.data['domain'], 'apih.aquienpasco.com')
 
-        # 2. Endpoint /api/v1/health/
         response_v1 = self.api_client.get(reverse('api-v1:health'))
         self.assertEqual(response_v1.status_code, status.HTTP_200_OK)
         self.assertEqual(response_v1.data['status'], 'ok')
@@ -498,5 +479,4 @@ class ComprehensiveAdminAndAPITests(TestCase):
         self.assertIn('conservation', response.data)
         self.assertIn('gamification', response.data)
         self.assertIn('engine', response.data)
-
 

@@ -1,7 +1,3 @@
-"""
-Configuración de producción para HUAGURUNCHO 360.
-Dominio de producción: apih.aquienpasco.com
-"""
 import urllib.parse
 from pathlib import Path
 from decouple import config, Csv
@@ -9,21 +5,18 @@ from .base import *
 
 DEBUG = False
 
-# Hosts permitidos
 ALLOWED_HOSTS = config(
     'ALLOWED_HOSTS',
     default='apih.aquienpasco.com,.aquienpasco.com,localhost,127.0.0.1,backend,0.0.0.0',
     cast=Csv()
 )
 
-# Orígenes confiables para protección CSRF en Django 5 (imprescindible en HTTPS)
 CSRF_TRUSTED_ORIGINS = config(
     'CSRF_TRUSTED_ORIGINS',
     default='https://apih.aquienpasco.com,https://aquienpasco.com,https://*.aquienpasco.com,http://localhost:8000,http://127.0.0.1:8000',
     cast=Csv()
 )
 
-# Configuración CORS
 CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=False, cast=bool)
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
@@ -35,7 +28,6 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# Base de datos: soporta DATABASE_URL (postgres:// o sqlite://) o parámetros individuales
 database_url = config('DATABASE_URL', default=None)
 if database_url:
     parsed_url = urllib.parse.urlparse(database_url)
@@ -90,23 +82,19 @@ else:
         }
     }
 
-# Proxy reverso y cabeceras SSL (Nginx / Cloudflare / Traefik / ALB)
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 USE_X_FORWARDED_HOST = True
 USE_X_FORWARDED_PORT = True
 
-# Seguridad de Conexión y Cabeceras HTTP
 SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
-# HTTP Strict Transport Security (HSTS - 1 año)
 SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=31536000, cast=int)
 SECURE_HSTS_INCLUDE_SUBDOMAINS = config('SECURE_HSTS_INCLUDE_SUBDOMAINS', default=True, cast=bool)
 SECURE_HSTS_PRELOAD = config('SECURE_HSTS_PRELOAD', default=True, cast=bool)
 
-# Seguridad de Cookies de Sesión y CSRF
 SESSION_COOKIE_SECURE = config('SESSION_COOKIE_SECURE', default=True, cast=bool)
 CSRF_COOKIE_SECURE = config('CSRF_COOKIE_SECURE', default=True, cast=bool)
 SESSION_COOKIE_HTTPONLY = True
@@ -114,7 +102,6 @@ CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 
-# WhiteNoise para servir archivos estáticos optimizados
 MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 STORAGES = {
     "default": {
@@ -125,10 +112,8 @@ STORAGES = {
     },
 }
 
-# Servir archivos media en producción de forma local si no se usa S3
 SERVE_MEDIA_FILES = config('SERVE_MEDIA', default=True, cast=bool)
 
-# Configuración opcional para almacenamiento S3 (AWS / MinIO / DigitalOcean Spaces)
 if config('USE_S3', default=False, cast=bool):
     AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID')
     AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY')
@@ -140,7 +125,6 @@ if config('USE_S3', default=False, cast=bool):
     }
     MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/media/'
 
-# Registro de logs para Docker y Cloud (stdout/stderr)
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -174,7 +158,6 @@ LOGGING = {
     },
 }
 
-# Proteger documentación OpenAPI / Swagger en producción (solo accesible para administradores)
 SPECTACULAR_SETTINGS = {
     **SPECTACULAR_SETTINGS,
     'SERVE_PERMISSIONS': ['rest_framework.permissions.IsAdminUser'],

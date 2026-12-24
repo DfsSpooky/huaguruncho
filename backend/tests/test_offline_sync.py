@@ -8,7 +8,6 @@ from apps.tourism.models import Hotspot, Route, TourScene
 
 
 class OfflineManifestSyncTests(TestCase):
-    """El manifiesto offline y el listado deben reflejar las ediciones del Studio."""
 
     def setUp(self):
         self.client = APIClient()

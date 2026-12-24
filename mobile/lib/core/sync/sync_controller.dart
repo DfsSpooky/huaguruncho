@@ -36,7 +36,6 @@ final syncServiceProvider = Provider<SyncService>((ref) {
   );
 });
 
-// Sync State Notifier
 class SyncState {
   final bool isSyncing;
   final bool isOnline;

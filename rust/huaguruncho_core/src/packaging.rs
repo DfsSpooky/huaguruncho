@@ -22,7 +22,6 @@ pub struct OfflineZipRequest {
     pub panoramas: Vec<PanoramaEntryInput>,
 }
 
-/// Calcula hashes SHA-256 y BLAKE3 de un slice de bytes en memoria.
 pub fn compute_bytes_hashes(data: &[u8]) -> (String, String) {
     let mut sha = Sha256::new();
     sha.update(data);
@@ -31,7 +30,6 @@ pub fn compute_bytes_hashes(data: &[u8]) -> (String, String) {
     (sha256_hex, blake3_hex)
 }
 
-/// Calcula hashes SHA-256 y BLAKE3 haciendo streaming de un archivo en disco.
 pub fn compute_file_hashes(file_path: &str) -> Value {
     let path = Path::new(file_path);
     if !path.exists() {
@@ -79,8 +77,6 @@ pub fn compute_file_hashes(file_path: &str) -> Value {
     })
 }
 
-/// Construye un archivo ZIP de paquete offline para alta montaña transmitiendo los panoramas
-/// directamente desde disco y generando sumas criptográficas SHA-256 y BLAKE3.
 pub fn build_offline_zip(req: &OfflineZipRequest) -> Value {
     let manifest_bytes = req.manifest_json.as_bytes();
     let (manifest_sha256, manifest_blake3) = compute_bytes_hashes(manifest_bytes);
@@ -109,7 +105,6 @@ pub fn build_offline_zip(req: &OfflineZipRequest) -> Value {
         .compression_method(CompressionMethod::Stored)
         .unix_permissions(0o644);
 
-    // 1. manifest.json
     if let Err(e) = zip.start_file("manifest.json", deflate_opts) {
         return json!({ "success": false, "error": format!("Error creando manifest.json: {}", e) });
     }
@@ -117,7 +112,6 @@ pub fn build_offline_zip(req: &OfflineZipRequest) -> Value {
         return json!({ "success": false, "error": format!("Error escribiendo manifest.json: {}", e) });
     }
 
-    // 2. README_OFFLINE.txt
     if let Err(e) = zip.start_file("README_OFFLINE.txt", deflate_opts) {
         return json!({ "success": false, "error": format!("Error creando README_OFFLINE.txt: {}", e) });
     }
@@ -125,7 +119,6 @@ pub fn build_offline_zip(req: &OfflineZipRequest) -> Value {
         return json!({ "success": false, "error": format!("Error escribiendo README_OFFLINE.txt: {}", e) });
     }
 
-    // 3. checksum.sha256 y checksum.blake3
     let sha_line = format!("{}  manifest.json\n", manifest_sha256);
     if zip.start_file("checksum.sha256", deflate_opts).is_ok() {
         let _ = zip.write_all(sha_line.as_bytes());
@@ -136,14 +129,12 @@ pub fn build_offline_zip(req: &OfflineZipRequest) -> Value {
         let _ = zip.write_all(b3_line.as_bytes());
     }
 
-    // 4. track.geojson si existe
     if let Some(ref geojson) = req.track_geojson {
         if !geojson.is_empty() && zip.start_file("track.geojson", deflate_opts).is_ok() {
             let _ = zip.write_all(geojson.as_bytes());
         }
     }
 
-    // 5. Imágenes panorámicas 360 (transmitidas por bloques de 64KB, sin re-comprimir JPG ya comprimido)
     let mut packed_panoramas = 0usize;
     let mut copy_buf = [0u8; 64 * 1024];
 

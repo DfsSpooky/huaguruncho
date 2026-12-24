@@ -324,7 +324,6 @@ class _EmergencySosScreenState extends ConsumerState<EmergencySosScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. CONSOLA DE TELEMETRÍA SATELITAL GPS 2.0
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -451,7 +450,6 @@ class _EmergencySosScreenState extends ConsumerState<EmergencySosScreen> {
 
             const SizedBox(height: 12),
 
-            // 2. BOTÓN PRINCIPAL DE ALERTA SOS GLACIAR
             ElevatedButton(
               onPressed: _sendEmergencyReport,
               style: ElevatedButton.styleFrom(
@@ -488,7 +486,6 @@ class _EmergencySosScreenState extends ConsumerState<EmergencySosScreen> {
 
             const SizedBox(height: 10),
 
-            // 3. BALIZA DE BAJA SEÑAL (SMS 2G + WHATSAPP + ESTROBO)
             Container(
               padding: const EdgeInsets.all(13),
               decoration: BoxDecoration(
@@ -656,12 +653,10 @@ class _EmergencySosScreenState extends ConsumerState<EmergencySosScreen> {
 
             const SizedBox(height: 16),
 
-            // 4. MANUAL DIDÁCTICO DE SUPERVIVENCIA EN ALTA MONTAÑA
             _buildDidacticSurvivalManual(),
 
             const SizedBox(height: 18),
 
-            // 5. DIRECTORIO TELEFÓNICO DE EMERGENCIA
             Row(
               children: [
                 Container(

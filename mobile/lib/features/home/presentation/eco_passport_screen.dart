@@ -81,7 +81,6 @@ class _EcoPassportScreenState extends ConsumerState<EcoPassportScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Tarjeta de Rango del Guardián
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -135,7 +134,6 @@ class _EcoPassportScreenState extends ConsumerState<EcoPassportScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  // Barra de progreso de nivel
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -164,7 +162,6 @@ class _EcoPassportScreenState extends ConsumerState<EcoPassportScreen> {
 
             const SizedBox(height: 18),
 
-            // 2. Métricas de Impacto
             Row(
               children: [
                 Expanded(
@@ -201,7 +198,6 @@ class _EcoPassportScreenState extends ConsumerState<EcoPassportScreen> {
 
             const SizedBox(height: 22),
 
-            // 3. Colección de Insignias Didácticas
             const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -221,7 +217,6 @@ class _EcoPassportScreenState extends ConsumerState<EcoPassportScreen> {
 
             const SizedBox(height: 20),
 
-            // 4. Juramento del Guardián Ecológico (Didáctico)
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(

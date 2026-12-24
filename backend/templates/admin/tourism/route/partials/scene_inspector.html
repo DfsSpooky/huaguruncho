@@ -11,7 +11,6 @@
     </span>
   </div>
 
-  <!-- Los campos se guardan solos (studio-plus.js). El envío del formulario se usa para cambiar la foto 360°. -->
   <form id="scene-inspector-form"
         data-scene-uuid="{{ scene.uuid }}"
         hx-post="{% url 'admin:tourism_route_update_scene' route.id scene.uuid %}"
@@ -93,7 +92,6 @@
     <button type="submit" class="insp-hidden-submit" tabindex="-1" aria-hidden="true">Guardar</button>
   </form>
 
-  <!-- Puntos dentro de la foto 360° -->
   <div class="insp-hotspots">
     <div class="insp-hotspots-head">
       <span>Puntos en esta foto ({{ scene.hotspots.count }})</span>

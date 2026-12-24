@@ -1,6 +1,3 @@
-"""
-Common API and system views for HUAGURUNCHO 360.
-"""
 import mimetypes
 import os
 import re
@@ -24,7 +21,6 @@ RANGE_HEADER_RE = re.compile(r'bytes=(?P<start>\d*)-(?P<end>\d*)$')
 
 
 def _file_range_iterator(file_path, start, length, chunk_size=64 * 1024):
-    """Genera fragmentos de bytes desde start por length bytes."""
     remaining = length
     with open(file_path, 'rb') as f:
         f.seek(start)
@@ -48,10 +44,6 @@ def _apply_media_headers(response):
 
 
 def media_serve(request, path, document_root=None, show_indexes=False):
-    """
-    Sirve archivos de media con soporte de peticiones HTTP Range (206 Partial Content),
-    cabeceras CORS permisivas y cacheado optimizado para video HTML5, audio y texturas 360.
-    """
     if request.method == "OPTIONS":
         return _apply_media_headers(HttpResponse(status=200))
 
@@ -75,7 +67,6 @@ def media_serve(request, path, document_root=None, show_indexes=False):
             return _apply_media_headers(response)
 
         if start_str == "":
-            # Suffix range: bytes=-N
             suffix = int(end_str)
             if suffix <= 0:
                 response = HttpResponse(status=416)
@@ -115,10 +106,6 @@ def media_serve(request, path, document_root=None, show_indexes=False):
 
 
 class HealthCheckView(APIView):
-    """
-    Healthcheck endpoint para orquestadores (Docker, Kubernetes, AWS, Nginx).
-    Verifica conectividad a la base de datos y disponibilidad del motor nativo.
-    """
     permission_classes = [permissions.AllowAny]
 
     @extend_schema(
@@ -176,9 +163,6 @@ class HealthCheckView(APIView):
 
 
 class RootHealthCheckView(HealthCheckView):
-    """
-    Healthcheck interno para orquestadores Docker / K8s / ALB (excluido de OpenAPI).
-    """
     @extend_schema(exclude=True)
     def get(self, request):
         return super().get(request)

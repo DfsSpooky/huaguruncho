@@ -354,7 +354,6 @@ class _TrekkingChecklistScreenState extends ConsumerState<TrekkingChecklistScree
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Consola de Telemetría de Carga 2.0
             Container(
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
@@ -487,7 +486,6 @@ class _TrekkingChecklistScreenState extends ConsumerState<TrekkingChecklistScree
 
             const SizedBox(height: 14),
 
-            // 2. Listas por Categorías 2.0
             ..._checklist.map((cat) {
               final items = cat['items'] as List<Map<String, dynamic>>;
               final Color color = cat['color'] as Color;
@@ -636,7 +634,6 @@ class _TrekkingChecklistScreenState extends ConsumerState<TrekkingChecklistScree
 
             const SizedBox(height: 6),
 
-            // 3. Botón de Confirmar Mochila
             ElevatedButton.icon(
               onPressed: () {
                 if (percentInt < 80) {

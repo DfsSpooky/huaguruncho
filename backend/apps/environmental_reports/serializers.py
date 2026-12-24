@@ -81,7 +81,6 @@ class EnvironmentalReportCreateSerializer(serializers.ModelSerializer):
         user = self.context['request'].user if self.context['request'].user.is_authenticated else None
         validated_data['user'] = user
 
-        # Idempotencia segura por propietario: Si ya existe local_uuid del mismo usuario, retornarlo
         local_uuid = validated_data.get('local_uuid')
         if local_uuid and user:
             existing = EnvironmentalReport.objects.filter(local_uuid=local_uuid, user=user).first()

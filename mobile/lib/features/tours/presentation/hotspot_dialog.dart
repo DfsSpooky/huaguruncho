@@ -6,17 +6,11 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../domain/hotspot_model.dart';
 
-/// Hoja inferior que se abre al tocar un punto dentro del tour 360°.
-///
-/// Muestra la foto (si la hay), el título, la descripción y una sola acción
-/// principal según el tipo. Se cierra deslizando hacia abajo o tocando fuera.
 class HotspotSheet extends StatefulWidget {
   final HotspotModel hotspot;
 
-  /// Texto de contexto, p. ej. «Punto de Partida · 4334 m».
   final String? sceneLabel;
 
-  /// Nombre de la parada a la que lleva un punto de navegación.
   final String? targetSceneTitle;
   final VoidCallback? onNavigate;
 
@@ -178,7 +172,6 @@ class _HotspotSheetState extends State<HotspotSheet> {
                       ),
                     ),
                   ),
-                  // Sombra suave arriba para que el asa se vea sobre cielos claros.
                   const Positioned(
                     top: 0,
                     left: 0,
@@ -298,9 +291,6 @@ class _HotspotSheetState extends State<HotspotSheet> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Visor de foto a pantalla completa
-// ---------------------------------------------------------------------------
 
 class HotspotPhotoViewer extends StatefulWidget {
   final String imageUrl;
@@ -347,7 +337,6 @@ class HotspotPhotoViewer extends StatefulWidget {
 
 class _HotspotPhotoViewerState extends State<HotspotPhotoViewer>
     with SingleTickerProviderStateMixin {
-  // El aviso de zoom solo se muestra la primera vez en la sesión.
   static bool _hintSeen = false;
 
   final _transform = TransformationController();
@@ -405,7 +394,6 @@ class _HotspotPhotoViewerState extends State<HotspotPhotoViewer>
     setState(() => _showHint = false);
   }
 
-  // Deslizar hacia abajo (sin zoom) para cerrar.
   void _onInteractionStart(ScaleStartDetails d) {
     _dragging = d.pointerCount == 1 && !_isZoomed;
   }
@@ -476,7 +464,6 @@ class _HotspotPhotoViewerState extends State<HotspotPhotoViewer>
             ),
           ),
 
-          // Barra superior: solo el botón de cerrar.
           Positioned(
             top: 0,
             left: 0,
@@ -505,7 +492,6 @@ class _HotspotPhotoViewerState extends State<HotspotPhotoViewer>
             ),
           ),
 
-          // Pie con título y descripción.
           Positioned(
             left: 0,
             right: 0,
@@ -560,7 +546,6 @@ class _HotspotPhotoViewerState extends State<HotspotPhotoViewer>
             ),
           ),
 
-          // Aviso de zoom (solo la primera vez).
           Positioned.fill(
             child: IgnorePointer(
               child: Center(
@@ -588,9 +573,6 @@ class _HotspotPhotoViewerState extends State<HotspotPhotoViewer>
   }
 }
 
-// ---------------------------------------------------------------------------
-// Piezas pequeñas
-// ---------------------------------------------------------------------------
 
 class _NetworkPhoto extends StatelessWidget {
   final String url;

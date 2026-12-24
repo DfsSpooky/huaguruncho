@@ -1,11 +1,7 @@
-"""
-Base settings for HUAGURUNCHO 360 project.
-"""
 from datetime import timedelta
 from pathlib import Path
 from decouple import config, Csv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-huaguruncho-360-dev-secret-key-2026!')
@@ -17,19 +13,16 @@ ALLOWED_HOSTS = config(
     cast=Csv()
 )
 
-# CSRF Trusted Origins (Huaguruncho 360 production domain)
 CSRF_TRUSTED_ORIGINS = config(
     'CSRF_TRUSTED_ORIGINS',
     default='https://apih.aquienpasco.com,https://aquienpasco.com,https://*.aquienpasco.com,http://localhost:8000,http://127.0.0.1:8000',
     cast=Csv()
 )
 
-# Límites de carga de archivos (panoramas 360 alta resolución, paquetes offline, audios, APK)
-DATA_UPLOAD_MAX_MEMORY_SIZE = config('DATA_UPLOAD_MAX_MEMORY_SIZE', default=157286400, cast=int)  # 150MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = config('FILE_UPLOAD_MAX_MEMORY_SIZE', default=157286400, cast=int)  # 150MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = config('DATA_UPLOAD_MAX_MEMORY_SIZE', default=157286400, cast=int)
+FILE_UPLOAD_MAX_MEMORY_SIZE = config('FILE_UPLOAD_MAX_MEMORY_SIZE', default=157286400, cast=int)
 
 
-# Application definition
 DJANGO_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -91,12 +84,10 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-# Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_REDIRECT_URL = '/admin/'
 LOGOUT_REDIRECT_URL = '/admin/login/'
 
-# Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -113,25 +104,21 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Internationalization (Perú)
 LANGUAGE_CODE = 'es-pe'
 TIME_ZONE = 'America/Lima'
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JavaScript, Images)
 STATIC_URL = config('STATIC_URL', default='/static/')
 STATIC_ROOT = BASE_DIR / config('STATIC_ROOT', default='staticfiles')
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
-# Media files
 MEDIA_URL = config('MEDIA_URL', default='/media/')
 MEDIA_ROOT = BASE_DIR / config('MEDIA_ROOT', default='media')
 SERVE_MEDIA_FILES = config('SERVE_MEDIA', default=True, cast=bool)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# REST Framework Configuration
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -159,7 +146,6 @@ REST_FRAMEWORK = {
     'COERCE_DECIMAL_TO_STRING': False,
 }
 
-# Simple JWT Configuration
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(
         minutes=config('JWT_ACCESS_TOKEN_LIFETIME_MINUTES', default=60, cast=int)
@@ -174,7 +160,6 @@ SIMPLE_JWT = {
     'USER_ID_CLAIM': 'user_id',
 }
 
-# OpenAPI / Swagger Documentation
 SPECTACULAR_SETTINGS = {
     'TITLE': 'HUAGURUNCHO 360° API',
     'DESCRIPTION': 'API REST para turismo sostenible, tour virtual 360° y eco-reportes ambientales en el Nevado Huaguruncho (Huachón, Pasco, Perú).',
@@ -198,7 +183,6 @@ SPECTACULAR_SETTINGS = {
     },
 }
 
-# CORS Configuration
 CORS_ALLOW_ALL_ORIGINS = DEBUG
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
@@ -210,7 +194,6 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# Google OAuth (Sign-In desde app móvil Flutter)
 GOOGLE_OAUTH_CLIENT_ID = config(
     'GOOGLE_OAUTH_CLIENT_ID',
     default='43693750415-nobkgp0bicr69mofe531t0ma39r2rv9r.apps.googleusercontent.com',

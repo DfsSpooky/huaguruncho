@@ -105,11 +105,9 @@ class Route(UUIDModel, TimeStampedModel):
         if not self.slug:
             self.slug = slugify(self.name)
 
-        # Normalizar nivel de dificultad a minúsculas canónicas
         if self.difficulty:
             self.difficulty = str(self.difficulty).lower()
 
-        # Auto-procesar GPX: extraer distancias, desniveles y perfil altimétrico
         if self.gpx_file:
             try:
                 from apps.tourism.utils.gpx_parser import parse_gpx_content
@@ -126,8 +124,6 @@ class Route(UUIDModel, TimeStampedModel):
                     self.distance_km = res.get('total_distance_km', 0.0)
                     if res.get('estimated_duration_minutes') and not self.estimated_duration_minutes:
                         self.estimated_duration_minutes = res.get('estimated_duration_minutes')
-                    # Respetar siempre la dificultad elegida manualmente por el administrador.
-                    # Sólo auto-asignar si el campo de dificultad no fue definido previamente.
                     if not self.difficulty and res.get('difficulty'):
                         self.difficulty = str(res.get('difficulty')).lower()
                     if (not self.name or self.name.strip() in ['Nueva Ruta', 'Ruta GPX']) and res.get('track_name'):
@@ -135,7 +131,6 @@ class Route(UUIDModel, TimeStampedModel):
             except Exception:
                 pass
 
-        # Optimizar imagen de portada si fue cargada
         if self.cover_image and getattr(self.cover_image, '_committed', True) is False and not getattr(self, '_skip_image_optimization', False):
             try:
                 from apps.common.image_optimizer import optimize_standard_image
@@ -245,7 +240,6 @@ class TourScene(UUIDModel, TimeStampedModel):
                 except Exception:
                     is_new_image = True
 
-        # 1. Auto-extraer GPS y rumbo de la imagen original antes de transformar
         if self.panorama_image and (self.latitude is None or self.longitude is None or not self.heading):
             try:
                 from apps.tourism.utils.exif_reader import extract_panorama_metadata
@@ -261,7 +255,6 @@ class TourScene(UUIDModel, TimeStampedModel):
             except Exception:
                 pass
 
-        # 1b. Si no hay altitud (ni en EXIF), tomarla del sendero GPX junto a la escena
         if self.altitude_masl is None and self.latitude is not None and self.longitude is not None and self.route_id:
             try:
                 from apps.tourism.services.route_studio import altitude_from_track
@@ -269,7 +262,6 @@ class TourScene(UUIDModel, TimeStampedModel):
             except Exception:
                 pass
 
-        # 2. Optimización WebGL inteligente (máx 4096px, 2:1 ratio, JPEG progresivo Q86)
         if is_new_image and self.panorama_image and not getattr(self, '_skip_image_optimization', False):
             try:
                 from apps.common.image_optimizer import optimize_panorama_image, generate_panorama_thumbnail
@@ -277,7 +269,6 @@ class TourScene(UUIDModel, TimeStampedModel):
                 if opt_file:
                     self.panorama_image.save(filename, opt_file, save=False)
 
-                # Generar miniatura panorámica para selector y vista móvil
                 if not self.thumbnail:
                     thumb_file, thumb_name = generate_panorama_thumbnail(self.panorama_image)
                     if thumb_file:
@@ -286,7 +277,6 @@ class TourScene(UUIDModel, TimeStampedModel):
                 import logging
                 logging.getLogger(__name__).warning("Error optimizando panorama de escena: %s", e)
 
-        # 3. Generar miniatura si falta en escenas existentes
         elif self.panorama_image and not self.thumbnail and not getattr(self, '_skip_image_optimization', False):
             try:
                 from apps.common.image_optimizer import generate_panorama_thumbnail
@@ -1038,9 +1028,6 @@ class CommunityPost(UUIDModel, TimeStampedModel):
 
 
 class GuardianBadge(UUIDModel, TimeStampedModel):
-    """
-    Logro o Medalla ecológica obtenida por el turista o centinela ambiental.
-    """
     class BadgeTier(models.TextChoices):
         BRONCE = 'bronce', 'Bronce'
         PLATA = 'plata', 'Plata'
@@ -1067,9 +1054,6 @@ class GuardianBadge(UUIDModel, TimeStampedModel):
 
 
 class TrailPassportStamp(UUIDModel, TimeStampedModel):
-    """
-    Sello digital del Pasaporte de Montaña Huaguruncho.
-    """
     route = models.ForeignKey(
         Route,
         on_delete=models.CASCADE,
@@ -1220,10 +1204,6 @@ class CommunityServiceReview(UUIDModel, TimeStampedModel):
 
 
 class CheckpointVisitorLog(UUIDModel, TimeStampedModel):
-    """
-    Registro offline-first del Puesto de Control de Guardaparques / Guardabosques en el Nevado Huaguruncho.
-    Controla el ascenso de visitantes y el inventario de retorno de residuos sólidos (Huella Cero).
-    """
     class WasteStatus(models.TextChoices):
         PENDING = 'pending_checkout', 'En Montaña (Pendiente de Retorno)'
         COMPLIANT = 'compliant', 'Conforme (Retornó 100% de Residuos)'
@@ -1298,7 +1278,6 @@ class CheckpointVisitorLog(UUIDModel, TimeStampedModel):
         verbose_name='Guardabosques de Entrada'
     )
 
-    # --- Residuos Declarados al Subir (Input) ---
     plastic_bottles_in = models.PositiveIntegerField(default=0, verbose_name='Botellas Plásticas (Subida)')
     cans_in = models.PositiveIntegerField(default=0, verbose_name='Latas / Conservas (Subida)')
     plastic_wrappers_in = models.PositiveIntegerField(default=0, verbose_name='Envoltorios Snacks (Subida)')
@@ -1308,7 +1287,6 @@ class CheckpointVisitorLog(UUIDModel, TimeStampedModel):
     other_waste_details_in = models.TextField(blank=True, verbose_name='Otros Residuos Declarados')
     total_items_in = models.PositiveIntegerField(default=0, verbose_name='Total Residuos que Suben')
 
-    # --- Inspección y Retorno de Residuos al Bajar (Output / Check-out) ---
     exit_datetime = models.DateTimeField(
         blank=True,
         null=True,
@@ -1377,7 +1355,4 @@ class CheckpointVisitorLog(UUIDModel, TimeStampedModel):
         if self.exit_datetime and not self.total_items_out:
             self.total_items_out = self.calculate_total_out()
         super().save(*args, **kwargs)
-
-
-
 

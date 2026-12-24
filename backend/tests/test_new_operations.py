@@ -78,7 +78,6 @@ class NewOperationsApiTests(APITestCase):
             'health_notes': 'Sin condiciones médicas previas.',
             'gear_checklist_verified': True,
         }
-        # Unauthenticated request must be rejected
         unauth_res = self.client.post('/api/v1/expeditions/', payload, format='json')
         self.assertEqual(unauth_res.status_code, status.HTTP_401_UNAUTHORIZED)
 

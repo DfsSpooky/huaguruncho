@@ -49,7 +49,6 @@ class AuthRepository {
             .timeout(const Duration(seconds: 3));
       }
     } catch (_) {
-      // Ignoramos fallos o timeouts del SDK en logout/delete (p. ej. sin conexión)
     }
   }
 

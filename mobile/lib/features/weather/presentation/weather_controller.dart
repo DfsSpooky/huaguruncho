@@ -8,7 +8,7 @@ final weatherRepositoryProvider = Provider<WeatherRepository>((ref) {
   return WeatherRepository(dioClient: dio);
 });
 
-final selectedWeatherStationIndexProvider = StateProvider<int>((ref) => 2); // default: Laguna Huascacocha
+final selectedWeatherStationIndexProvider = StateProvider<int>((ref) => 2);
 
 final weatherStationsProvider = FutureProvider<List<WeatherStationModel>>((ref) async {
   final repo = ref.watch(weatherRepositoryProvider);

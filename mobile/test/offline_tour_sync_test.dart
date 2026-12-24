@@ -94,7 +94,6 @@ void main() {
         hotspots: [_hotspot('h1', 's1', 's2')],
       );
 
-      // Backend inaccesible → fuerza el fallback offline desde Drift
       ApiEndpoints.setBaseUrl('http://127.0.0.1:9/api/v1');
       final repo = ToursRepository(
         dioClient: DioClient(storageService: SecureStorageService()),

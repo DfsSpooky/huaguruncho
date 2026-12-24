@@ -66,7 +66,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Barra Superior de Instrumentación Editorial
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: const BoxDecoration(
@@ -122,7 +121,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // 2. Carrusel Editorial de Fichas de Campo
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -139,7 +137,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Marco Fotográfico con Retícula Topográfica
                         Container(
                           height: 250,
                           decoration: BoxDecoration(
@@ -174,7 +171,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                 ),
                               ),
-                              // Esquina superior izquierda: Índice Editorial
                               Positioned(
                                 top: 12,
                                 left: 12,
@@ -196,7 +192,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                 ),
                               ),
-                              // Esquina superior derecha: Coordenadas
                               Positioned(
                                 top: 12,
                                 right: 12,
@@ -217,7 +212,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ),
                                 ),
                               ),
-                              // Pie de foto técnico
                               Positioned(
                                 bottom: 12,
                                 left: 12,
@@ -249,7 +243,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
                         const SizedBox(height: 22),
 
-                        // Tarjeta de Especificación Editorial
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
@@ -318,7 +311,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // 3. Consola Inferior de Control Táctil
             Container(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
               decoration: const BoxDecoration(

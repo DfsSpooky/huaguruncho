@@ -77,7 +77,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Credencial de Expedicionario 2.0
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -232,7 +231,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
             const SizedBox(height: 20),
 
-            // 2. Módulos de Configuración e Instrumentos
             const Text(
               '01 // PREFERENCIAS & MEMORIA DE CAMPO',
               style: TextStyle(

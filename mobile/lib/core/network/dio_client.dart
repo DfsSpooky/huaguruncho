@@ -25,7 +25,6 @@ class DioClient {
       AuthInterceptor(storage: storageService, dio: dio),
     );
 
-    // Solo registrar trazas HTTP en modo debug y sin volcar cuerpos sensibles (contraseñas/tokens JWT)
     if (kDebugMode) {
       dio.interceptors.add(
         LogInterceptor(

@@ -84,7 +84,6 @@ class _BiodiversityScreenState extends ConsumerState<BiodiversityScreen> {
       ),
       body: Column(
         children: [
-          // Banner Didáctico de Conservación 2.0
           Container(
             width: double.infinity,
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -134,7 +133,6 @@ class _BiodiversityScreenState extends ConsumerState<BiodiversityScreen> {
             ),
           ),
 
-          // Selector de Categorías 2.0
           SizedBox(
             height: 44,
             child: ListView.separated(
@@ -181,7 +179,6 @@ class _BiodiversityScreenState extends ConsumerState<BiodiversityScreen> {
 
           const SizedBox(height: 6),
 
-          // Lista de Especies
           Expanded(
             child: speciesAsync.when(
               loading: () => const LoadingIndicator(

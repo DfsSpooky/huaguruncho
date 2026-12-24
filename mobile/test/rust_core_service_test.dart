@@ -82,7 +82,6 @@ void main() {
       expect(meritAudit.wasteComplianceStatus, equals('extra_collected'));
       expect(meritAudit.cryptographicSeal, startsWith('H360-'));
 
-      // Si falta una batería peligrosa aunque traiga botellas extra -> infracción
       final hazMissingAudit = rust.auditHuellaCero(
         localUuid: 'chk-test-haz',
         documentNumber: '70112233',
@@ -96,7 +95,7 @@ void main() {
         cansOut: 1,
         plasticWrappersOut: 3,
         plasticBagsOut: 1,
-        batteriesOut: 1, // Falta 1 batería
+        batteriesOut: 1,
         gasCanistersOut: 1,
       );
       expect(hazMissingAudit.hasHazardousMissing, isTrue);

@@ -36,8 +36,6 @@ pub struct WasteAuditResult {
     pub cryptographic_seal: String,
 }
 
-/// Audita el inventario de entrada y salida de residuos sólidos ("Huella Cero")
-/// y emite un sello criptográfico verificable (HMAC-SHA256 + BLAKE3).
 pub fn audit_huella_cero(input: &WasteAuditInput) -> WasteAuditResult {
     let total_in = (input.plastic_bottles_in.max(0))
         + (input.cans_in.max(0))
@@ -101,8 +99,6 @@ pub fn audit_huella_cero(input: &WasteAuditInput) -> WasteAuditResult {
     }
 }
 
-/// Firma un Eco-Reporte ciudadano offline con coordenadas GPS y timestamp para garantizar
-/// cadena de custodia ambiental.
 pub fn sign_eco_report(
     local_uuid: &str,
     category: &str,

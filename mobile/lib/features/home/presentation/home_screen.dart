@@ -536,18 +536,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ==========================================
-              // MÓDULO EXCLUSIVO DE GUARDAPARQUES / AUTORIDAD
-              // ==========================================
               if (authState.isAuthenticated && (authState.user?.isRangerOrAdmin ?? false))
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: _buildRangerCheckpointCard(context, authState.user!),
                 ),
 
-              // ==========================================
-              // HUAGURUNCHO 360 · INTERFAZ 2.0 DASHBOARD PRINCIPAL
-              // ==========================================
               ExpeditionDashboard20(
                 onSosPressed: () => context.push('/emergency-sos'),
                 onRangerStationPressed: () => context.push('/ranger-checkpoint'),
@@ -559,9 +553,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
               const SizedBox(height: 18),
 
-              // ==========================================
-              // SECCIÓN 02 // GARITA DIGITAL DE ASCENSO (COEL HUACHÓN)
-              // ==========================================
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildExpeditionCheckinSection(
@@ -573,9 +564,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
               const SizedBox(height: 20),
 
-              // ==========================================
-              // SECCIÓN 03 // CATÁLOGO DE SENDEROS OFICIALES (LIVE PROVIDER)
-              // ==========================================
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildRoutesSection(context, routesAsync),
@@ -583,9 +571,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
               const SizedBox(height: 20),
 
-              // ==========================================
-              // SECCIÓN 04 // DESPACHOS OFICIALES DE CAMPO (HUACHÓN)
-              // ==========================================
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildDispatchesSection(context, activeNotices),
@@ -593,9 +578,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
               const SizedBox(height: 20),
 
-              // ==========================================
-              // SECCIÓN 05 // LOGÍSTICA & COMUNIDAD ALTOANDINA
-              // ==========================================
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildCommunityLogisticsSection(context, authState.isAuthenticated),
@@ -607,7 +589,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Tarjeta de Autoridad Guardabosques 2.0
   Widget _buildRangerCheckpointCard(BuildContext context, UserModel user) {
     return InkWell(
       onTap: () => context.push('/ranger-checkpoint'),
@@ -662,7 +643,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Sección 02: Registro de Seguridad (Antes Garita Digital)
   Widget _buildExpeditionCheckinSection(
     BuildContext context,
     dynamic activeExpedition,
@@ -889,7 +869,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Sección 03: Catálogo de Senderos Oficiales (Alimentado por routesListProvider)
   Widget _buildRoutesSection(BuildContext context, AsyncValue<List<RouteModel>> routesAsync) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -998,7 +977,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         clipBehavior: Clip.antiAlias,
         child: Row(
           children: [
-            // Miniatura fotográfica lateral con sello de índice
             SizedBox(
               width: 100,
               height: 108,
@@ -1058,7 +1036,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
             ),
-            // Datos técnicos del sendero
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(11),
@@ -1154,7 +1131,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Sección 04: Avisos y Noticias de Huachón
   Widget _buildDispatchesSection(BuildContext context, List<Map<String, dynamic>> notices) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1282,7 +1258,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  // Sección 05: Servicios y Comunidad
   Widget _buildCommunityLogisticsSection(BuildContext context, bool isAuthenticated) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

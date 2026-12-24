@@ -133,7 +133,6 @@ class RouteViewSet(viewsets.ReadOnlyModelViewSet):
                 route.distance_km = res.get('total_distance_km')
             route.save()
 
-            # Importar waypoints como POIs opcionalmente
             import_waypoints = request.data.get('import_waypoints', True)
             created_pois = 0
             if import_waypoints and res.get('waypoints'):
@@ -213,7 +212,6 @@ class RouteViewSet(viewsets.ReadOnlyModelViewSet):
             curr_scene = scenes[i]
             next_scene = scenes[i + 1]
 
-            # Hotspot hacia adelante
             Hotspot.objects.update_or_create(
                 source_scene=curr_scene,
                 target_scene=next_scene,
@@ -227,7 +225,6 @@ class RouteViewSet(viewsets.ReadOnlyModelViewSet):
                 }
             )
 
-            # Hotspot hacia atrás
             Hotspot.objects.update_or_create(
                 source_scene=next_scene,
                 target_scene=curr_scene,
@@ -321,7 +318,6 @@ class MountainWeatherStationViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
 
     def list(self, request, *args, **kwargs):
-        # Auto-sincronización con telemetría de Open-Meteo (Yanacancha -5.5°C) si es la primera vez o pasaron >15 min
         from .services.weather_service import sync_weather_stations
         from django.utils import timezone
         from datetime import timedelta
@@ -343,10 +339,6 @@ class MountainWeatherStationViewSet(viewsets.ReadOnlyModelViewSet):
         permission_classes=[permissions.AllowAny],
     )
     def refresh(self, request):
-        """
-        Actualiza estaciones meteorológicas; solo permite omitir caché (force_refresh=True)
-        a personal municipal o administradores para evitar abuso (DoS) contra la API externa.
-        """
         from .services.weather_service import sync_weather_stations
         is_privileged = bool(
             request.user
@@ -611,9 +603,6 @@ class TrekkingExpeditionViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='check-out')
     def check_out(self, request, uuid=None):
-        """
-        Registra el retorno seguro del grupo de montaña (Check-out).
-        """
         expedition = self.get_object()
         expedition.status = TrekkingExpedition.Status.RETORNADA
         expedition.actual_return_datetime = timezone.now()
@@ -659,10 +648,6 @@ class CommunityServiceReviewViewSet(viewsets.ModelViewSet):
     retrieve=extend_schema(summary="Detalle de registro de puesto de control"),
 )
 class CheckpointVisitorLogViewSet(viewsets.ModelViewSet):
-    """
-    Control de acceso y retorno obligatorio de residuos sólidos en el Nevado Huaguruncho.
-    Restringido exclusivamente a Guardaparques, Personal Municipal y Administradores.
-    """
     queryset = CheckpointVisitorLog.objects.all()
     serializer_class = CheckpointVisitorLogSerializer
     lookup_field = 'uuid'
@@ -744,10 +729,6 @@ class CheckpointVisitorLogViewSet(viewsets.ModelViewSet):
 
 
 class CheckpointSyncBatchView(views.APIView):
-    """
-    Endpoint de sincronización en lote offline para la garita de guardaparques.
-    Idempotente respecto a local_uuid.
-    """
     permission_classes = [IsMunicipalidadOrAdmin]
 
     @extend_schema(
@@ -788,7 +769,6 @@ class CheckpointSyncBatchView(views.APIView):
                     guide_name=item.get('guide_name', ''),
                     entry_datetime=item.get('entry_datetime'),
                     entry_ranger_name=item.get('entry_ranger_name', ''),
-                    # Residuos entrada
                     plastic_bottles_in=item.get('plastic_bottles_in', 0),
                     cans_in=item.get('cans_in', 0),
                     plastic_wrappers_in=item.get('plastic_wrappers_in', 0),
@@ -797,7 +777,6 @@ class CheckpointSyncBatchView(views.APIView):
                     gas_canisters_in=item.get('gas_canisters_in', 0),
                     other_waste_details_in=item.get('other_waste_details_in', ''),
                     total_items_in=item.get('total_items_in', 0),
-                    # Residuos salida (si ya se hizo checkout offline)
                     exit_datetime=item.get('exit_datetime'),
                     exit_ranger_name=item.get('exit_ranger_name', ''),
                     plastic_bottles_out=item.get('plastic_bottles_out', 0),
@@ -813,7 +792,6 @@ class CheckpointSyncBatchView(views.APIView):
                 )
                 action_taken = 'created'
             else:
-                # Actualizar si hay datos más recientes (ej. checkout registrado offline)
                 if item.get('exit_datetime') and not entry.exit_datetime:
                     entry.exit_datetime = item.get('exit_datetime')
                     entry.exit_ranger_name = item.get('exit_ranger_name', entry.exit_ranger_name)
@@ -847,7 +825,4 @@ class CheckpointSyncBatchView(views.APIView):
             'processed': len(results),
             'results': results,
         })
-
-
-
 

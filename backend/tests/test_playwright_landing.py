@@ -9,7 +9,7 @@ BASE_URL = "http://127.0.0.1:8000/"
 
 async def run_landing_playwright_verification():
     print("=== INICIANDO VERIFICACIÓN E2E PLAYWRIGHT: HUAGURUNCHO 360 (USER-FOCUSED) ===")
-    
+
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         context = await browser.new_context(
@@ -18,13 +18,11 @@ async def run_landing_playwright_verification():
         )
         page = await context.new_page()
 
-        # 1. Navegación Principal
         print(f"1. Navegando a {BASE_URL}...")
         response = await page.goto(BASE_URL, wait_until="networkidle")
         assert response and response.status == 200, f"Error en respuesta: {response.status if response else 'None'}"
         print(f"✔ Página cargada con éxito (HTTP {response.status})")
 
-        # 2. Captura Fullpage y Hero
         fullpage_path = ARTIFACTS_DIR / "landing_apple_fullpage.png"
         await page.screenshot(path=str(fullpage_path), full_page=True)
         print(f"✔ Captura de página completa guardada en: {fullpage_path.name}")
@@ -35,7 +33,6 @@ async def run_landing_playwright_verification():
             await hero_el.screenshot(path=str(hero_path))
             print(f"✔ Captura del Hero Section guardada en: {hero_path.name}")
 
-        # 3. Interacción con Pestañas del Mockup de Smartphone
         print("2. Probando interacción con el Smartphone Titanium...")
         gps_tab = await page.query_selector("button:has-text('Mapas Offline')")
         if gps_tab:
@@ -61,14 +58,12 @@ async def run_landing_playwright_verification():
             await page.wait_for_timeout(300)
             print("✔ Clic de retorno a 'Tour 360'")
 
-        # 4. Interacción con el Visor 360° (Giro Táctil y Botones)
         print("3. Probando giro 360° interactivo (Drag & Controles)...")
         tour_section = await page.query_selector("#tour360")
         if tour_section:
             await tour_section.scroll_into_view_if_needed()
             await page.wait_for_timeout(500)
 
-            # Simular arrastre con el ratón
             box = await tour_section.bounding_box()
             if box:
                 await page.mouse.move(box["x"] + 400, box["y"] + 200)
@@ -77,7 +72,6 @@ async def run_landing_playwright_verification():
                 await page.mouse.up()
                 print("✔ Giro táctil 360° simulado con éxito")
 
-            # Pulsar botón de rotación
             rotate_btn = await page.query_selector("button[title='Girar a la derecha']")
             if rotate_btn:
                 await rotate_btn.click()
@@ -88,7 +82,6 @@ async def run_landing_playwright_verification():
             await tour_section.screenshot(path=str(tour_path))
             print(f"✔ Captura del Visor 360° guardada en: {tour_path.name}")
 
-        # 5. Filtrado de Senderos con HTMX
         print("4. Probando catálogo de senderos y filtros HTMX...")
         routes_section = await page.query_selector("#rutas")
         if routes_section:
@@ -111,7 +104,6 @@ async def run_landing_playwright_verification():
             await routes_section.screenshot(path=str(routes_path))
             print(f"✔ Captura del Catálogo de Senderos guardada en: {routes_path.name}")
 
-        # 6. Soroche Advisor (Cálculo HTMX)
         print("5. Probando Calculadora Anti-Soroche...")
         security_section = await page.query_selector("#seguridad")
         if security_section:
@@ -128,7 +120,6 @@ async def run_landing_playwright_verification():
             await security_section.screenshot(path=str(soroche_path))
             print(f"✔ Captura del Soroche Advisor guardada en: {soroche_path.name}")
 
-        # 7. Pasaporte de Montaña (Sellado)
         print("6. Probando sellado digital en Pasaporte...")
         guardian_section = await page.query_selector("#guardian")
         if guardian_section:
@@ -145,7 +136,6 @@ async def run_landing_playwright_verification():
             await guardian_section.screenshot(path=str(guardian_path))
             print(f"✔ Captura del Pasaporte de Montaña guardada en: {guardian_path.name}")
 
-        # 8. Reproductor de Audio Andino
         print("7. Probando Reproductor de Audio Andino...")
         cultura_section = await page.query_selector("#cultura")
         if cultura_section:
@@ -157,15 +147,13 @@ async def run_landing_playwright_verification():
                 await audio_btn.click()
                 await page.wait_for_timeout(500)
                 print("✔ Audio de leyenda andina activado (Web Audio API)")
-                
-                # Pausar
+
                 pause_btn = await page.query_selector("button:has-text('Pausar Relato')")
                 if pause_btn:
                     await pause_btn.click()
                     await page.wait_for_timeout(300)
                     print("✔ Audio pausado")
 
-        # 9. Acordeón de Preguntas Frecuentes (FAQ)
         print("8. Probando Preguntas Frecuentes (FAQ)...")
         faq_section = await page.query_selector("#faq")
         if faq_section:
@@ -178,7 +166,6 @@ async def run_landing_playwright_verification():
                 await page.wait_for_timeout(300)
                 print("✔ Pregunta 1 desplegada")
 
-        # 10. Modal de Descarga
         print("9. Probando apertura de Modal de Descarga...")
         nav_download_btn = await page.query_selector("header button:has-text('Obtener App')")
         if nav_download_btn:

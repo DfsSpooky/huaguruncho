@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 
-/// Tipo de atmósfera visual según condición meteorológica y piso térmico
 enum WeatherAtmosphereType {
   glacialSnow,
   sunnyAndean,
@@ -28,8 +27,6 @@ WeatherAtmosphereType resolveAtmosphereType({
   return WeatherAtmosphereType.windyPuna;
 }
 
-/// Lienzo animado de partículas meteorológicas (Copos de nieve, rayos solares,
-/// ráfagas de puna y tormenta glaciar) optimizado a 60fps con CustomPainter.
 class AnimatedWeatherBackdrop extends StatefulWidget {
   final WeatherAtmosphereType atmosphere;
   final double windSpeedKmh;
@@ -174,7 +171,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
   }
 
   void _paintGlacialSnow(Canvas canvas, Size size) {
-    // Resplandor glaciar frío sutil en la esquina superior derecha
     final glowPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.75, -0.6),
@@ -246,7 +242,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
     final pulse = 0.92 + 0.12 * math.sin(progress * math.pi * 4);
     final maxRadius = (compact ? size.height * 1.6 : size.width * 0.48) * pulse;
 
-    // Halo solar cálido de los Andes
     final sunGlow = Paint()
       ..shader = RadialGradient(
         colors: [
@@ -257,7 +252,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: sunCenter, radius: maxRadius));
     canvas.drawCircle(sunCenter, maxRadius, sunGlow);
 
-    // Rayos solares giratorios
     final rayPaint = Paint()
       ..color = const Color(0xFFFDE68A).withValues(alpha: compact ? 0.22 : 0.26)
       ..strokeWidth = compact ? 1.2 : 1.6
@@ -283,7 +277,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
       );
     }
 
-    // Motas doradas de luz andina flotando
     final motePaint = Paint()..style = PaintingStyle.fill;
     for (int i = 0; i < (compact ? 10 : 18); i++) {
       final p = particles[i];
@@ -310,7 +303,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, glowPaint);
 
-    // Líneas aerodinámicas de viento de puna
     final windPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = compact ? 1.0 : 1.3
@@ -338,7 +330,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
       canvas.drawPath(path, windPaint);
     }
 
-    // Cristales finos arrastrados por el viento
     final dotPaint = Paint()..style = PaintingStyle.fill;
     for (int i = 0; i < (compact ? 10 : 18); i++) {
       final p = particles[i];
@@ -354,7 +345,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
 
   void _paintElectricStorm(Canvas canvas, Size size) {
     _paintGlacialSnow(canvas, size);
-    // Destello atmosférico ocasional
     final flashWindow = (progress * 4) % 1.0;
     if (flashWindow > 0.92) {
       final flashAlpha = (1.0 - (flashWindow - 0.92) / 0.08) * 0.18;
@@ -373,7 +363,6 @@ class _WeatherAtmospherePainter extends CustomPainter {
   }
 }
 
-/// Emblema animado de clima (Sol giratorio, Copo de nieve oscilante o Viento)
 class AnimatedWeatherEmblem extends StatefulWidget {
   final String weatherIcon;
   final double tempCelsius;
@@ -490,7 +479,6 @@ class _AnimatedWeatherEmblemState extends State<AnimatedWeatherEmblem>
   }
 }
 
-/// Indicador de pulso satelital en vivo para la barra de "TELEMETRÍA EN LÍNEA"
 class LiveTelemetryPulseDot extends StatefulWidget {
   final Color color;
   final double size;

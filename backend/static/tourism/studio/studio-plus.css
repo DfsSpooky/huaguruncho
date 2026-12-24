@@ -1,10 +1,3 @@
-/* =====================================================================
-   HUAGURUNCHO 360° · Tour 360 Studio interactivo
-   Asistente por pasos, mapa↔360, autoguardado, arrastrar y soltar.
-   Usa las variables --google-* definidas en studio.html.
-   ===================================================================== */
-
-/* ---------- Asistente por pasos ---------- */
 .studio-stepper {
   display: flex; align-items: center; gap: 14px;
   padding: 8px 20px; background: #fff; border-bottom: 1px solid var(--google-border);
@@ -53,7 +46,6 @@
 .step-popover .sp-status.is-todo { color: #b06000; }
 .step-popover .sp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* ---------- Botones genéricos del módulo ---------- */
 .sp-btn {
   height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--google-border);
   background: #fff; color: var(--google-text); font-family: inherit; font-size: 12.5px; font-weight: 600;
@@ -65,11 +57,9 @@
 .sp-btn-primary:hover { background: var(--google-blue-hover); }
 .sp-btn-ghost { border-color: transparent; background: transparent; color: var(--google-text-secondary); }
 
-/* ---------- Publicar ---------- */
 .btn-google.btn-save.is-published { background: #e6f4ea; border-color: #ceead6; color: #137333; }
 .btn-google.btn-save.is-published:hover { background: #ceead6; color: #0d652d; }
 
-/* ---------- Inspector ---------- */
 .inspector-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
 .inspector-head-text { min-width: 0; }
 .inspector-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: var(--google-blue); }
@@ -148,7 +138,6 @@
 .insp-empty-big { margin: 30px 16px; padding: 28px 16px; font-size: 13px; }
 .insp-empty-icon { font-size: 32px; margin-bottom: 8px; }
 
-/* ---------- Visor 360: tarjeta con miniatura, arrastre y transición ---------- */
 .hs-card-thumb {
   display: block; width: 180px; height: 90px; object-fit: cover; border-radius: 8px; margin: 6px 0 4px; background: #202124;
 }
@@ -158,7 +147,6 @@
 #panorama-viewer.pano-enter { animation: spPanoEnter .55s cubic-bezier(.16,1,.3,1); }
 @keyframes spPanoEnter { from { opacity: .25; transform: scale(1.06); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
 
-/* ---------- Menú contextual del 360 ---------- */
 .pano-context-menu {
   position: fixed; z-index: 3000; min-width: 230px; padding: 6px;
   background: rgba(255,255,255,.98); border: 1px solid var(--google-border); border-radius: 14px; box-shadow: var(--google-shadow-lg);
@@ -178,7 +166,6 @@
   background: var(--google-blue); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); pointer-events: none;
 }
 
-/* ---------- Calibración del norte ---------- */
 .calib-banner {
   position: absolute; top: 56px; left: 50%; transform: translateX(-50%); z-index: 1200;
   display: flex; align-items: center; gap: 14px; max-width: calc(100% - 40px);
@@ -203,10 +190,8 @@
   box-shadow: var(--google-shadow-md); white-space: nowrap;
 }
 
-/* ---------- Cono de visión en el mapa ---------- */
 .view-cone { pointer-events: none; }
 
-/* ---------- Zonas para soltar archivos ---------- */
 .sp-drop-overlay {
   position: absolute; inset: 10px; z-index: 1150; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px;
   border: 2.5px dashed var(--google-blue); border-radius: 16px; background: rgba(232,240,254,.92);
@@ -228,7 +213,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 .sp-empty-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--google-text); }
 .sp-empty-card p { margin: 0 0 14px; font-size: 12.5px; line-height: 1.5; color: var(--google-text-secondary); }
 
-/* ---------- Lista de paradas: arrastrar para reordenar ---------- */
 .scene-card[draggable="true"] { cursor: grab; }
 .scene-card.is-drag-source { opacity: .4; }
 .scene-card.drop-before { box-shadow: inset 0 3px 0 var(--google-blue); }
@@ -237,7 +221,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 .sp-list-tools { display: flex; gap: 6px; padding: 8px 12px 0; }
 .sp-list-tools .sp-btn { height: 30px; flex: 1 1 0; font-size: 11.5px; padding: 0 8px; }
 
-/* ---------- Progreso de subida ---------- */
 .sp-upload-panel {
   position: fixed; right: 20px; bottom: 20px; z-index: 3000; width: 320px; max-height: 50vh; overflow: hidden;
   display: flex; flex-direction: column; background: #fff; border: 1px solid var(--google-border); border-radius: 14px; box-shadow: var(--google-shadow-lg);
@@ -251,7 +234,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 .sp-upload-list li.is-error .state { color: #c5221f; }
 .sp-upload-list li.is-done .state { color: #137333; }
 
-/* ---------- Aviso con «Deshacer» ---------- */
 .sp-snackbar {
   position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); z-index: 4000; opacity: 0;
   display: flex; align-items: center; gap: 16px; min-width: 280px; max-width: 560px; padding: 10px 10px 10px 18px;
@@ -263,7 +245,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 .sp-snackbar button { border: none; background: none; color: #8ab4f8; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 10px; border-radius: 8px; }
 .sp-snackbar button:hover { background: rgba(138,180,248,.12); }
 
-/* ---------- Vista previa en celular ---------- */
 .phone-preview-overlay {
   position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; gap: 40px;
   background: rgba(15,17,20,.82); backdrop-filter: blur(6px); animation: spFade .2s ease;
@@ -292,7 +273,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 .phone-side p { margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: #bdc1c6; }
 .phone-preview-overlay .pnlm-controls-container, .phone-preview-overlay .pnlm-compass { display: none !important; }
 
-/* ---------- Recorrido guiado (coach marks) ---------- */
 .coach-spot {
   position: fixed; z-index: 6000; border-radius: 14px; pointer-events: none;
   box-shadow: 0 0 0 4px rgba(138,180,248,.9), 0 0 0 9999px rgba(15,17,20,.62);
@@ -310,7 +290,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 .coach-card .cc-dots span { width: 6px; height: 6px; border-radius: 50%; background: #dadce0; }
 .coach-card .cc-dots span.is-on { background: var(--google-blue); }
 
-/* ---------- Celebración ---------- */
 .sp-confetti { position: fixed; inset: 0; z-index: 7000; pointer-events: none; overflow: hidden; }
 .sp-confetti i {
   position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: .95;
@@ -318,7 +297,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
 }
 @keyframes spConfetti { to { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 1; } }
 
-/* ---------- Animaciones compartidas ---------- */
 @keyframes spPop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes spPulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
@@ -329,9 +307,6 @@ body.sp-dragging-files .sp-drop-overlay { display: flex; }
   #panorama-viewer.pano-enter, .sp-confetti i, .coach-spot, .coach-card { animation: none !important; transition: none !important; }
 }
 
-/* ---------------------------------------------------------------
-   Tooltips del Studio (nombre + qué hace)
-   --------------------------------------------------------------- */
 .sp-tip {
   position: fixed;
   z-index: 10050;

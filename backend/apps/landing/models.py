@@ -10,9 +10,6 @@ YOUTUBE_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
 
 class LandingHeroConfig(models.Model):
-    """
-    Configuración central y personalizable del Hero y Descargas de la Landing Page.
-    """
     class VideoSource(models.TextChoices):
         NONE = 'none', 'Sin video (oculto)'
         YOUTUBE = 'youtube', 'Enlace de YouTube'
@@ -55,7 +52,6 @@ class LandingHeroConfig(models.Model):
         help_text="Muestra suaves copos de nieve animados en el fondo del Hero."
     )
 
-    # Configuración del Video de la Landing
     video_source = models.CharField(
         max_length=20,
         choices=VideoSource.choices,
@@ -108,7 +104,6 @@ class LandingHeroConfig(models.Model):
         help_text="Si está activo, el archivo MP4/WebM inicia automáticamente mudo y en bucle con botón flotante para activar el audio."
     )
 
-    # Enlaces de Tiendas y Archivos
     app_store_url = models.URLField(
         max_length=500,
         default="https://apple.com/app-store",
@@ -150,8 +145,7 @@ class LandingHeroConfig(models.Model):
         verbose_name="Imagen de Código QR Personalizado",
         help_text="Sube tu código QR de descarga o déjalo vacío para generarlo automáticamente."
     )
-    
-    # Estado de la configuración
+
     is_active = models.BooleanField(
         default=True,
         verbose_name="Configuración Activa"
@@ -277,9 +271,6 @@ class LandingHeroConfig(models.Model):
 
 
 class LandingMetric(models.Model):
-    """
-    Contadores y métricas destacadas de gran escala (e.g. 5,742 m, 100% Offline).
-    """
     value = models.CharField(max_length=50, verbose_name="Valor de la Métrica (e.g. 5,742 m)")
     label = models.CharField(max_length=120, verbose_name="Etiqueta Descriptiva")
     color_class = models.CharField(
@@ -301,9 +292,6 @@ class LandingMetric(models.Model):
 
 
 class LandingFeature(models.Model):
-    """
-    Tarjetas de beneficios del Bento Grid (Mapas Offline, Soroche, Pasaporte, etc.).
-    """
     icon_name = models.CharField(
         max_length=60,
         default="map-pin",
@@ -342,9 +330,6 @@ class LandingFeature(models.Model):
 
 
 class LandingWaypoint(models.Model):
-    """
-    Hitos del perfil de elevación interactivo (Huachón, Queñuales, Huascacocha, Mirador Glaciar, Cumbre).
-    """
     name = models.CharField(max_length=100, verbose_name="Nombre del Hito")
     altitude_m = models.PositiveIntegerField(verbose_name="Altitud (msnm)")
     distance_km = models.DecimalField(max_digits=5, decimal_places=1, verbose_name="Distancia desde Huachón (km)")
@@ -367,9 +352,6 @@ class LandingWaypoint(models.Model):
 
 
 class LandingExperience(models.Model):
-    """
-    Gastronomía, hospedajes comunitarios y cultura viva de Huachón.
-    """
     icon_or_emoji = models.CharField(max_length=20, default="🍲", verbose_name="Emoji o Icono")
     title = models.CharField(max_length=120, verbose_name="Título de la Experiencia")
     description = models.TextField(verbose_name="Descripción")
@@ -388,9 +370,6 @@ class LandingExperience(models.Model):
 
 
 class LandingFAQ(models.Model):
-    """
-    Preguntas frecuentes para turistas y montañistas.
-    """
     question = models.CharField(max_length=250, verbose_name="Pregunta Frecuente")
     answer = models.TextField(verbose_name="Respuesta Detallada")
     order = models.PositiveIntegerField(default=0, verbose_name="Orden de Aparición")
@@ -406,9 +385,6 @@ class LandingFAQ(models.Model):
 
 
 class LandingAudioGuide(models.Model):
-    """
-    Audioguía andina y relatos orales del Apu Huaguruncho.
-    """
     title = models.CharField(max_length=150, default="Leyenda del Apu Huaguruncho", verbose_name="Título del Relato")
     narrator = models.CharField(max_length=150, default="Don Eustaquio • Anciano de Huachón", verbose_name="Narrador / Autor")
     languages = models.CharField(max_length=100, default="Quechua Central & Español", verbose_name="Idiomas")

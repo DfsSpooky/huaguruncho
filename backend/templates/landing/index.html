@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block content %}
-<div x-data="{ 
+<div x-data="{
     mobileMenuOpen: false,
     activeScene: 'laguna',
     activePhoneTab: '360',
@@ -137,9 +137,6 @@
 @keydown.escape.window="closeVideoModal(); downloadModalOpen = false; mobileMenuOpen = false"
 x-init="initLanding()">
 
-    <!-- ======================================================== -->
-    <!-- 1. BARRA SUPERIOR INFORMATIVA                            -->
-    <!-- ======================================================== -->
     <div class="border-b border-[#DCE0DC] bg-[#ECEEF2] text-[10px] sm:text-[11px] font-mono text-[#575D5F]">
         <div class="max-w-[1380px] mx-auto px-3 sm:px-4 md:px-8 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <div class="flex items-center gap-1.5">
@@ -164,13 +161,9 @@ x-init="initLanding()">
         </div>
     </div>
 
-    <!-- ======================================================== -->
-    <!-- 2. BARRA DE NAVEGACIÓN Y MENÚ MÓVIL                      -->
-    <!-- ======================================================== -->
     <header class="bg-white border-b border-[#DCE0DC] sticky top-0 z-40">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between relative z-50 bg-white">
-            
-            <!-- Marca y Logo -->
+
             <div class="flex items-center gap-3">
                 <a href="#hero" class="flex items-center gap-2.5 group">
                     <div class="w-9 h-9 rounded-lg bg-[#191C1F] flex items-center justify-center text-white font-mono font-bold text-xs shadow-sm group-hover:bg-ochre transition-colors">
@@ -187,7 +180,6 @@ x-init="initLanding()">
                 </a>
             </div>
 
-            <!-- Menú de Enlaces Desktop -->
             <nav class="hidden md:flex items-center space-x-7 text-xs font-heading font-bold uppercase tracking-wider text-[#575D5F]">
                 {% if hero_config and hero_config.show_video_section %}
                 <a href="#video-showcase" class="hover:text-ochre transition-colors py-1 flex items-center gap-1 text-[#191C1F]">
@@ -205,37 +197,35 @@ x-init="initLanding()">
                 <a href="#huachon" class="hover:text-ochre transition-colors py-1">Conoce Huachón</a>
             </nav>
 
-            <!-- Botones de Acción en Navbar -->
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <a 
-                    href="https://play.google.com/store" 
+                <a
+                    href="https://play.google.com/store"
                     target="_blank"
                     class="hidden sm:inline-block transition-transform hover:scale-105 active:scale-95 shadow-sm rounded overflow-hidden">
-                    <img 
-                        src="{% static 'images/googleplay.webp' %}" 
-                        alt="Disponible en Google Play" 
+                    <img
+                        src="{% static 'images/googleplay.webp' %}"
+                        alt="Disponible en Google Play"
                         class="h-8 w-auto object-contain">
                 </a>
 
-                <a 
-                    href="https://www.apple.com/app-store/" 
+                <a
+                    href="https://www.apple.com/app-store/"
                     target="_blank"
                     class="hidden sm:inline-block transition-transform hover:scale-105 active:scale-95 shadow-sm rounded overflow-hidden">
-                    <img 
-                        src="{% static 'images/appstore.png' %}" 
-                        alt="Consíguelo en el App Store" 
+                    <img
+                        src="{% static 'images/appstore.png' %}"
+                        alt="Consíguelo en el App Store"
                         class="h-8 w-auto object-contain">
                 </a>
 
-                <button 
+                <button
                     @click="downloadModalOpen = true"
                     class="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-ochre hover:bg-ochre-hover active:scale-95 text-white text-[11px] sm:text-xs font-heading font-bold uppercase tracking-wider rounded-lg border border-ochre shadow-sm transition-all">
                     <span class="material-symbols-outlined text-[15px] sm:text-[16px]">download</span>
                     <span>OBTENER</span>
                 </button>
 
-                <!-- Toggle Menú Móvil (Z-50 por encima de todo y siempre nítido) -->
-                <button 
+                <button
                     @click="mobileMenuOpen = !mobileMenuOpen"
                     class="md:hidden p-2 -mr-1 text-[#191C1F] hover:text-ochre active:bg-[#F2F3F8] rounded-lg focus:outline-none relative z-50 cursor-pointer"
                     aria-label="Toggle Menú Móvil">
@@ -244,9 +234,8 @@ x-init="initLanding()">
             </div>
         </div>
 
-        <!-- Backdrop Overlay para Móvil (Inicia debajo del navbar top-16 para no tapar el botón cerrar) -->
-        <div 
-            x-show="mobileMenuOpen" 
+        <div
+            x-show="mobileMenuOpen"
             @click="mobileMenuOpen = false"
             x-transition:enter="transition-opacity ease-linear duration-200"
             x-transition:enter-start="opacity-0"
@@ -257,9 +246,8 @@ x-init="initLanding()">
             class="fixed inset-0 top-16 bg-black/60 backdrop-blur-sm z-30 md:hidden"
             style="display: none;"></div>
 
-        <!-- Cajón Móvil Desplegable -->
-        <div 
-            x-show="mobileMenuOpen" 
+        <div
+            x-show="mobileMenuOpen"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0 -translate-y-2"
             x-transition:enter-end="opacity-100 translate-y-0"
@@ -268,15 +256,14 @@ x-init="initLanding()">
             x-transition:leave-end="opacity-0 -translate-y-2"
             class="md:hidden relative z-40 bg-white border-b border-[#DCE0DC] px-5 py-4 space-y-1.5 text-sm font-heading font-semibold shadow-2xl max-h-[calc(100vh-4rem)] overflow-y-auto"
             style="display: none;">
-            
-            <!-- Cabecera del Menú Móvil con Botón Cerrar Explícito -->
+
             <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-[#DCE0DC]">
                 <div class="flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[16px] text-ochre">navigation</span>
                     <span class="text-[11px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">SECCIONES DE LA APP</span>
                 </div>
-                <button 
-                    @click="mobileMenuOpen = false" 
+                <button
+                    @click="mobileMenuOpen = false"
                     class="px-2.5 py-1 rounded-md bg-[#F2F3F8] hover:bg-[#ECEEF2] active:scale-95 text-[#191C1F] text-xs font-mono font-bold flex items-center gap-1 transition-all">
                     <span>Cerrar</span>
                     <span class="material-symbols-outlined text-[16px]">close</span>
@@ -303,8 +290,7 @@ x-init="initLanding()">
                 <span class="material-symbols-outlined text-[20px] text-ochre">location_on</span>
                 <span>Conoce Huachón</span>
             </a>
-            
-            <!-- Descargas dentro del menú móvil -->
+
             <div class="pt-3 border-t border-[#DCE0DC] flex flex-col gap-2.5">
                 <span class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider text-center">
                     DISPONIBLE GRATIS EN
@@ -324,59 +310,48 @@ x-init="initLanding()">
         </div>
     </header>
 
-    <!-- ======================================================== -->
-    <!-- 3. HERO: PRESENTACIÓN PRINCIPAL DE LA APP MÓVIL          -->
-    <!-- ======================================================== -->
     <main id="hero" class="carto-grid border-b border-[#DCE0DC] py-8 sm:py-14 md:py-20 overflow-hidden">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                
-                <!-- Columna Izquierda: Texto Principal y Badges de Tiendas -->
+
                 <div class="lg:col-span-7 flex flex-col justify-center">
-                    
-                    <!-- Etiqueta Amigable con Icono Flat -->
+
                     <div class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 bg-white border border-[#DCE0DC] text-[10px] sm:text-xs font-mono font-semibold text-[#575D5F] rounded-lg mb-4 sm:mb-5 shadow-sm w-fit">
                         <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-ochre">smartphone</span>
                         <span>APLICACIÓN MÓVIL GRATUITA · PASCO, PERÚ</span>
                     </div>
 
-                    <!-- Título Adaptado a Pantallas Móviles -->
                     <h1 class="text-3xl sm:text-5xl lg:text-6xl font-heading font-black tracking-tight leading-[1.12] sm:leading-[1.08] text-[#191C1F] mb-4 sm:mb-6">
                         Explora el Nevado Huaguruncho.
                         <span class="text-ochre block mt-1">Todo desde tu celular.</span>
                     </h1>
 
-                    <!-- Descripción Fácil de Entender -->
                     <p class="text-[#575D5F] text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl font-body mb-6 sm:mb-8">
                         Descubre lagunas de color turquesa, camina por senderos hermosos y conoce el nevado más impresionante de Pasco con nuestra app móvil. <strong>Funciona 100% sin internet</strong>, te orienta paso a paso con GPS y te permite disfrutar de vistas en 360° desde cualquier lugar.
                     </p>
 
-                    <!-- Badges Oficiales de Tiendas de Descarga -->
                     <div class="flex flex-wrap items-center gap-2.5 sm:gap-4 mb-6 sm:mb-8">
-                        <!-- Google Play Badge -->
-                        <a 
-                            href="https://play.google.com/store" 
+                        <a
+                            href="https://play.google.com/store"
                             target="_blank"
                             class="inline-block transition-transform hover:scale-105 active:scale-95 shadow-md rounded-lg overflow-hidden focus:outline-none">
-                            <img 
-                                src="{% static 'images/googleplay.webp' %}" 
-                                alt="Disponible en Google Play" 
+                            <img
+                                src="{% static 'images/googleplay.webp' %}"
+                                alt="Disponible en Google Play"
                                 class="h-[42px] sm:h-[48px] md:h-[52px] w-auto object-contain">
                         </a>
 
-                        <!-- App Store Badge -->
-                        <a 
-                            href="https://www.apple.com/app-store/" 
+                        <a
+                            href="https://www.apple.com/app-store/"
                             target="_blank"
                             class="inline-block transition-transform hover:scale-105 active:scale-95 shadow-md rounded-lg overflow-hidden focus:outline-none">
-                            <img 
-                                src="{% static 'images/appstore.png' %}" 
-                                alt="Consíguelo en el App Store" 
+                            <img
+                                src="{% static 'images/appstore.png' %}"
+                                alt="Consíguelo en el App Store"
                                 class="h-[42px] sm:h-[48px] md:h-[52px] w-auto object-contain">
                         </a>
 
-                        <!-- APK Directo -->
-                        <button 
+                        <button
                             @click="downloadModalOpen = true"
                             class="flex items-center gap-2 px-3 sm:px-4 h-[42px] sm:h-[48px] md:h-[52px] rounded-lg bg-white hover:bg-[#F2F3F8] text-[#191C1F] border border-[#DCE0DC] transition-transform hover:scale-105 active:scale-95 shadow-sm">
                             <span class="material-symbols-outlined text-[20px] sm:text-[24px] text-ochre">android</span>
@@ -387,8 +362,7 @@ x-init="initLanding()">
                         </button>
 
                         {% if hero_config and hero_config.show_hero_video_button %}
-                        <!-- Botón Ver Video (Estilo Cordillera Field Instrument) -->
-                        <button 
+                        <button
                             type="button"
                             @click="openVideoModal()"
                             class="group flex items-center gap-2.5 px-3 sm:px-4 h-[42px] sm:h-[48px] md:h-[52px] rounded-lg bg-white hover:bg-[#191C1F] text-[#191C1F] hover:text-white border-2 border-[#191C1F] transition-all hover:scale-105 active:scale-95 shadow-sm">
@@ -405,7 +379,6 @@ x-init="initLanding()">
                         {% endif %}
                     </div>
 
-                    <!-- Puntos Clave de Confianza (Optimizados para móvil) -->
                     <div class="pt-4 sm:pt-6 border-t border-[#DCE0DC] flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-mono text-[#575D5F]">
                         <div class="flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-yareta text-[16px] sm:text-[18px]">cloud_off</span>
@@ -422,55 +395,47 @@ x-init="initLanding()">
                     </div>
                 </div>
 
-                <!-- Columna Derecha: Mockup del Smartphone (Perfecto en móvil) -->
                 <div class="lg:col-span-5 flex justify-center w-full px-2 sm:px-0 mt-4 lg:mt-0">
                     <div class="relative max-w-[285px] sm:max-w-[340px] w-full mx-auto">
-                        
-                        <!-- Etiqueta Flotante 1: Sin Internet (Alineada para móvil) -->
+
                         <div class="absolute -top-3 left-0 sm:-left-3 z-20 bg-white border border-[#DCE0DC] px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-yareta flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[14px] sm:text-[16px] text-yareta">wifi_off</span>
                             <span>100% SIN INTERNET</span>
                         </div>
 
-                        <!-- Etiqueta Flotante 2: 360 Grados (Alineada para móvil) -->
                         <div class="absolute -bottom-3 right-0 sm:-right-3 z-20 bg-white border border-[#DCE0DC] px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg shadow-lg text-[10px] sm:text-[11px] font-mono font-bold text-ochre flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[14px] sm:text-[16px]">view_in_ar</span>
                             <span>GIRA TU CELULAR EN 360°</span>
                         </div>
 
-                        <!-- Chasis del Teléfono -->
                         <div class="bg-[#14171A] p-2.5 sm:p-3 rounded-[38px] sm:rounded-[44px] shadow-2xl border-4 border-[#2E3134]">
-                            
-                            <!-- Cámara Frontal -->
+
                             <div class="w-20 sm:w-24 h-3.5 sm:h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center">
                                 <div class="w-2 h-2 rounded-full bg-[#2E3134]"></div>
                             </div>
 
-                            <!-- Pantalla de la App -->
                             <div class="bg-white rounded-[28px] sm:rounded-[32px] overflow-hidden border border-[#DCE0DC] text-[#191C1F]">
-                                
-                                <!-- Encabezado de la App -->
+
                                 <div class="bg-[#ECEEF2] px-3 sm:px-4 py-2 border-b border-[#DCE0DC] flex justify-between items-center text-[9px] sm:text-[10px] font-mono text-[#575D5F]">
                                     <span class="font-bold">HUAGURUNCHO 360°</span>
                                     <span class="text-ochre font-bold">5,742 m</span>
                                 </div>
 
-                                <!-- Contenido con Pestañas Interactivas -->
                                 <div class="p-2.5 sm:p-3">
                                     <div class="flex gap-1 mb-2 bg-[#F2F3F8] p-1 rounded-lg text-[9px] sm:text-[10px] font-mono">
-                                        <button 
+                                        <button
                                             @click="activePhoneTab = '360'"
                                             :class="activePhoneTab === '360' ? 'bg-white shadow text-ochre font-bold' : 'text-[#6E767D]'"
                                             class="flex-1 py-1 rounded text-center transition-all">
                                             Vistas 360°
                                         </button>
-                                        <button 
+                                        <button
                                             @click="activePhoneTab = 'map'"
                                             :class="activePhoneTab === 'map' ? 'bg-white shadow text-ochre font-bold' : 'text-[#6E767D]'"
                                             class="flex-1 py-1 rounded text-center transition-all">
                                             Mapa GPS
                                         </button>
-                                        <button 
+                                        <button
                                             @click="activePhoneTab = 'eco'"
                                             :class="activePhoneTab === 'eco' ? 'bg-white shadow text-ochre font-bold' : 'text-[#6E767D]'"
                                             class="flex-1 py-1 rounded text-center transition-all">
@@ -478,12 +443,11 @@ x-init="initLanding()">
                                         </button>
                                     </div>
 
-                                    <!-- Pestaña 1: 360 -->
                                     <div x-show="activePhoneTab === '360'" class="space-y-2">
                                         <div class="relative h-[190px] sm:h-[220px] rounded-lg overflow-hidden">
-                                            <img 
-                                                src="{% static 'images/huaguruncho_hero.jpg' %}" 
-                                                alt="Nevado Huaguruncho en 360" 
+                                            <img
+                                                src="{% static 'images/huaguruncho_hero.jpg' %}"
+                                                alt="Nevado Huaguruncho en 360"
                                                 class="w-full h-full object-cover">
                                             <div class="absolute top-2 left-2 bg-black/75 text-white text-[8px] sm:text-[9px] font-mono px-2 py-0.5 rounded">
                                                 GIRA TU TELÉFONO PARA MIRAR
@@ -495,12 +459,11 @@ x-init="initLanding()">
                                         </div>
                                     </div>
 
-                                    <!-- Pestaña 2: Mapa GPS -->
                                     <div x-show="activePhoneTab === 'map'" class="space-y-2" style="display: none;">
                                         <div class="relative h-[190px] sm:h-[220px] rounded-lg overflow-hidden bg-[#ECEEF2] p-2.5 sm:p-3 flex flex-col justify-between">
-                                            <img 
-                                                src="{% static 'images/huaguruncho_trekking.jpg' %}" 
-                                                alt="Sendero hacia el nevado" 
+                                            <img
+                                                src="{% static 'images/huaguruncho_trekking.jpg' %}"
+                                                alt="Sendero hacia el nevado"
                                                 class="absolute inset-0 w-full h-full object-cover opacity-60">
                                             <div class="relative z-10 bg-white/95 p-2 rounded text-[9px] sm:text-[10px] font-mono border border-[#DCE0DC]">
                                                 <span class="text-yareta font-bold block">CAMINATA: Laguna Huaguruncho</span>
@@ -513,7 +476,6 @@ x-init="initLanding()">
                                         </div>
                                     </div>
 
-                                    <!-- Pestaña 3: Huella Cero -->
                                     <div x-show="activePhoneTab === 'eco'" class="space-y-2" style="display: none;">
                                         <div class="h-[190px] sm:h-[220px] rounded-lg bg-[#F8F9FD] border border-[#DCE0DC] p-2.5 sm:p-3 flex flex-col justify-between">
                                             <div>
@@ -533,7 +495,6 @@ x-init="initLanding()">
                                         </div>
                                     </div>
 
-                                    <!-- Tarjeta informativa pequeña -->
                                     <div class="p-2 sm:p-2.5 bg-[#F8F9FD] border border-[#DCE0DC] rounded-lg text-xs mt-2">
                                         <div class="flex justify-between items-center text-[9px] sm:text-[10px] font-mono">
                                             <span class="text-ochre font-bold">PUNTO DE INTERÉS</span>
@@ -545,7 +506,6 @@ x-init="initLanding()">
                                     </div>
                                 </div>
 
-                                <!-- Barra Inferior de la App -->
                                 <div class="bg-white border-t border-[#DCE0DC] px-3 sm:px-4 py-2 flex justify-between text-[#6E767D]">
                                     <div class="flex flex-col items-center text-ochre">
                                         <span class="material-symbols-outlined text-[16px] sm:text-[18px]">explore</span>
@@ -576,13 +536,9 @@ x-init="initLanding()">
     </main>
 
     {% if hero_config and hero_config.show_video_section %}
-    <!-- ======================================================== -->
-    <!-- 3.5. VIDEO OFICIAL (ESTILO CORDILLERA FIELD INSTRUMENT)  -->
-    <!-- ======================================================== -->
     <section id="video-showcase" class="py-12 sm:py-16 bg-white border-b border-[#DCE0DC]">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
 
-            <!-- Cabecera editorial alineada al resto del sitio -->
             <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 pb-4 border-b border-[#DCE0DC] gap-4">
                 <div class="max-w-3xl">
                     <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-ochre uppercase mb-1.5">
@@ -599,7 +555,6 @@ x-init="initLanding()">
                     {% endif %}
                 </div>
 
-                <!-- Controles rápidos de vista (idénticos al estilo de pestañas del sitio) -->
                 <div class="flex items-center gap-1.5 bg-[#F2F3F8] p-1 rounded-xl border border-[#DCE0DC] text-[11px] font-mono font-bold shrink-0 w-fit">
                     <button
                         type="button"
@@ -627,17 +582,14 @@ x-init="initLanding()">
                 </div>
             </div>
 
-            <!-- Grid interactivo: Visor de Video + Panel de Campo -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
-                <!-- COLUMNA PRINCIPAL: VISOR DE VIDEO CON MARCO DE INSTRUMENTO -->
                 <div
                     :class="videoTheaterMode ? 'lg:col-span-12' : 'lg:col-span-8'"
                     class="transition-all duration-300 flex flex-col">
 
                     <div class="bg-[#ECEEF2] border border-[#191C1F] rounded-2xl overflow-hidden shadow-xl flex flex-col flex-grow">
 
-                        <!-- Barra superior de telemetría del visor -->
                         <div class="bg-[#ECEEF2] px-3 sm:px-4 py-2 border-b border-[#DCE0DC] flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-[#575D5F]">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full" :class="(inlineVideoPlaying || {% if hero_config.video_source == 'file' and hero_config.video_autoplay_muted %}true{% else %}false{% endif %}) ? 'bg-yareta animate-pulse' : 'bg-ochre'"></span>
@@ -665,11 +617,9 @@ x-init="initLanding()">
                             </div>
                         </div>
 
-                        <!-- Pantalla 16:9 -->
                         <div class="relative w-full aspect-video bg-[#14171A] overflow-hidden">
 
                             {% if hero_config.video_source == 'youtube' %}
-                            <!-- YOUTUBE: Carga diferida (Lite Embed) sin iframe hasta hacer clic -->
                             <template x-if="!inlineVideoPlaying">
                                 <button
                                     type="button"
@@ -682,10 +632,8 @@ x-init="initLanding()">
                                         onerror="this.onerror=null;this.src='{{ hero_config.get_youtube_thumbnail_fallback_url }}';"
                                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]">
 
-                                    <!-- Velo sutil para legibilidad -->
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30 group-hover:via-black/10 transition-colors"></div>
 
-                                    <!-- Etiqueta superior estilo #panoramic-hud -->
                                     <div class="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 flex items-center justify-between gap-2 pointer-events-none">
                                         <div class="bg-black/75 backdrop-blur-md text-white border border-white/20 px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-mono flex items-center gap-1.5">
                                             <span class="material-symbols-outlined text-[14px] sm:text-[15px] text-yareta-container">location_on</span>
@@ -697,7 +645,6 @@ x-init="initLanding()">
                                         </div>
                                     </div>
 
-                                    <!-- Botón Play táctil central -->
                                     <div class="absolute inset-0 flex flex-col items-center justify-center gap-3">
                                         <div class="video-play-pulse relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-ochre group-hover:bg-ochre-hover text-white flex items-center justify-center shadow-[0_12px_36px_rgba(164,55,22,0.55)] border-2 border-white/90 transition-transform duration-300 group-hover:scale-110">
                                             <span class="material-symbols-outlined text-[36px] sm:text-[44px] ml-0.5">play_arrow</span>
@@ -707,7 +654,6 @@ x-init="initLanding()">
                                         </span>
                                     </div>
 
-                                    <!-- Barra inferior de info -->
                                     <div class="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 flex items-center justify-between gap-2 pointer-events-none">
                                         <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#DCE0DC] text-[10px] sm:text-xs font-mono text-[#191C1F] max-w-[80%]">
                                             <strong class="text-ochre">Video en HD:</strong> Se activa al instante sin ralentizar tu celular.
@@ -732,7 +678,6 @@ x-init="initLanding()">
 
                             {% elif hero_config.video_source == 'file' %}
                                 {% if hero_config.video_autoplay_muted %}
-                                <!-- ARCHIVO SUBIDO: Autoplay mudo en bucle con controles interactivos -->
                                 <video
                                     x-ref="bgShowcaseVideo"
                                     autoplay
@@ -774,7 +719,6 @@ x-init="initLanding()">
                                     </div>
                                 </div>
 
-                                <!-- Barra de progreso interactiva inferior -->
                                 <div class="absolute bottom-0 inset-x-0 px-3 sm:px-4 pb-3 pt-6 bg-gradient-to-t from-black/75 to-transparent flex items-center gap-3 text-[10px] font-mono text-white">
                                     <span x-text="videoCurrentTime">00:00</span>
                                     <div class="flex-1 h-1.5 bg-white/25 rounded-full overflow-hidden">
@@ -783,7 +727,6 @@ x-init="initLanding()">
                                     <span x-text="videoDuration">--:--</span>
                                 </div>
                                 {% else %}
-                                <!-- ARCHIVO SUBIDO: Portada + HTML5 video con seguimiento de tiempo -->
                                 <template x-if="!inlineVideoPlaying">
                                     <button
                                         type="button"
@@ -840,7 +783,6 @@ x-init="initLanding()">
 
                         </div>
 
-                        <!-- Barra inferior interactiva (reacciones rápidas + accesos) -->
                         <div class="bg-white border-t border-[#DCE0DC] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
                             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                                 <span class="text-[10px] font-mono font-bold text-[#6E767D] uppercase mr-1 hidden sm:inline">Reacciona:</span>
@@ -900,7 +842,6 @@ x-init="initLanding()">
                     </div>
                 </div>
 
-                <!-- COLUMNA DERECHA: PANEL INTERACTIVO DE CAMPO -->
                 <aside
                     x-show="!videoTheaterMode"
                     x-transition:enter="transition ease-out duration-200"
@@ -910,7 +851,6 @@ x-init="initLanding()">
 
                     <div class="bg-[#F8F9FD] border border-[#DCE0DC] rounded-2xl p-4 sm:p-5 flex flex-col justify-between flex-grow shadow-sm">
                         <div>
-                            <!-- Pestañas del Panel (igual que el mockup del smartphone) -->
                             <div class="flex gap-1 mb-4 bg-[#ECEEF2] p-1 rounded-xl border border-[#DCE0DC] text-[10px] sm:text-[11px] font-mono font-bold">
                                 <button
                                     type="button"
@@ -935,7 +875,6 @@ x-init="initLanding()">
                                 </button>
                             </div>
 
-                            <!-- TAB 1: EXPLORAR -->
                             <div x-show="videoPanelTab === 'explorar'" class="space-y-2.5">
                                 <div class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">
                                     Sigue explorando el Nevado
@@ -995,7 +934,6 @@ x-init="initLanding()">
                                 </a>
                             </div>
 
-                            <!-- TAB 2: CONTROLES INTERACTIVOS -->
                             <div x-show="videoPanelTab === 'controles'" class="space-y-3" style="display: none;">
                                 <div class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">
                                     Acciones del reproductor
@@ -1019,7 +957,6 @@ x-init="initLanding()">
                                 </div>
 
                                 {% if hero_config.video_source == 'file' %}
-                                <!-- Controles avanzados para archivo MP4/WebM -->
                                 <div class="p-3 rounded-xl bg-white border border-[#DCE0DC] space-y-2.5">
                                     <div class="flex items-center justify-between text-[10px] font-mono text-[#6E767D]">
                                         <span class="font-bold">SALTO RÁPIDO</span>
@@ -1061,7 +998,6 @@ x-init="initLanding()">
                                     </div>
                                 </div>
                                 {% else %}
-                                <!-- Controles para YouTube -->
                                 <div class="p-3 rounded-xl bg-white border border-[#DCE0DC] space-y-2">
                                     <a
                                         href="{{ hero_config.video_youtube_url }}"
@@ -1090,7 +1026,6 @@ x-init="initLanding()">
                                 {% endif %}
                             </div>
 
-                            <!-- TAB 3: FICHA TÉCNICA DE CAMPO -->
                             <div x-show="videoPanelTab === 'ficha'" class="space-y-2.5" style="display: none;">
                                 <div class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">
                                     Datos de expedición
@@ -1119,7 +1054,6 @@ x-init="initLanding()">
                             </div>
                         </div>
 
-                        <!-- CTA inferior fijo en el panel -->
                         <div class="mt-4 pt-4 border-t border-[#DCE0DC] flex items-center justify-between gap-2">
                             <div class="text-[10px] font-mono text-[#6E767D]">
                                 <span class="font-bold text-[#191C1F] block" x-text="totalReactions() + ' reacciones'">88 reacciones</span>
@@ -1141,12 +1075,9 @@ x-init="initLanding()">
     </section>
     {% endif %}
 
-    <!-- ======================================================== -->
-    <!-- 4. BENEFICIOS CLAVE DE LA APLICACIÓN                     -->
-    <!-- ======================================================== -->
     <section id="app-features" class="py-12 sm:py-16 bg-[#F8F9FD] border-b border-[#DCE0DC]">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
-            
+
             <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
                 <div class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-ochre uppercase mb-2">
                     <span class="material-symbols-outlined text-[16px]">smartphone</span>
@@ -1160,10 +1091,8 @@ x-init="initLanding()">
                 </p>
             </div>
 
-            <!-- 4 Tarjetas con Formato Mobile First -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                
-                <!-- Tarjeta 1: Mapas sin internet -->
+
                 <div class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-glacial flex items-center justify-center text-ochre mb-4">
@@ -1182,7 +1111,6 @@ x-init="initLanding()">
                     </div>
                 </div>
 
-                <!-- Tarjeta 2: Vistas 360 -->
                 <div class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-glacial flex items-center justify-center text-ochre mb-4">
@@ -1201,7 +1129,6 @@ x-init="initLanding()">
                     </div>
                 </div>
 
-                <!-- Tarjeta 3: Rutas explicadas -->
                 <div class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-glacial flex items-center justify-center text-[#191C1F] mb-4">
@@ -1220,7 +1147,6 @@ x-init="initLanding()">
                     </div>
                 </div>
 
-                <!-- Tarjeta 4: Historias locales y Huella Cero -->
                 <div class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
                         <div class="w-12 h-12 rounded-xl bg-glacial flex items-center justify-center text-yareta mb-4">
@@ -1243,12 +1169,9 @@ x-init="initLanding()">
         </div>
     </section>
 
-    <!-- ======================================================== -->
-    <!-- 5. TOUR 360° INTERACTIVO                                 -->
-    <!-- ======================================================== -->
     <section id="panoramic-hud" class="border-b border-[#DCE0DC] bg-[#ECEEF2] py-12 sm:py-14">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
-            
+
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6 pb-3 border-b border-[#DCE0DC] gap-3">
                 <div>
                     <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-ochre uppercase">
@@ -1259,22 +1182,21 @@ x-init="initLanding()">
                         Mira un adelanto de los paisajes en 360°
                     </h2>
                 </div>
-                
-                <!-- Selector Horizontal de Escenas con Scroll Táctil Móvil -->
+
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto -mx-2 px-2 sm:mx-0 sm:px-0 no-scrollbar">
-                    <button 
+                    <button
                         @click="activeScene = 'laguna'"
                         :class="activeScene === 'laguna' ? 'bg-[#191C1F] text-white shadow-sm' : 'bg-white text-[#575D5F] border border-[#DCE0DC]'"
                         class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all shrink-0 whitespace-nowrap active:scale-95">
                         Laguna Huaguruncho
                     </button>
-                    <button 
+                    <button
                         @click="activeScene = 'glaciar'"
                         :class="activeScene === 'glaciar' ? 'bg-[#191C1F] text-white shadow-sm' : 'bg-white text-[#575D5F] border border-[#DCE0DC]'"
                         class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all shrink-0 whitespace-nowrap active:scale-95">
                         Mirador del Nevado
                     </button>
-                    <button 
+                    <button
                         @click="activeScene = 'plaza'"
                         :class="activeScene === 'plaza' ? 'bg-[#191C1F] text-white shadow-sm' : 'bg-white text-[#575D5F] border border-[#DCE0DC]'"
                         class="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all shrink-0 whitespace-nowrap active:scale-95">
@@ -1283,34 +1205,29 @@ x-init="initLanding()">
                 </div>
             </div>
 
-            <!-- Visor 360 Adaptado -->
             <div class="relative bg-[#14171A] border border-[#191C1F] overflow-hidden rounded-2xl shadow-xl">
                 <div class="relative w-full h-[320px] sm:h-[440px] md:h-[540px] overflow-hidden">
-                    
-                    <!-- Escena 1: Laguna -->
-                    <img 
+
+                    <img
                         x-show="activeScene === 'laguna'"
-                        src="{% static 'images/scene_laguna_huaguruncho.jpg' %}" 
-                        alt="Laguna Huaguruncho" 
+                        src="{% static 'images/scene_laguna_huaguruncho.jpg' %}"
+                        alt="Laguna Huaguruncho"
                         class="w-full h-full object-cover">
 
-                    <!-- Escena 2: Glaciar -->
-                    <img 
+                    <img
                         x-show="activeScene === 'glaciar'"
-                        src="{% static 'images/scene_mirador_glaciar.jpg' %}" 
-                        alt="Mirador del Nevado" 
+                        src="{% static 'images/scene_mirador_glaciar.jpg' %}"
+                        alt="Mirador del Nevado"
                         class="w-full h-full object-cover"
                         style="display: none;">
 
-                    <!-- Escena 3: Plaza Huachón -->
-                    <img 
+                    <img
                         x-show="activeScene === 'plaza'"
-                        src="{% static 'images/scene_huachon_plaza.jpg' %}" 
-                        alt="Plaza de Huachón" 
+                        src="{% static 'images/scene_huachon_plaza.jpg' %}"
+                        alt="Plaza de Huachón"
                         class="w-full h-full object-cover"
                         style="display: none;">
 
-                    <!-- Etiqueta sobre la imagen -->
                     <div class="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 flex items-center justify-between pointer-events-none">
                         <div class="bg-black/75 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-mono flex items-center gap-1.5">
                             <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-yareta">vr180_create2d</span>
@@ -1318,12 +1235,11 @@ x-init="initLanding()">
                         </div>
                     </div>
 
-                    <!-- Botón de Acción en el Visor (Mobile Stacking) -->
                     <div class="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
                         <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#DCE0DC] text-[11px] sm:text-xs font-mono text-[#191C1F]">
                             <strong>En tu celular:</strong> La imagen gira sola cuando mueves tu teléfono en cualquier dirección.
                         </div>
-                        <button 
+                        <button
                             @click="downloadModalOpen = true"
                             class="px-4 py-2 sm:py-2.5 bg-ochre hover:bg-ochre-hover active:scale-95 text-white text-xs font-heading font-bold uppercase rounded-lg shadow transition-all flex items-center justify-center gap-2">
                             <span class="material-symbols-outlined text-[16px]">download</span>
@@ -1337,12 +1253,9 @@ x-init="initLanding()">
         </div>
     </section>
 
-    <!-- ======================================================== -->
-    <!-- 6. RUTAS Y CAMINATAS RECOMENDADAS                        -->
-    <!-- ======================================================== -->
     <section id="rutas-topo" class="py-12 sm:py-14 bg-[#F8F9FD] border-b border-[#DCE0DC]">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
-            
+
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-[#DCE0DC] gap-4">
                 <div>
                     <div class="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-yareta uppercase mb-1">
@@ -1357,21 +1270,20 @@ x-init="initLanding()">
                     </p>
                 </div>
 
-                <!-- Filtro con Scroll Horizontal Táctil en Móviles -->
                 <div class="flex items-center gap-1.5 text-xs font-mono font-bold overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto -mx-2 px-2 sm:mx-0 sm:px-0 no-scrollbar">
-                    <button 
+                    <button
                         @click="selectedRouteFilter = 'all'"
                         :class="selectedRouteFilter === 'all' ? 'bg-ochre text-white shadow-sm' : 'bg-white text-[#575D5F] border border-[#DCE0DC]'"
                         class="px-3 py-1.5 rounded-lg transition-all shrink-0 whitespace-nowrap active:scale-95">
                         Todas
                     </button>
-                    <button 
+                    <button
                         @click="selectedRouteFilter = 'facil'"
                         :class="selectedRouteFilter === 'facil' ? 'bg-ochre text-white shadow-sm' : 'bg-white text-[#575D5F] border border-[#DCE0DC]'"
                         class="px-3 py-1.5 rounded-lg transition-all shrink-0 whitespace-nowrap active:scale-95">
                         Paseos Fáciles
                     </button>
-                    <button 
+                    <button
                         @click="selectedRouteFilter = 'aventura'"
                         :class="selectedRouteFilter === 'aventura' ? 'bg-ochre text-white shadow-sm' : 'bg-white text-[#575D5F] border border-[#DCE0DC]'"
                         class="px-3 py-1.5 rounded-lg transition-all shrink-0 whitespace-nowrap active:scale-95">
@@ -1380,11 +1292,9 @@ x-init="initLanding()">
                 </div>
             </div>
 
-            <!-- Grilla de Rutas -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
 
-                <!-- Ruta 1: Laguna Huaguruncho (Fácil) -->
-                <div 
+                <div
                     x-show="selectedRouteFilter === 'all' || selectedRouteFilter === 'facil'"
                     class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
@@ -1417,7 +1327,7 @@ x-init="initLanding()">
                             </div>
                         </div>
                     </div>
-                    <button 
+                    <button
                         @click="downloadModalOpen = true"
                         class="w-full py-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] text-[#191C1F] text-xs font-mono font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors min-h-[44px]">
                         <span class="material-symbols-outlined text-[16px]">download</span>
@@ -1425,8 +1335,7 @@ x-init="initLanding()">
                     </button>
                 </div>
 
-                <!-- Ruta 2: Mirador del Nevado (Moderado) -->
-                <div 
+                <div
                     x-show="selectedRouteFilter === 'all' || selectedRouteFilter === 'aventura'"
                     class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
@@ -1459,7 +1368,7 @@ x-init="initLanding()">
                             </div>
                         </div>
                     </div>
-                    <button 
+                    <button
                         @click="downloadModalOpen = true"
                         class="w-full py-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] text-[#191C1F] text-xs font-mono font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors min-h-[44px]">
                         <span class="material-symbols-outlined text-[16px]">download</span>
@@ -1467,8 +1376,7 @@ x-init="initLanding()">
                     </button>
                 </div>
 
-                <!-- Ruta 3: Base Glaciar (Aventura) -->
-                <div 
+                <div
                     x-show="selectedRouteFilter === 'all' || selectedRouteFilter === 'aventura'"
                     class="bg-white border border-[#DCE0DC] p-5 sm:p-6 rounded-2xl shadow-sm hover:border-[#191C1F] transition-all flex flex-col justify-between">
                     <div>
@@ -1501,7 +1409,7 @@ x-init="initLanding()">
                             </div>
                         </div>
                     </div>
-                    <button 
+                    <button
                         @click="downloadModalOpen = true"
                         class="w-full py-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] text-[#191C1F] text-xs font-mono font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors min-h-[44px]">
                         <span class="material-symbols-outlined text-[16px]">download</span>
@@ -1513,15 +1421,12 @@ x-init="initLanding()">
         </div>
     </section>
 
-    <!-- ======================================================== -->
-    <!-- 7. HUELLA CERO: CUIDADO DE LA NATURALEZA                 -->
-    <!-- ======================================================== -->
     <section id="huella-cero" class="py-12 sm:py-14 bg-[#ECEEF2] border-b border-[#DCE0DC]">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
             <div class="bg-white border-2 border-yareta p-5 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl shadow-sm">
-                
+
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    
+
                     <div class="lg:col-span-7">
                         <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-yareta/10 text-yareta text-xs font-mono font-bold rounded-lg border border-yareta mb-4">
                             <span class="material-symbols-outlined text-[16px]">eco</span>
@@ -1560,9 +1465,6 @@ x-init="initLanding()">
         </div>
     </section>
 
-    <!-- ======================================================== -->
-    <!-- 8. CONOCE HUACHÓN: EL PUNTO DE PARTIDA                   -->
-    <!-- ======================================================== -->
     <section id="huachon" class="py-12 sm:py-14 bg-white border-b border-[#DCE0DC]">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
             <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
@@ -1579,7 +1481,6 @@ x-init="initLanding()">
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                <!-- Tarjeta 1: Guías y Amabilidad -->
                 <div class="p-5 sm:p-6 bg-[#F8F9FD] border border-[#DCE0DC] rounded-2xl flex flex-col items-center text-center">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-glacial flex items-center justify-center text-ochre mb-4">
                         <span class="material-symbols-outlined text-[26px] sm:text-[30px]">groups</span>
@@ -1590,7 +1491,6 @@ x-init="initLanding()">
                     </p>
                 </div>
 
-                <!-- Tarjeta 2: Gastronomía -->
                 <div class="p-5 sm:p-6 bg-[#F8F9FD] border border-[#DCE0DC] rounded-2xl flex flex-col items-center text-center">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-glacial flex items-center justify-center text-yareta mb-4">
                         <span class="material-symbols-outlined text-[26px] sm:text-[30px]">restaurant</span>
@@ -1601,7 +1501,6 @@ x-init="initLanding()">
                     </p>
                 </div>
 
-                <!-- Tarjeta 3: Hospedajes -->
                 <div class="p-5 sm:p-6 bg-[#F8F9FD] border border-[#DCE0DC] rounded-2xl flex flex-col items-center text-center">
                     <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-glacial flex items-center justify-center text-[#191C1F] mb-4">
                         <span class="material-symbols-outlined text-[26px] sm:text-[30px]">bed</span>
@@ -1615,12 +1514,9 @@ x-init="initLanding()">
         </div>
     </section>
 
-    <!-- ======================================================== -->
-    <!-- 9. BANNER DE DESCARGA FINAL                              -->
-    <!-- ======================================================== -->
     <section class="py-12 sm:py-16 bg-[#14171A] text-white border-b border-[#2E3134]">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8 text-center">
-            
+
             <div class="w-12 h-12 sm:w-14 sm:h-14 bg-ochre text-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
                 <span class="material-symbols-outlined text-[28px] sm:text-[32px]">smartphone</span>
             </div>
@@ -1632,29 +1528,28 @@ x-init="initLanding()">
                 Disponible de forma gratuita para todos los que quieran viajar, caminar y enamorarse de los paisajes de Pasco.
             </p>
 
-            <!-- Badges Oficiales de Descarga en el Banner -->
             <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                <a 
-                    href="https://play.google.com/store" 
+                <a
+                    href="https://play.google.com/store"
                     target="_blank"
                     class="inline-block transition-transform hover:scale-105 active:scale-95 shadow-xl rounded-lg overflow-hidden focus:outline-none">
-                    <img 
-                        src="{% static 'images/googleplay.webp' %}" 
-                        alt="Disponible en Google Play" 
+                    <img
+                        src="{% static 'images/googleplay.webp' %}"
+                        alt="Disponible en Google Play"
                         class="h-[46px] sm:h-[52px] md:h-[56px] w-auto object-contain">
                 </a>
 
-                <a 
-                    href="https://www.apple.com/app-store/" 
+                <a
+                    href="https://www.apple.com/app-store/"
                     target="_blank"
                     class="inline-block transition-transform hover:scale-105 active:scale-95 shadow-xl rounded-lg overflow-hidden focus:outline-none">
-                    <img 
-                        src="{% static 'images/appstore.png' %}" 
-                        alt="Consíguelo en el App Store" 
+                    <img
+                        src="{% static 'images/appstore.png' %}"
+                        alt="Consíguelo en el App Store"
                         class="h-[46px] sm:h-[52px] md:h-[56px] w-auto object-contain">
                 </a>
 
-                <button 
+                <button
                     @click="downloadModalOpen = true"
                     class="flex items-center gap-2 px-4 sm:px-5 h-[46px] sm:h-[52px] md:h-[56px] rounded-lg bg-ochre hover:bg-ochre-hover text-white transition-transform hover:scale-105 active:scale-95 shadow-xl font-mono text-xs font-bold">
                     <span class="material-symbols-outlined text-[20px]">android</span>
@@ -1665,13 +1560,9 @@ x-init="initLanding()">
         </div>
     </section>
 
-    <!-- ======================================================== -->
-    <!-- 10. PIE DE PÁGINA (FOOTER) CON ATRIBUCIÓN OFICIAL UNDAC   -->
-    <!-- ======================================================== -->
     <footer class="bg-[#0A0C0E] text-[#BCC2BD] py-12 sm:py-14 pb-20 md:pb-14">
         <div class="max-w-[1380px] mx-auto px-4 md:px-8">
-            
-            <!-- ATRIBUCIÓN INSTITUCIONAL DESTACADA (OFICINA DE INVESTIGACIÓN UNDAC) -->
+
             <div class="p-5 sm:p-6 bg-[#14171A] border border-[#2E3134] rounded-2xl mb-8 sm:mb-10">
                 <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
                     <div class="flex items-start sm:items-center gap-3 sm:gap-4">
@@ -1698,7 +1589,7 @@ x-init="initLanding()">
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 pb-8 border-b border-[#2E3134]">
-                
+
                 <div class="sm:col-span-2">
                     <div class="flex items-center gap-2 mb-3">
                         <div class="w-6 h-6 bg-ochre text-white flex items-center justify-center text-xs font-mono font-bold rounded">H</div>
@@ -1743,10 +1634,7 @@ x-init="initLanding()">
         </div>
     </footer>
 
-    <!-- ======================================================== -->
-    <!-- BARRA FLOTANTE MÓVIL (QUICK APP DOWNLOAD BAR)            -->
-    <!-- ======================================================== -->
-    <div 
+    <div
         x-show="showFloatingBar && !downloadModalOpen"
         x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0 translate-y-8"
@@ -1766,7 +1654,7 @@ x-init="initLanding()">
                     <span class="text-[9px] font-mono text-[#A1A1A6]">App 100% gratuita</span>
                 </div>
             </div>
-            <button 
+            <button
                 @click="downloadModalOpen = true"
                 class="px-3.5 py-1.5 bg-ochre hover:bg-ochre-hover active:scale-95 text-white font-heading font-bold text-xs uppercase tracking-wider rounded-lg shadow-sm flex items-center gap-1.5 transition-all">
                 <span class="material-symbols-outlined text-[15px]">download</span>
@@ -1776,9 +1664,6 @@ x-init="initLanding()">
     </div>
 
     {% if hero_config and hero_config.has_active_video %}
-    <!-- ======================================================== -->
-    <!-- MODAL CINEMATOGRÁFICO DE VIDEO                           -->
-    <!-- ======================================================== -->
     <div
         x-show="videoModalOpen"
         x-transition:enter="transition ease-out duration-200"
@@ -1838,15 +1723,12 @@ x-init="initLanding()">
     </div>
     {% endif %}
 
-    <!-- ======================================================== -->
-    <!-- MODAL DE DESCARGA RESPONSIVE                             -->
-    <!-- ======================================================== -->
-    <div 
-        x-show="downloadModalOpen" 
+    <div
+        x-show="downloadModalOpen"
         x-transition
         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
         style="display: none;">
-        <div 
+        <div
             @click.away="downloadModalOpen = false"
             class="bg-white border border-[#191C1F] max-w-[92vw] sm:max-w-md w-full p-5 sm:p-6 rounded-2xl sm:rounded-3xl shadow-2xl relative">
             <div class="flex justify-between items-start mb-4 pb-3 border-b border-[#DCE0DC]">
@@ -1864,31 +1746,28 @@ x-init="initLanding()">
             </p>
 
             <div class="space-y-2.5 sm:space-y-3 text-xs font-mono mb-5">
-                <!-- Google Play -->
-                <a 
-                    href="{{ hero_config.google_play_url|default:'https://play.google.com/store' }}" 
+                <a
+                    href="{{ hero_config.google_play_url|default:'https://play.google.com/store' }}"
                     target="_blank"
                     class="p-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] rounded-xl flex items-center justify-between group transition-all hover:border-[#191C1F]">
-                    <img 
-                        src="{% static 'images/googleplay.webp' %}" 
-                        alt="Disponible en Google Play" 
+                    <img
+                        src="{% static 'images/googleplay.webp' %}"
+                        alt="Disponible en Google Play"
                         class="h-9 sm:h-10 w-auto object-contain">
                     <span class="px-3 py-1.5 bg-[#191C1F] text-white rounded-lg text-[10px] font-bold">INSTALAR</span>
                 </a>
 
-                <!-- App Store -->
-                <a 
-                    href="{{ hero_config.app_store_url|default:'https://www.apple.com/app-store/' }}" 
+                <a
+                    href="{{ hero_config.app_store_url|default:'https://www.apple.com/app-store/' }}"
                     target="_blank"
                     class="p-2.5 bg-[#F8F9FD] hover:bg-[#ECEEF2] active:scale-[0.99] border border-[#DCE0DC] rounded-xl flex items-center justify-between group transition-all hover:border-[#191C1F]">
-                    <img 
-                        src="{% static 'images/appstore.png' %}" 
-                        alt="Consíguelo en el App Store" 
+                    <img
+                        src="{% static 'images/appstore.png' %}"
+                        alt="Consíguelo en el App Store"
                         class="h-9 sm:h-10 w-auto object-contain">
                     <span class="px-3 py-1.5 bg-[#191C1F] text-white rounded-lg text-[10px] font-bold">OBTENER</span>
                 </a>
 
-                <!-- Descarga Directa APK -->
                 <div class="p-3 bg-[#F8F9FD] border border-[#DCE0DC] rounded-xl flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 sm:gap-3">
                         <span class="material-symbols-outlined text-[24px] text-ochre">android</span>
@@ -1917,7 +1796,7 @@ x-init="initLanding()">
 
             <div class="pt-2 flex justify-between items-center text-[10px] font-mono text-[#6E767D]">
                 <span>100% SEGURO Y VERIFICADO</span>
-                <button 
+                <button
                     @click="downloadModalOpen = false"
                     class="px-3 py-1 bg-[#F2F3F8] text-[#191C1F] font-bold rounded-lg hover:bg-[#ECEEF2]">
                     CERRAR

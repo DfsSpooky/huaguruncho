@@ -8,9 +8,6 @@ from apps.tourism.models import BiodiversitySpecies, AudioGuide, PointOfInterest
 
 
 def generate_package_manifest(route, request=None):
-    """
-    Generates a structured manifest for a Route, including scenes, hotspots, altimetry and POIs.
-    """
     scenes_data = []
     total_size = 0
 
@@ -48,7 +45,7 @@ def generate_package_manifest(route, request=None):
             try:
                 total_size += scene.panorama_image.size
             except Exception:
-                total_size += 1024 * 1024  # Fallback estimate 1MB
+                total_size += 1024 * 1024
 
         thumbnail_url = None
         if scene.thumbnail and hasattr(scene.thumbnail, 'url'):
@@ -128,15 +125,6 @@ def update_or_create_offline_package(route, request=None):
 
 
 def get_or_generate_offline_zip(route, force=False):
-    """
-    Generates and persists an offline ZIP archive on disk for a Route:
-    - manifest.json
-    - track.geojson
-    - README_OFFLINE.txt
-    - SHA256 checksum
-    - Panoramic 360 images (streamed directly without full RAM buffering)
-    Caches the file on disk to avoid re-compression on repeated downloads.
-    """
     import os
     from pathlib import Path
     from django.conf import settings
@@ -146,7 +134,6 @@ def get_or_generate_offline_zip(route, force=False):
     zip_path = packages_dir / f"package_{route.uuid}.zip"
     checksum_path = packages_dir / f"package_{route.uuid}.sha256"
 
-    # Reutilizar archivo si ya existe y la ruta no ha cambiado
     if not force and zip_path.exists() and checksum_path.exists():
         try:
             zip_mtime = zip_path.stat().st_mtime
@@ -211,14 +198,12 @@ Integridad SHA-256: {manifest_sha256}
         if track_geojson_str:
             zf.writestr('track.geojson', track_geojson_str.encode('utf-8'))
 
-        # Incluir imágenes panorámicas transmitiendo desde disco sin saturar RAM
         for p in panoramas_input:
             try:
                 zf.write(p['file_path'], arcname=p['arcname'])
             except Exception:
                 pass
 
-    # Renombrar atómicamente
     temp_zip_path.replace(zip_path)
     with open(checksum_path, 'w', encoding='utf-8') as cf:
         cf.write(manifest_sha256)
@@ -227,9 +212,6 @@ Integridad SHA-256: {manifest_sha256}
 
 
 def generate_offline_zip_archive(route):
-    """
-    Compatibility wrapper returning (open_file_handle, sha256)
-    """
     zip_path, sha256 = get_or_generate_offline_zip(route)
     return open(zip_path, 'rb'), sha256
 

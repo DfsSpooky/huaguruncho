@@ -114,7 +114,6 @@ class _RegisterExpeditionDialogState extends ConsumerState<RegisterExpeditionDia
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header 2.0
               Row(
                 children: [
                   Container(
@@ -179,7 +178,6 @@ class _RegisterExpeditionDialogState extends ConsumerState<RegisterExpeditionDia
               ),
               const SizedBox(height: 16),
 
-              // Inputs
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
@@ -234,7 +232,6 @@ class _RegisterExpeditionDialogState extends ConsumerState<RegisterExpeditionDia
               ),
               const SizedBox(height: 14),
 
-              // Grupo y Horas estimadas
               Row(
                 children: [
                   Expanded(

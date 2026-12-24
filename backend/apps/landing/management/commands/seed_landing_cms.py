@@ -16,7 +16,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("Iniciando seed de CMS para Landing Page..."))
 
-        # 1. Hero Config
         hero, created = LandingHeroConfig.objects.get_or_create(
             is_active=True,
             defaults={
@@ -34,7 +33,6 @@ class Command(BaseCommand):
         if created:
             self.stdout.write(self.style.SUCCESS("✔ Configuración Hero creada."))
 
-        # 2. Métricas
         metrics_data = [
             {"value": "5,742 m", "label": "Cumbre del Nevado", "color_class": "text-white", "order": 1},
             {"value": "100%", "label": "Navegación Sin Conexión", "color_class": "text-apple-blue", "order": 2},
@@ -48,7 +46,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS("✔ Métricas iniciales cargadas."))
 
-        # 3. Features (Bento Grid)
         features_data = [
             {
                 "icon_name": "map-pin",
@@ -85,7 +82,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS("✔ Beneficios Bento creados."))
 
-        # 4. Waypoints (Perfil Altimétrico)
         waypoints_data = [
             {"name": "Pueblo de Huachón", "altitude_m": 3400, "distance_km": 0.0, "description": "Aclimatación y hospedajes típicos", "badge_color": "text-apple-blue", "order": 1},
             {"name": "Bosque de Queñuales", "altitude_m": 3720, "distance_km": 4.2, "description": "Árboles de papel milenarios y aves", "badge_color": "text-apple-blue", "order": 2},
@@ -100,7 +96,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS("✔ Hitos de altimetría creados."))
 
-        # 5. Experiencias & Gastronomía
         exp_data = [
             {
                 "icon_or_emoji": "🍲",
@@ -134,7 +129,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS("✔ Experiencias de Huachón creadas."))
 
-        # 6. FAQ
         faq_data = [
             {
                 "question": "¿La aplicación realmente funciona sin señal de internet?",
@@ -164,7 +158,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS("✔ Preguntas frecuentes (FAQ) cargadas."))
 
-        # 7. Audioguía
         LandingAudioGuide.objects.get_or_create(
             title="Leyenda del Apu Huaguruncho",
             defaults={

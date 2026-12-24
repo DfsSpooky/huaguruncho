@@ -99,7 +99,6 @@ fn parse_exif_from_reader<R: std::io::BufRead + std::io::Seek>(reader: &mut R) -
     meta
 }
 
-/// Extrae metadatos EXIF GPS directamente de la cabecera del archivo sin decodificar los píxeles.
 pub fn extract_panorama_metadata_from_file(path: &str) -> Value {
     let Ok(file) = File::open(path) else {
         return json!({
@@ -119,7 +118,6 @@ pub fn extract_panorama_metadata_from_file(path: &str) -> Value {
     })
 }
 
-/// Extrae metadatos EXIF GPS desde un slice de bytes en memoria.
 pub fn extract_panorama_metadata_from_bytes(bytes: &[u8]) -> Value {
     let mut cursor = Cursor::new(bytes);
     let meta = parse_exif_from_reader(&mut cursor);
@@ -131,8 +129,6 @@ pub fn extract_panorama_metadata_from_bytes(bytes: &[u8]) -> Value {
     })
 }
 
-/// Optimiza y redimensiona una fotografía de evidencia de Eco-Reporte para sincronización
-/// rápida en redes rurales de baja cobertura (3G/Edge en Huachón).
 pub fn optimize_evidence_image(
     input_path: &str,
     output_path: &str,

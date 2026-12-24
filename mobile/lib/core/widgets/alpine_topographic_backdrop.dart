@@ -2,11 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
-/// Base cartográfica topográfica offline/híbrida (Stitch 2.0)
-/// Garantiza que el mapa siempre muestre curvas de nivel, grilla UTM/WGS84 y
-/// relieve cordillerano incluso sin conexión a internet o mientras cargan las teselas.
 class AlpineTopographicBackdrop extends StatelessWidget {
-  final String layerMode; // 'topo', 'satellite', 'osm'
+  final String layerMode;
 
   const AlpineTopographicBackdrop({
     super.key,
@@ -57,7 +54,6 @@ class _AlpineTopographicPainter extends CustomPainter {
     final isSat = layerMode == 'satellite';
     final isTopo = layerMode == 'topo';
 
-    // 1. Fondo hipsométrico según el modo de capa
     final bgGradient = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -85,7 +81,6 @@ class _AlpineTopographicPainter extends CustomPainter {
       Paint()..shader = bgGradient.createShader(Offset.zero & size),
     );
 
-    // 2. Sombreado glaciar y cuencas hidrográficas (Laguna Huascacocha / Nevado)
     final glacierCenter = Offset(size.width * 0.34, size.height * 0.72);
     final valleyCenter = Offset(size.width * 0.65, size.height * 0.26);
 
@@ -129,7 +124,6 @@ class _AlpineTopographicPainter extends CustomPainter {
         ),
     );
 
-    // 3. Grilla Cartográfica UTM / WGS84
     final gridPaint = Paint()
       ..color = isSat
           ? Colors.white.withValues(alpha: 0.07)
@@ -147,7 +141,6 @@ class _AlpineTopographicPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    // 4. Curvas de Nivel Topográficas (Isohipsas)
     final contourMajorPaint = Paint()
       ..color = isSat
           ? const Color(0xFF94A3B8).withValues(alpha: 0.18)
@@ -186,7 +179,6 @@ class _AlpineTopographicPainter extends CustomPainter {
       minorPaint: contourMinorPaint,
     );
 
-    // 5. Río / Quebrada glaciar estilizada
     final riverPath = Path()
       ..moveTo(glacierCenter.dx, glacierCenter.dy)
       ..cubicTo(
@@ -207,7 +199,6 @@ class _AlpineTopographicPainter extends CustomPainter {
         ..strokeWidth = 2.0,
     );
 
-    // 6. Etiquetas cartográficas de cota y coordenadas (sutiles)
     final labelColor = isSat
         ? Colors.white.withValues(alpha: 0.35)
         : const Color(0xFF5C5549).withValues(alpha: 0.55);

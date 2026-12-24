@@ -51,7 +51,6 @@ class SafetyChecklistScreen extends ConsumerWidget {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                // Progress Header 2.0
                 Container(
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(16),
@@ -105,7 +104,6 @@ class SafetyChecklistScreen extends ConsumerWidget {
                   ),
                 ),
 
-                // Checkable list
                 Expanded(
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),

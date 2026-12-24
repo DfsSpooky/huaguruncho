@@ -255,7 +255,6 @@ class _GuardianPassportScreenState extends ConsumerState<GuardianPassportScreen>
             style: TextStyle(fontSize: 12, color: AppColors.graniteMuted, height: 1.35),
           ),
           const SizedBox(height: 12),
-          // Consola de Validación GPS Activa 2.0
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

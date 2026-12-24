@@ -8,7 +8,6 @@
   let vertexBuffer = null;
   let hotspots = [];
 
-  // Cached WebGL locations & viewport dimensions (avoid per-frame lookups/reflows)
   let uResolutionLoc = null;
   let uRotMatLoc = null;
   let uFocalLoc = null;
@@ -19,16 +18,13 @@
   const rotMat = new Float32Array(9);
   const thumbDataUrlCache = new Map();
 
-  // Camera orientation & view state
-  let yaw = 0;      // Horizontal rotation in radians
-  let pitch = 0;    // Vertical rotation in radians
-  let fov = 75;     // Field of view in degrees (30 to 100)
+  let yaw = 0;
+  let pitch = 0;
+  let fov = 75;
 
-  // Smooth camera target animation
   let animTargetYaw = null;
   let animTargetPitch = null;
 
-  // Interaction tracking
   let isPointerDown = false;
   let lastPointerX = 0;
   let lastPointerY = 0;
@@ -99,7 +95,6 @@
 
         vec3 ray = normalize(uRotMat * vec3(screenPos.x, screenPos.y, uFocal));
 
-        // Convert 3D direction to spherical UV
         float phi = atan(ray.x, ray.z);
         float theta = asin(clamp(ray.y, -1.0, 1.0));
 
@@ -132,7 +127,6 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
 
-    // Cache attribute & uniform locations once
     gl.useProgram(shaderProgram);
     const posAttr = gl.getAttribLocation(shaderProgram, 'aPosition');
     gl.enableVertexAttribArray(posAttr);
@@ -341,7 +335,6 @@
     const focalLength = 1.0 / Math.tan((fov * Math.PI / 180) * 0.5);
 
     if (gl && shaderProgram && currentTexture) {
-      // Column-major combined rotation matrix (yawMat * pitchMat)
       rotMat[0] = cy;
       rotMat[1] = 0.0;
       rotMat[2] = -sy;
@@ -378,12 +371,10 @@
       const el = h.element;
       if (!el) continue;
 
-      // 1. Inverse Yaw (around Y axis) using precomputed unit vector
       const x1 = cy * h.wx - sy * h.wz;
       const y1 = h.wy;
       const z1 = sy * h.wx + cy * h.wz;
 
-      // 2. Inverse Pitch (around X axis)
       const camX = x1;
       const camY = cp * y1 - sp * z1;
       const camZ = sp * y1 + cp * z1;
@@ -431,11 +422,9 @@
       .replace(/"/g, '&quot;');
   }
 
-  // Public API methods exposed to Flutter
   window.loadPanorama = function (imageSrc, hotspotsData, startYaw, startPitch) {
     if (loadingOverlay) loadingOverlay.style.display = 'flex';
 
-    // Apply initial camera orientation from Studio (initial_yaw / initial_pitch)
     yaw = ((typeof startYaw === 'number' && !isNaN(startYaw)) ? startYaw : 0) * Math.PI / 180;
     pitch = ((typeof startPitch === 'number' && !isNaN(startPitch)) ? startPitch : 0) * Math.PI / 180;
     clampPitch();
@@ -448,7 +437,6 @@
       ? (typeof hotspotsData === 'string' ? JSON.parse(hotspotsData) : hotspotsData)
       : [];
 
-    // Render hotspots immediately so they are ready as soon as the texture appears
     renderHotspots(parsedHotspots);
 
     const img = new Image();
@@ -640,8 +628,6 @@
         });
       };
 
-      // Do NOT stopPropagation on touchstart/touchend so dragging on top of a card
-      // still smoothly rotates the 360° panorama!
       el.addEventListener('touchstart', (e) => {
         wasDragged = false;
         if (e.touches && e.touches.length === 1) {

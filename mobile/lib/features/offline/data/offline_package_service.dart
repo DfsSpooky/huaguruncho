@@ -63,7 +63,6 @@ class OfflinePackageService {
       final zipFilePath = '$baseDir/$routeUuid.zip';
       final extractDirPath = '$baseDir/$routeUuid';
 
-      // 1. Descargar archivo ZIP vía HTTP Streaming con seguimiento de progreso
       final response = await _dio.download(
         downloadUrl,
         zipFilePath,
@@ -78,7 +77,6 @@ class OfflinePackageService {
         return false;
       }
 
-      // 2. Verificar integridad criptográfica SHA-256 / BLAKE3 en Rust y leer bytes
       final zipFile = File(zipFilePath);
       final rustHashes = RustCoreService.instance.computeFileHashes(zipFilePath);
       if (rustHashes != null && rustHashes['success'] == false) {
@@ -86,7 +84,6 @@ class OfflinePackageService {
       }
       final bytes = await zipFile.readAsBytes();
 
-      // 3. Descomprimir contenido del archivo ZIP
       final archive = ZipDecoder().decodeBytes(bytes);
 
       final extractDir = Directory(extractDirPath);
@@ -106,7 +103,6 @@ class OfflinePackageService {
         }
       }
 
-      // 4. Limpiar archivo .zip temporal para ahorrar almacenamiento
       if (await zipFile.exists()) {
         await zipFile.delete();
       }

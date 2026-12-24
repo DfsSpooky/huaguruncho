@@ -49,7 +49,6 @@ class LocationService {
         altitude: position.altitude,
       );
     } catch (_) {
-      // Fallback a última posición conocida si el GPS tarda en fijar en zonas altas
       final lastPosition = await Geolocator.getLastKnownPosition();
       if (lastPosition != null) {
         return LocationResult(

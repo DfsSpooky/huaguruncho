@@ -6,7 +6,6 @@ import 'package:path/path.dart' as p;
 
 part 'app_database.g.dart';
 
-// Tables definition
 class LocalRoutes extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get serverUuid => text().unique()();
@@ -31,7 +30,6 @@ class LocalScenes extends Table {
   RealColumn get latitude => real().nullable()();
   RealColumn get longitude => real().nullable()();
   IntColumn get sequence => integer().withDefault(const Constant(1))();
-  // v3: orientación y altitud de la escena (paridad con la API en vivo)
   IntColumn get altitudeMasl => integer().nullable()();
   RealColumn get heading => real().withDefault(const Constant(0.0))();
   RealColumn get initialYaw => real().withDefault(const Constant(0.0))();
@@ -48,7 +46,6 @@ class LocalHotspots extends Table {
   RealColumn get pitch => real().withDefault(const Constant(0.0))();
   TextColumn get title => text()();
   TextColumn get content => text().withDefault(const Constant(''))();
-  // v3: ángulo de llegada, multimedia e icono (paridad con la API en vivo)
   RealColumn get targetYaw => real().nullable()();
   RealColumn get targetPitch => real().nullable()();
   TextColumn get mediaImageUrl => text().nullable()();
@@ -69,7 +66,7 @@ class PendingReports extends Table {
   RealColumn get accuracyMeters => real().nullable()();
   DateTimeColumn get capturedAt => dateTime()();
   TextColumn get localImagePath => text().nullable()();
-  TextColumn get syncStatus => text().withDefault(const Constant('pending'))(); // pending, syncing, synced, failed
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
   TextColumn get syncError => text().nullable()();
   DateTimeColumn get syncedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -97,7 +94,6 @@ class LocalCheckpointRegistrations extends Table {
   DateTimeColumn get entryDateTime => dateTime()();
   TextColumn get entryRangerName => text().nullable()();
 
-  // Residuos Subida (Entrada)
   IntColumn get plasticBottlesIn => integer().withDefault(const Constant(0))();
   IntColumn get cansIn => integer().withDefault(const Constant(0))();
   IntColumn get plasticWrappersIn => integer().withDefault(const Constant(0))();
@@ -107,7 +103,6 @@ class LocalCheckpointRegistrations extends Table {
   TextColumn get otherWasteDetailsIn => text().nullable()();
   IntColumn get totalItemsIn => integer().withDefault(const Constant(0))();
 
-  // Residuos Bajada (Check-out)
   DateTimeColumn get exitDateTime => dateTime().nullable()();
   TextColumn get exitRangerName => text().nullable()();
   IntColumn get plasticBottlesOut => integer().withDefault(const Constant(0))();
@@ -118,12 +113,11 @@ class LocalCheckpointRegistrations extends Table {
   IntColumn get gasCanistersOut => integer().withDefault(const Constant(0))();
   IntColumn get totalItemsOut => integer().withDefault(const Constant(0))();
 
-  TextColumn get wasteComplianceStatus => text().withDefault(const Constant('pending_checkout'))(); // pending_checkout, compliant, extra_collected, infraction_missing
-  TextColumn get status => text().withDefault(const Constant('en_montana'))(); // en_montana, completado, alerta_retraso
+  TextColumn get wasteComplianceStatus => text().withDefault(const Constant('pending_checkout'))();
+  TextColumn get status => text().withDefault(const Constant('en_montana'))();
   TextColumn get notes => text().nullable()();
 
-  // Sync
-  TextColumn get syncStatus => text().withDefault(const Constant('pending'))(); // pending, syncing, synced, failed
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
   TextColumn get syncError => text().nullable()();
   DateTimeColumn get syncedAt => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -169,23 +163,18 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 
-  // Route Queries
   Future<List<LocalRoute>> getAllDownloadedRoutes() =>
       (select(localRoutes)..where((tbl) => tbl.isDownloaded.equals(true))).get();
 
   Future<LocalRoute?> getRouteByUuid(String uuid) =>
       (select(localRoutes)..where((tbl) => tbl.serverUuid.equals(uuid))).getSingleOrNull();
 
-  // Upsert por serverUuid (columna UNIQUE): insertOnConflictUpdate solo cubre
-  // conflictos en la PK autoincremental y fallaba al re-descargar una ruta.
   Future<int> insertOrUpdateRoute(LocalRoutesCompanion route) =>
       into(localRoutes).insert(
         route,
         onConflict: DoUpdate((_) => route, target: [localRoutes.serverUuid]),
       );
 
-  /// Reemplaza atómicamente escenas y hotspots de una ruta descargada, para que
-  /// lo eliminado en el servidor también desaparezca del dispositivo.
   Future<void> replaceRouteContent({
     required LocalRoutesCompanion route,
     required List<LocalScenesCompanion> scenes,
@@ -215,7 +204,6 @@ class AppDatabase extends _$AppDatabase {
     return (delete(localRoutes)..where((tbl) => tbl.serverUuid.equals(routeUuid))).go();
   }
 
-  // Scene & Hotspot Queries
   Future<List<LocalScene>> getScenesForRoute(String routeUuid) =>
       (select(localScenes)..where((tbl) => tbl.routeServerUuid.equals(routeUuid))..orderBy([(t) => OrderingTerm.asc(t.sequence)])).get();
 
@@ -237,7 +225,6 @@ class AppDatabase extends _$AppDatabase {
         onConflict: DoUpdate((_) => hotspot, target: [localHotspots.serverUuid]),
       );
 
-  // Pending Reports Queries
   Stream<List<PendingReport>> watchAllReports() =>
       (select(pendingReports)..orderBy([(t) => OrderingTerm.desc(t.capturedAt)])).watch();
 
@@ -264,7 +251,6 @@ class AppDatabase extends _$AppDatabase {
     ).then((rows) => rows > 0);
   }
 
-  // Safety Checklist Queries
   Stream<List<SafetyChecklist>> watchChecklist() => select(safetyChecklists).watch();
 
   Future<List<SafetyChecklist>> getChecklist() => select(safetyChecklists).get();
@@ -281,7 +267,6 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  // Checkpoint Registrations (Guardaparques / Residuos) Queries
   Stream<List<LocalCheckpointRegistration>> watchAllCheckpointRegistrations() =>
       (select(localCheckpointRegistrations)..orderBy([(t) => OrderingTerm.desc(t.entryDateTime)])).watch();
 

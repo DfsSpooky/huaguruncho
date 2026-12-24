@@ -72,7 +72,6 @@ class _SplashScreenState extends State<SplashScreen>
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Halo ambiental radial minimalista estilo Apple
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -102,7 +101,6 @@ class _SplashScreenState extends State<SplashScreen>
                         children: [
                           const Spacer(flex: 5),
 
-                          // Ícono Minimalista en Squircle (Superelipse Continua estilo iOS)
                           Container(
                             width: 88,
                             height: 88,
@@ -161,7 +159,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                           const SizedBox(height: 28),
 
-                          // Tipografía limpia y minimalista estilo Apple
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,7 +212,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                           const Spacer(flex: 6),
 
-                          // Barra de carga progresiva minimalista estilo Apple Boot
                           SizedBox(
                             width: 44,
                             height: 3,

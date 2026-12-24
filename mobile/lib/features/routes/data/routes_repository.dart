@@ -16,14 +16,12 @@ class RoutesRepository {
         _db = db;
 
   Future<List<RouteModel>> getRoutes() async {
-    // 1. Intentar desde Backend API
     try {
       final response = await _dioClient.dio.get(ApiEndpoints.routes);
       if (response.statusCode == 200 && response.data != null) {
         final results = response.data['results'] as List<dynamic>;
         final routes = results.map((json) => RouteModel.fromJson(json)).toList();
 
-        // Cruzar con estado de descarga en Drift
         final downloaded = await _db.getAllDownloadedRoutes();
         final downloadedUuids = downloaded.map((d) => d.serverUuid).toSet();
 
@@ -49,10 +47,8 @@ class RoutesRepository {
         }).toList();
       }
     } catch (_) {
-      // Fallback a almacenamiento local o mock
     }
 
-    // 2. Intentar desde Drift SQLite
     final localList = await _db.getAllDownloadedRoutes();
     if (localList.isNotEmpty) {
       return localList
@@ -72,12 +68,10 @@ class RoutesRepository {
           .toList();
     }
 
-    // 3. Fallback a datos Demo Offline embebidos
     return _getDemoRoutes();
   }
 
   Future<RouteModel?> getRouteDetail(String uuid) async {
-    // Intentar desde API
     try {
       final response = await _dioClient.dio.get(ApiEndpoints.routeDetail(uuid));
       if (response.statusCode == 200 && response.data != null) {
@@ -85,7 +79,6 @@ class RoutesRepository {
       }
     } catch (_) {}
 
-    // Intentar desde Drift
     final local = await _db.getRouteByUuid(uuid);
     if (local != null) {
       return RouteModel(
