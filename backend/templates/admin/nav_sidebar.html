@@ -287,16 +287,17 @@
       });
     }
 
-    // Toggle Sidebar State
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', function() {
-        const isClosed = body.classList.toggle('nav-sidebar-closed');
-        localStorage.setItem('hp_admin_sidebar_closed', isClosed ? 'true' : 'false');
-      });
+    // Usar únicamente el estado nativo de Django (.main.shifted + django.admin.navSidebarIsOpen)
+    // para evitar conflictos de doble listener/doble icono.
+    localStorage.removeItem('hp_admin_sidebar_closed');
+    body.classList.remove('nav-sidebar-closed');
 
-      // Restore saved preference
-      if (localStorage.getItem('hp_admin_sidebar_closed') === 'true') {
-        body.classList.add('nav-sidebar-closed');
+    // Si Django aún no marcó .shifted (o quedó desincronizado sin elección explícita), respetar estado guardado
+    const main = document.getElementById('main');
+    if (main) {
+      const savedState = localStorage.getItem('django.admin.navSidebarIsOpen');
+      if (savedState === null) {
+        main.classList.add('shifted');
       }
     }
   });

@@ -7,10 +7,135 @@
     activeScene: 'laguna',
     activePhoneTab: '360',
     downloadModalOpen: false,
+    videoModalOpen: false,
+    inlineVideoPlaying: false,
+    bgVideoMuted: true,
+    videoTheaterMode: false,
+    videoPanelTab: 'explorar',
+    videoSpeed: 1,
+    videoProgress: 0,
+    videoCurrentTime: '00:00',
+    videoDuration: '--:--',
+    videoPaused: true,
+    linkCopied: false,
+    lastReacted: '',
+    reactions: {
+        epico: 24,
+        laguna: 18,
+        quiero_ir: 31,
+        brutal: 15
+    },
+    userReactions: {},
     selectedRouteFilter: 'all',
-    showFloatingBar: false
+    showFloatingBar: false,
+    formatTime(sec) {
+        if (!sec || isNaN(sec)) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    },
+    openVideoModal() {
+        this.inlineVideoPlaying = false;
+        const vid = this.$refs.bgShowcaseVideo;
+        if (vid && !vid.paused) vid.pause();
+        const fileVid = this.$refs.inlineFileVideo;
+        if (fileVid && !fileVid.paused) fileVid.pause();
+        this.videoModalOpen = true;
+    },
+    closeVideoModal() {
+        this.videoModalOpen = false;
+        const vid = this.$refs.bgShowcaseVideo;
+        if (vid && vid.paused) vid.play().catch(() => {});
+    },
+    toggleBgMute() {
+        const vid = this.$refs.bgShowcaseVideo || this.$refs.inlineFileVideo;
+        if (!vid) return;
+        this.bgVideoMuted = !this.bgVideoMuted;
+        vid.muted = this.bgVideoMuted;
+        if (!this.bgVideoMuted) {
+            vid.play().catch(() => {});
+        }
+    },
+    toggleInlineFilePlay() {
+        const vid = this.$refs.bgShowcaseVideo || this.$refs.inlineFileVideo;
+        if (!vid) {
+            this.inlineVideoPlaying = true;
+            return;
+        }
+        if (vid.paused) {
+            vid.play().catch(() => {});
+            this.videoPaused = false;
+        } else {
+            vid.pause();
+            this.videoPaused = true;
+        }
+    },
+    setFileSpeed(rate) {
+        this.videoSpeed = rate;
+        const vid = this.$refs.bgShowcaseVideo || this.$refs.inlineFileVideo;
+        if (vid) vid.playbackRate = rate;
+    },
+    seekFilePercent(pct) {
+        const vid = this.$refs.bgShowcaseVideo || this.$refs.inlineFileVideo;
+        if (!vid || !vid.duration) return;
+        vid.currentTime = (pct / 100) * vid.duration;
+        vid.play().catch(() => {});
+    },
+    restartFileVideo() {
+        const vid = this.$refs.bgShowcaseVideo || this.$refs.inlineFileVideo;
+        if (!vid) return;
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+    },
+    togglePiP() {
+        const vid = this.$refs.bgShowcaseVideo || this.$refs.inlineFileVideo;
+        if (!vid || !document.pictureInPictureEnabled) return;
+        if (document.pictureInPictureElement) {
+            document.exitPictureInPicture().catch(() => {});
+        } else {
+            vid.requestPictureInPicture().catch(() => {});
+        }
+    },
+    copyVideoUrl(url) {
+        const target = url || window.location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(target).then(() => {
+                this.linkCopied = true;
+                setTimeout(() => { this.linkCopied = false; }, 2200);
+            }).catch(() => {});
+        }
+    },
+    toggleReaction(key) {
+        const active = !!this.userReactions[key];
+        this.userReactions[key] = !active;
+        this.reactions[key] = (this.reactions[key] || 0) + (active ? -1 : 1);
+        this.lastReacted = active ? '' : key;
+        try {
+            localStorage.setItem('h360_video_reactions', JSON.stringify({
+                counts: this.reactions,
+                mine: this.userReactions
+            }));
+        } catch (e) {}
+        if (!active) {
+            setTimeout(() => { if (this.lastReacted === key) this.lastReacted = ''; }, 450);
+        }
+    },
+    totalReactions() {
+        return Object.values(this.reactions).reduce((a, b) => a + b, 0);
+    },
+    initLanding() {
+        window.addEventListener('scroll', () => { this.showFloatingBar = window.scrollY > 350 });
+        try {
+            const saved = JSON.parse(localStorage.getItem('h360_video_reactions') || 'null');
+            if (saved && saved.counts && saved.mine) {
+                this.reactions = { ...this.reactions, ...saved.counts };
+                this.userReactions = saved.mine;
+            }
+        } catch (e) {}
+    }
 }"
-x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrollY > 350 })">
+@keydown.escape.window="closeVideoModal(); downloadModalOpen = false; mobileMenuOpen = false"
+x-init="initLanding()">
 
     <!-- ======================================================== -->
     <!-- 1. BARRA SUPERIOR INFORMATIVA                            -->
@@ -64,6 +189,12 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
 
             <!-- Menú de Enlaces Desktop -->
             <nav class="hidden md:flex items-center space-x-7 text-xs font-heading font-bold uppercase tracking-wider text-[#575D5F]">
+                {% if hero_config and hero_config.show_video_section %}
+                <a href="#video-showcase" class="hover:text-ochre transition-colors py-1 flex items-center gap-1 text-[#191C1F]">
+                    <span class="material-symbols-outlined text-[15px] text-ochre">play_circle</span>
+                    <span>Video</span>
+                </a>
+                {% endif %}
                 <a href="#app-features" class="hover:text-ochre transition-colors py-1">La App</a>
                 <a href="#panoramic-hud" class="hover:text-ochre transition-colors py-1 flex items-center gap-1">
                     <span>Tours 360°</span>
@@ -254,6 +385,24 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
                                 <span class="text-[11px] sm:text-xs font-bold text-[#191C1F]">APK Android</span>
                             </div>
                         </button>
+
+                        {% if hero_config and hero_config.show_hero_video_button %}
+                        <!-- Botón Ver Video (Estilo Cordillera Field Instrument) -->
+                        <button 
+                            type="button"
+                            @click="openVideoModal()"
+                            class="group flex items-center gap-2.5 px-3 sm:px-4 h-[42px] sm:h-[48px] md:h-[52px] rounded-lg bg-white hover:bg-[#191C1F] text-[#191C1F] hover:text-white border-2 border-[#191C1F] transition-all hover:scale-105 active:scale-95 shadow-sm">
+                            <span class="relative video-play-pulse w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-ochre text-white flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[16px] sm:text-[18px] ml-0.5">play_arrow</span>
+                            </span>
+                            <div class="text-left leading-none font-mono">
+                                <span class="text-[8px] sm:text-[9px] text-[#6E767D] group-hover:text-[#BCC2BD] block">
+                                    {% if hero_config.video_source == 'youtube' %}YOUTUBE HD{% else %}VIDEO OFICIAL{% endif %}
+                                </span>
+                                <span class="text-[11px] sm:text-xs font-bold">Ver video</span>
+                            </div>
+                        </button>
+                        {% endif %}
                     </div>
 
                     <!-- Puntos Clave de Confianza (Optimizados para móvil) -->
@@ -425,6 +574,572 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
             </div>
         </div>
     </main>
+
+    {% if hero_config and hero_config.show_video_section %}
+    <!-- ======================================================== -->
+    <!-- 3.5. VIDEO OFICIAL (ESTILO CORDILLERA FIELD INSTRUMENT)  -->
+    <!-- ======================================================== -->
+    <section id="video-showcase" class="py-12 sm:py-16 bg-white border-b border-[#DCE0DC]">
+        <div class="max-w-[1380px] mx-auto px-4 md:px-8">
+
+            <!-- Cabecera editorial alineada al resto del sitio -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-6 pb-4 border-b border-[#DCE0DC] gap-4">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-ochre uppercase mb-1.5">
+                        <span class="material-symbols-outlined text-[16px]">play_circle</span>
+                        <span>VIDEO OFICIAL · {% if hero_config.video_source == 'youtube' %}YOUTUBE HD{% else %}STREAMING DIRECTO{% endif %}</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl font-heading font-black text-[#191C1F] tracking-tight leading-tight">
+                        {{ hero_config.video_title|default:"Conoce el Nevado Huaguruncho en movimiento" }}
+                    </h2>
+                    {% if hero_config.video_subtitle %}
+                    <p class="text-[#575D5F] text-sm sm:text-base mt-1.5 font-body leading-relaxed">
+                        {{ hero_config.video_subtitle }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- Controles rápidos de vista (idénticos al estilo de pestañas del sitio) -->
+                <div class="flex items-center gap-1.5 bg-[#F2F3F8] p-1 rounded-xl border border-[#DCE0DC] text-[11px] font-mono font-bold shrink-0 w-fit">
+                    <button
+                        type="button"
+                        @click="videoTheaterMode = false"
+                        :class="!videoTheaterMode ? 'bg-white text-ochre shadow-sm border border-[#DCE0DC]' : 'text-[#575D5F] hover:text-[#191C1F] border border-transparent'"
+                        class="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[15px]">view_sidebar</span>
+                        <span>Estándar</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="videoTheaterMode = true"
+                        :class="videoTheaterMode ? 'bg-white text-ochre shadow-sm border border-[#DCE0DC]' : 'text-[#575D5F] hover:text-[#191C1F] border border-transparent'"
+                        class="px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap hidden sm:flex">
+                        <span class="material-symbols-outlined text-[15px]">aspect_ratio</span>
+                        <span>Teatro</span>
+                    </button>
+                    <button
+                        type="button"
+                        @click="openVideoModal()"
+                        class="px-3 py-1.5 rounded-lg bg-[#191C1F] hover:bg-ochre text-white transition-all flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                        <span class="material-symbols-outlined text-[15px]">open_in_full</span>
+                        <span>Modo Cine</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid interactivo: Visor de Video + Panel de Campo -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                <!-- COLUMNA PRINCIPAL: VISOR DE VIDEO CON MARCO DE INSTRUMENTO -->
+                <div
+                    :class="videoTheaterMode ? 'lg:col-span-12' : 'lg:col-span-8'"
+                    class="transition-all duration-300 flex flex-col">
+
+                    <div class="bg-[#ECEEF2] border border-[#191C1F] rounded-2xl overflow-hidden shadow-xl flex flex-col flex-grow">
+
+                        <!-- Barra superior de telemetría del visor -->
+                        <div class="bg-[#ECEEF2] px-3 sm:px-4 py-2 border-b border-[#DCE0DC] flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-[#575D5F]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full" :class="(inlineVideoPlaying || {% if hero_config.video_source == 'file' and hero_config.video_autoplay_muted %}true{% else %}false{% endif %}) ? 'bg-yareta animate-pulse' : 'bg-ochre'"></span>
+                                <span class="font-bold text-[#191C1F]">VISOR H360</span>
+                                <span class="text-[#BCC2BD] hidden sm:inline">|</span>
+                                <span class="hidden sm:inline">NEVADO HUAGURUNCHO · 5,742 m</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-white border border-[#DCE0DC] text-[#191C1F] font-bold">
+                                    {% if hero_config.video_source == 'youtube' %}YOUTUBE{% else %}MP4 / HD{% endif %}
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-glacial border border-glacial-border text-yareta font-bold hidden xs:inline">
+                                    16:9
+                                </span>
+                                <button
+                                    type="button"
+                                    x-show="inlineVideoPlaying"
+                                    @click="inlineVideoPlaying = false"
+                                    class="px-2 py-0.5 rounded bg-white hover:bg-ochre hover:text-white border border-[#DCE0DC] text-[#575D5F] font-bold transition-colors flex items-center gap-1"
+                                    style="display: none;"
+                                    title="Volver a la portada">
+                                    <span class="material-symbols-outlined text-[13px]">replay</span>
+                                    <span>Portada</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pantalla 16:9 -->
+                        <div class="relative w-full aspect-video bg-[#14171A] overflow-hidden">
+
+                            {% if hero_config.video_source == 'youtube' %}
+                            <!-- YOUTUBE: Carga diferida (Lite Embed) sin iframe hasta hacer clic -->
+                            <template x-if="!inlineVideoPlaying">
+                                <button
+                                    type="button"
+                                    @click="inlineVideoPlaying = true"
+                                    class="group relative w-full h-full block text-left focus:outline-none cursor-pointer"
+                                    aria-label="Reproducir video de Huaguruncho 360°">
+                                    <img
+                                        src="{{ hero_config.video_poster_url|default:hero_config.get_youtube_thumbnail_url }}"
+                                        alt="{{ hero_config.video_title|default:'Video oficial Huaguruncho 360°' }}"
+                                        onerror="this.onerror=null;this.src='{{ hero_config.get_youtube_thumbnail_fallback_url }}';"
+                                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]">
+
+                                    <!-- Velo sutil para legibilidad -->
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30 group-hover:via-black/10 transition-colors"></div>
+
+                                    <!-- Etiqueta superior estilo #panoramic-hud -->
+                                    <div class="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 flex items-center justify-between gap-2 pointer-events-none">
+                                        <div class="bg-black/75 backdrop-blur-md text-white border border-white/20 px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-mono flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[14px] sm:text-[15px] text-yareta-container">location_on</span>
+                                            <span>HUACHÓN, PASCO · PERÚ</span>
+                                        </div>
+                                        <div class="bg-white/95 backdrop-blur-md text-[#191C1F] border border-[#DCE0DC] px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-mono font-bold hidden sm:flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[14px] text-ochre">bolt</span>
+                                            <span>CARGA RÁPIDA</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Botón Play táctil central -->
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                                        <div class="video-play-pulse relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-ochre group-hover:bg-ochre-hover text-white flex items-center justify-center shadow-[0_12px_36px_rgba(164,55,22,0.55)] border-2 border-white/90 transition-transform duration-300 group-hover:scale-110">
+                                            <span class="material-symbols-outlined text-[36px] sm:text-[44px] ml-0.5">play_arrow</span>
+                                        </div>
+                                        <span class="px-3 py-1 rounded-full bg-white/95 text-[#191C1F] border border-[#DCE0DC] text-[10px] sm:text-xs font-mono font-bold shadow-md opacity-95 group-hover:bg-[#191C1F] group-hover:text-white group-hover:border-[#191C1F] transition-colors">
+                                            PULSA PARA REPRODUCIR
+                                        </span>
+                                    </div>
+
+                                    <!-- Barra inferior de info -->
+                                    <div class="absolute bottom-3 inset-x-3 sm:bottom-4 sm:inset-x-4 flex items-center justify-between gap-2 pointer-events-none">
+                                        <div class="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#DCE0DC] text-[10px] sm:text-xs font-mono text-[#191C1F] max-w-[80%]">
+                                            <strong class="text-ochre">Video en HD:</strong> Se activa al instante sin ralentizar tu celular.
+                                        </div>
+                                        <div class="bg-black/75 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-mono font-bold border border-white/15 hidden sm:flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[14px] text-ochre">thumb_up</span>
+                                            <span x-text="totalReactions()">88</span>
+                                        </div>
+                                    </div>
+                                </button>
+                            </template>
+
+                            <template x-if="inlineVideoPlaying">
+                                <iframe
+                                    src="{{ hero_config.get_youtube_embed_url }}"
+                                    title="{{ hero_config.video_title|default:'Video oficial Huaguruncho 360°' }}"
+                                    class="w-full h-full border-0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allowfullscreen></iframe>
+                            </template>
+
+                            {% elif hero_config.video_source == 'file' %}
+                                {% if hero_config.video_autoplay_muted %}
+                                <!-- ARCHIVO SUBIDO: Autoplay mudo en bucle con controles interactivos -->
+                                <video
+                                    x-ref="bgShowcaseVideo"
+                                    autoplay
+                                    muted
+                                    loop
+                                    playsinline
+                                    preload="metadata"
+                                    @loadedmetadata="videoDuration = formatTime($el.duration); videoPaused = $el.paused"
+                                    @timeupdate="videoCurrentTime = formatTime($el.currentTime); videoProgress = $el.duration ? Math.round(($el.currentTime / $el.duration) * 100) : 0"
+                                    @play="videoPaused = false"
+                                    @pause="videoPaused = true"
+                                    poster="{% if hero_config.video_poster_url %}{{ hero_config.video_poster_url }}{% else %}{% static 'images/huaguruncho_hero.jpg' %}{% endif %}"
+                                    class="w-full h-full object-cover">
+                                    <source src="{{ hero_config.video_file.url }}" type="{{ hero_config.video_mime_type }}">
+                                    Tu navegador no soporta video HTML5.
+                                </video>
+
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none"></div>
+
+                                <div class="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-white/95 text-[#191C1F] border border-[#DCE0DC] text-[10px] sm:text-xs font-mono font-bold flex items-center gap-1.5 pointer-events-none">
+                                        <span class="w-2 h-2 rounded-full bg-yareta animate-pulse"></span>
+                                        <span>BUCLE EN VIVO</span>
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            @click="toggleInlineFilePlay()"
+                                            class="px-2.5 py-1.5 rounded-lg bg-black/75 hover:bg-[#191C1F] border border-white/20 text-white text-[10px] sm:text-xs font-mono font-bold transition-colors flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]" x-text="videoPaused ? 'play_arrow' : 'pause'">pause</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            @click="toggleBgMute()"
+                                            class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-black/75 hover:bg-ochre border border-white/20 text-white text-[10px] sm:text-xs font-mono font-bold transition-colors flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[15px]" x-text="bgVideoMuted ? 'volume_off' : 'volume_up'">volume_off</span>
+                                            <span x-text="bgVideoMuted ? 'AUDIO' : 'SILENCIAR'">AUDIO</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Barra de progreso interactiva inferior -->
+                                <div class="absolute bottom-0 inset-x-0 px-3 sm:px-4 pb-3 pt-6 bg-gradient-to-t from-black/75 to-transparent flex items-center gap-3 text-[10px] font-mono text-white">
+                                    <span x-text="videoCurrentTime">00:00</span>
+                                    <div class="flex-1 h-1.5 bg-white/25 rounded-full overflow-hidden">
+                                        <div class="h-full bg-ochre rounded-full transition-all duration-150" :style="'width:' + videoProgress + '%'"></div>
+                                    </div>
+                                    <span x-text="videoDuration">--:--</span>
+                                </div>
+                                {% else %}
+                                <!-- ARCHIVO SUBIDO: Portada + HTML5 video con seguimiento de tiempo -->
+                                <template x-if="!inlineVideoPlaying">
+                                    <button
+                                        type="button"
+                                        @click="inlineVideoPlaying = true"
+                                        class="group relative w-full h-full block text-left focus:outline-none cursor-pointer"
+                                        aria-label="Reproducir video de Huaguruncho 360°">
+                                        <img
+                                            src="{% if hero_config.video_poster_url %}{{ hero_config.video_poster_url }}{% else %}{% static 'images/huaguruncho_hero.jpg' %}{% endif %}"
+                                            alt="{{ hero_config.video_title|default:'Video oficial Huaguruncho 360°' }}"
+                                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]">
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30 group-hover:via-black/10 transition-colors"></div>
+
+                                        <div class="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 flex items-center justify-between gap-2 pointer-events-none">
+                                            <div class="bg-black/75 backdrop-blur-md text-white border border-white/20 px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-xs font-mono flex items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-[14px] text-yareta-container">location_on</span>
+                                                <span>HUACHÓN, PASCO · PERÚ</span>
+                                            </div>
+                                            <div class="bg-white/95 text-[#191C1F] border border-[#DCE0DC] px-2.5 py-1 rounded-lg text-[10px] sm:text-xs font-mono font-bold hidden sm:flex items-center gap-1">
+                                                <span class="material-symbols-outlined text-[14px] text-yareta">movie</span>
+                                                <span>VIDEO DIRECTO HD</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                                            <div class="video-play-pulse relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-ochre group-hover:bg-ochre-hover text-white flex items-center justify-center shadow-[0_12px_36px_rgba(164,55,22,0.55)] border-2 border-white/90 transition-transform duration-300 group-hover:scale-110">
+                                                <span class="material-symbols-outlined text-[36px] sm:text-[44px] ml-0.5">play_arrow</span>
+                                            </div>
+                                            <span class="px-3 py-1 rounded-full bg-white/95 text-[#191C1F] border border-[#DCE0DC] text-[10px] sm:text-xs font-mono font-bold shadow-md">
+                                                PULSA PARA REPRODUCIR
+                                            </span>
+                                        </div>
+                                    </button>
+                                </template>
+
+                                <template x-if="inlineVideoPlaying">
+                                    <video
+                                        x-ref="inlineFileVideo"
+                                        controls
+                                        autoplay
+                                        playsinline
+                                        preload="metadata"
+                                        @loadedmetadata="videoDuration = formatTime($el.duration); videoPaused = $el.paused"
+                                        @timeupdate="videoCurrentTime = formatTime($el.currentTime); videoProgress = $el.duration ? Math.round(($el.currentTime / $el.duration) * 100) : 0"
+                                        @play="videoPaused = false"
+                                        @pause="videoPaused = true"
+                                        poster="{% if hero_config.video_poster_url %}{{ hero_config.video_poster_url }}{% else %}{% static 'images/huaguruncho_hero.jpg' %}{% endif %}"
+                                        class="w-full h-full object-contain bg-black">
+                                        <source src="{{ hero_config.video_file.url }}" type="{{ hero_config.video_mime_type }}">
+                                        Tu navegador no soporta video HTML5.
+                                    </video>
+                                </template>
+                                {% endif %}
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Barra inferior interactiva (reacciones rápidas + accesos) -->
+                        <div class="bg-white border-t border-[#DCE0DC] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                                <span class="text-[10px] font-mono font-bold text-[#6E767D] uppercase mr-1 hidden sm:inline">Reacciona:</span>
+                                <button
+                                    type="button"
+                                    @click="toggleReaction('epico')"
+                                    :class="[userReactions.epico ? 'bg-ochre text-white border-ochre' : 'bg-[#F8F9FD] text-[#191C1F] border-[#DCE0DC] hover:border-[#191C1F]', lastReacted === 'epico' ? 'reaction-pop' : '']"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold transition-colors flex items-center gap-1 shrink-0">
+                                    <span>⛰️</span>
+                                    <span x-text="reactions.epico">24</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="toggleReaction('laguna')"
+                                    :class="[userReactions.laguna ? 'bg-yareta text-white border-yareta' : 'bg-[#F8F9FD] text-[#191C1F] border-[#DCE0DC] hover:border-[#191C1F]', lastReacted === 'laguna' ? 'reaction-pop' : '']"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold transition-colors flex items-center gap-1 shrink-0">
+                                    <span>💧</span>
+                                    <span x-text="reactions.laguna">18</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="toggleReaction('quiero_ir')"
+                                    :class="[userReactions.quiero_ir ? 'bg-[#191C1F] text-white border-[#191C1F]' : 'bg-[#F8F9FD] text-[#191C1F] border-[#DCE0DC] hover:border-[#191C1F]', lastReacted === 'quiero_ir' ? 'reaction-pop' : '']"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold transition-colors flex items-center gap-1 shrink-0">
+                                    <span>🎒</span>
+                                    <span x-text="reactions.quiero_ir">31</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="toggleReaction('brutal')"
+                                    :class="[userReactions.brutal ? 'bg-ochre text-white border-ochre' : 'bg-[#F8F9FD] text-[#191C1F] border-[#DCE0DC] hover:border-[#191C1F]', lastReacted === 'brutal' ? 'reaction-pop' : '']"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold transition-colors flex items-center gap-1 shrink-0">
+                                    <span>🔥</span>
+                                    <span x-text="reactions.brutal">15</span>
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-2 text-[11px] font-mono">
+                                <button
+                                    type="button"
+                                    @click="copyVideoUrl('{% if hero_config.video_source == 'youtube' %}{{ hero_config.video_youtube_url|escapejs }}{% else %}{% endif %}')"
+                                    :class="linkCopied ? 'bg-yareta text-white border-yareta' : 'bg-[#F8F9FD] hover:bg-[#ECEEF2] text-[#191C1F] border-[#DCE0DC]'"
+                                    class="px-2.5 py-1 rounded-lg border font-bold transition-all flex items-center gap-1 whitespace-nowrap">
+                                    <span class="material-symbols-outlined text-[14px]" x-text="linkCopied ? 'check' : 'share'">share</span>
+                                    <span x-text="linkCopied ? '¡Copiado!' : 'Compartir'">Compartir</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="openVideoModal()"
+                                    class="px-2.5 py-1 rounded-lg bg-ochre hover:bg-ochre-hover text-white font-bold transition-colors flex items-center gap-1 whitespace-nowrap active:scale-95">
+                                    <span class="material-symbols-outlined text-[14px]">fullscreen</span>
+                                    <span class="hidden sm:inline">Expandir</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: PANEL INTERACTIVO DE CAMPO -->
+                <aside
+                    x-show="!videoTheaterMode"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 translate-y-2"
+                    x-transition:enter-end="opacity-100 translate-y-0"
+                    class="lg:col-span-4 flex flex-col">
+
+                    <div class="bg-[#F8F9FD] border border-[#DCE0DC] rounded-2xl p-4 sm:p-5 flex flex-col justify-between flex-grow shadow-sm">
+                        <div>
+                            <!-- Pestañas del Panel (igual que el mockup del smartphone) -->
+                            <div class="flex gap-1 mb-4 bg-[#ECEEF2] p-1 rounded-xl border border-[#DCE0DC] text-[10px] sm:text-[11px] font-mono font-bold">
+                                <button
+                                    type="button"
+                                    @click="videoPanelTab = 'explorar'"
+                                    :class="videoPanelTab === 'explorar' ? 'bg-white text-ochre shadow-sm' : 'text-[#575D5F] hover:text-[#191C1F]'"
+                                    class="flex-1 py-1.5 rounded-lg transition-all">
+                                    Explorar
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="videoPanelTab = 'controles'"
+                                    :class="videoPanelTab === 'controles' ? 'bg-white text-ochre shadow-sm' : 'text-[#575D5F] hover:text-[#191C1F]'"
+                                    class="flex-1 py-1.5 rounded-lg transition-all">
+                                    Controles
+                                </button>
+                                <button
+                                    type="button"
+                                    @click="videoPanelTab = 'ficha'"
+                                    :class="videoPanelTab === 'ficha' ? 'bg-white text-ochre shadow-sm' : 'text-[#575D5F] hover:text-[#191C1F]'"
+                                    class="flex-1 py-1.5 rounded-lg transition-all">
+                                    Ficha
+                                </button>
+                            </div>
+
+                            <!-- TAB 1: EXPLORAR -->
+                            <div x-show="videoPanelTab === 'explorar'" class="space-y-2.5">
+                                <div class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">
+                                    Sigue explorando el Nevado
+                                </div>
+
+                                <button
+                                    type="button"
+                                    @click="inlineVideoPlaying = true"
+                                    class="w-full text-left p-3 rounded-xl bg-white hover:border-ochre border border-[#DCE0DC] transition-all flex items-center gap-3 group shadow-sm">
+                                    <div class="w-9 h-9 rounded-lg bg-ochre text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                                        <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-heading font-bold text-[#191C1F] truncate">Reproducir video aquí</div>
+                                        <div class="text-[10px] font-mono text-[#6E767D]">Inicia el reproductor sin salir</div>
+                                    </div>
+                                    <span class="material-symbols-outlined text-[16px] text-[#BCC2BD] group-hover:text-ochre">chevron_right</span>
+                                </button>
+
+                                <a
+                                    href="#panoramic-hud"
+                                    class="w-full p-3 rounded-xl bg-white hover:border-[#191C1F] border border-[#DCE0DC] transition-all flex items-center gap-3 group">
+                                    <div class="w-9 h-9 rounded-lg bg-glacial text-ochre flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[20px]">view_in_ar</span>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-heading font-bold text-[#191C1F] truncate">Adelanto en 360°</div>
+                                        <div class="text-[10px] font-mono text-[#6E767D]">Laguna, mirador y plaza</div>
+                                    </div>
+                                    <span class="material-symbols-outlined text-[16px] text-[#BCC2BD] group-hover:text-[#191C1F]">arrow_downward</span>
+                                </a>
+
+                                <a
+                                    href="#rutas-topo"
+                                    class="w-full p-3 rounded-xl bg-white hover:border-[#191C1F] border border-[#DCE0DC] transition-all flex items-center gap-3 group">
+                                    <div class="w-9 h-9 rounded-lg bg-glacial text-yareta flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[20px]">alt_route</span>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-heading font-bold text-[#191C1F] truncate">Ver rutas y caminatas</div>
+                                        <div class="text-[10px] font-mono text-[#6E767D]">Desde paseos fáciles a glaciar</div>
+                                    </div>
+                                    <span class="material-symbols-outlined text-[16px] text-[#BCC2BD] group-hover:text-[#191C1F]">arrow_downward</span>
+                                </a>
+
+                                <a
+                                    href="#huella-cero"
+                                    class="w-full p-3 rounded-xl bg-white hover:border-yareta border border-[#DCE0DC] transition-all flex items-center gap-3 group">
+                                    <div class="w-9 h-9 rounded-lg bg-yareta/10 text-yareta flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-[20px]">eco</span>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-xs font-heading font-bold text-[#191C1F] truncate">Programa Huella Cero</div>
+                                        <div class="text-[10px] font-mono text-[#6E767D]">Turismo limpio y responsable</div>
+                                    </div>
+                                    <span class="material-symbols-outlined text-[16px] text-[#BCC2BD] group-hover:text-yareta">arrow_downward</span>
+                                </a>
+                            </div>
+
+                            <!-- TAB 2: CONTROLES INTERACTIVOS -->
+                            <div x-show="videoPanelTab === 'controles'" class="space-y-3" style="display: none;">
+                                <div class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">
+                                    Acciones del reproductor
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 text-[11px] font-mono font-bold">
+                                    <button
+                                        type="button"
+                                        @click="videoTheaterMode = !videoTheaterMode"
+                                        class="p-2.5 rounded-xl bg-white hover:border-[#191C1F] border border-[#DCE0DC] text-[#191C1F] flex flex-col items-center gap-1 transition-all">
+                                        <span class="material-symbols-outlined text-[20px] text-ochre">aspect_ratio</span>
+                                        <span>Modo Teatro</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        @click="openVideoModal()"
+                                        class="p-2.5 rounded-xl bg-white hover:border-[#191C1F] border border-[#DCE0DC] text-[#191C1F] flex flex-col items-center gap-1 transition-all">
+                                        <span class="material-symbols-outlined text-[20px] text-ochre">open_in_full</span>
+                                        <span>Modo Cine</span>
+                                    </button>
+                                </div>
+
+                                {% if hero_config.video_source == 'file' %}
+                                <!-- Controles avanzados para archivo MP4/WebM -->
+                                <div class="p-3 rounded-xl bg-white border border-[#DCE0DC] space-y-2.5">
+                                    <div class="flex items-center justify-between text-[10px] font-mono text-[#6E767D]">
+                                        <span class="font-bold">SALTO RÁPIDO</span>
+                                        <span x-text="videoCurrentTime + ' / ' + videoDuration">00:00 / --:--</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1.5 text-[10px] font-mono font-bold">
+                                        <button type="button" @click="seekFilePercent(0)" class="py-1.5 rounded-lg bg-[#F2F3F8] hover:bg-ochre hover:text-white transition-colors">Inicio</button>
+                                        <button type="button" @click="seekFilePercent(25)" class="py-1.5 rounded-lg bg-[#F2F3F8] hover:bg-ochre hover:text-white transition-colors">25%</button>
+                                        <button type="button" @click="seekFilePercent(50)" class="py-1.5 rounded-lg bg-[#F2F3F8] hover:bg-ochre hover:text-white transition-colors">50%</button>
+                                        <button type="button" @click="seekFilePercent(75)" class="py-1.5 rounded-lg bg-[#F2F3F8] hover:bg-ochre hover:text-white transition-colors">75%</button>
+                                    </div>
+                                    <div class="text-[10px] font-mono font-bold text-[#6E767D] pt-1">VELOCIDAD</div>
+                                    <div class="flex gap-1 text-[10px] font-mono font-bold">
+                                        <template x-for="rate in [0.75, 1, 1.25, 1.5, 2]" :key="rate">
+                                            <button
+                                                type="button"
+                                                @click="setFileSpeed(rate)"
+                                                :class="videoSpeed === rate ? 'bg-[#191C1F] text-white' : 'bg-[#F2F3F8] text-[#575D5F] hover:text-[#191C1F]'"
+                                                class="flex-1 py-1.5 rounded-lg transition-colors"
+                                                x-text="rate + 'x'">
+                                            </button>
+                                        </template>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-1.5 pt-1 text-[10px] font-mono font-bold">
+                                        <button
+                                            type="button"
+                                            @click="toggleBgMute()"
+                                            class="py-1.5 rounded-lg bg-[#F2F3F8] hover:bg-[#ECEEF2] text-[#191C1F] flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]" x-text="bgVideoMuted ? 'volume_up' : 'volume_off'">volume_up</span>
+                                            <span x-text="bgVideoMuted ? 'Audio' : 'Silenciar'">Audio</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            @click="togglePiP()"
+                                            class="py-1.5 rounded-lg bg-[#F2F3F8] hover:bg-[#ECEEF2] text-[#191C1F] flex items-center justify-center gap-1">
+                                            <span class="material-symbols-outlined text-[15px]">picture_in_picture_alt</span>
+                                            <span>Flotante</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <!-- Controles para YouTube -->
+                                <div class="p-3 rounded-xl bg-white border border-[#DCE0DC] space-y-2">
+                                    <a
+                                        href="{{ hero_config.video_youtube_url }}"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="w-full py-2 px-3 rounded-lg bg-[#F8F9FD] hover:bg-[#191C1F] hover:text-white border border-[#DCE0DC] text-[#191C1F] text-[11px] font-mono font-bold transition-colors flex items-center justify-between">
+                                        <span class="flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[16px] text-ochre">smart_display</span>
+                                            <span>Abrir en YouTube</span>
+                                        </span>
+                                        <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                    </a>
+                                    <button
+                                        type="button"
+                                        @click="inlineVideoPlaying = !inlineVideoPlaying"
+                                        class="w-full py-2 px-3 rounded-lg bg-[#F8F9FD] hover:bg-ochre hover:text-white border border-[#DCE0DC] text-[#191C1F] text-[11px] font-mono font-bold transition-colors flex items-center justify-between">
+                                        <span class="flex items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-[16px]" x-text="inlineVideoPlaying ? 'replay' : 'play_arrow'">play_arrow</span>
+                                            <span x-text="inlineVideoPlaying ? 'Volver a la portada' : 'Iniciar aquí mismo'">Iniciar aquí mismo</span>
+                                        </span>
+                                    </button>
+                                    <p class="text-[10px] font-mono text-[#6E767D] leading-relaxed pt-1">
+                                        Tip: usa el modo <strong>youtube-nocookie</strong> para mayor privacidad y carga ultrarrápida.
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- TAB 3: FICHA TÉCNICA DE CAMPO -->
+                            <div x-show="videoPanelTab === 'ficha'" class="space-y-2.5" style="display: none;">
+                                <div class="text-[10px] font-mono font-bold text-[#6E767D] uppercase tracking-wider">
+                                    Datos de expedición
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                                    <div class="p-2.5 rounded-xl bg-white border border-[#DCE0DC]">
+                                        <span class="text-[9px] text-[#6E767D] block">ALTITUD MÁX</span>
+                                        <span class="font-bold text-[#191C1F]">5,742 m s.n.m.</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-white border border-[#DCE0DC]">
+                                        <span class="text-[9px] text-[#6E767D] block">REGIÓN</span>
+                                        <span class="font-bold text-[#191C1F]">Pasco, Perú</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-white border border-[#DCE0DC]">
+                                        <span class="text-[9px] text-[#6E767D] block">COORDENADAS</span>
+                                        <span class="font-bold text-ochre">-10.531, -75.924</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-xl bg-white border border-[#DCE0DC]">
+                                        <span class="text-[9px] text-[#6E767D] block">FUENTE</span>
+                                        <span class="font-bold text-yareta">{% if hero_config.video_source == 'youtube' %}YouTube HD{% else %}Archivo Local{% endif %}</span>
+                                    </div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-white border border-[#DCE0DC] text-[11px] text-[#575D5F] leading-relaxed">
+                                    Impulsado por la <strong>Oficina de Investigación UNDAC</strong> junto a la Comunidad Campesina de Huachón.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CTA inferior fijo en el panel -->
+                        <div class="mt-4 pt-4 border-t border-[#DCE0DC] flex items-center justify-between gap-2">
+                            <div class="text-[10px] font-mono text-[#6E767D]">
+                                <span class="font-bold text-[#191C1F] block" x-text="totalReactions() + ' reacciones'">88 reacciones</span>
+                                <span>Huaguruncho 360°</span>
+                            </div>
+                            <button
+                                type="button"
+                                @click="downloadModalOpen = true"
+                                class="px-3.5 py-2 rounded-xl bg-ochre hover:bg-ochre-hover active:scale-95 text-white text-xs font-heading font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px]">download</span>
+                                <span>Descargar App</span>
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
     <!-- ======================================================== -->
     <!-- 4. BENEFICIOS CLAVE DE LA APLICACIÓN                     -->
@@ -1059,6 +1774,69 @@ x-init="window.addEventListener('scroll', () => { showFloatingBar = window.scrol
             </button>
         </div>
     </div>
+
+    {% if hero_config and hero_config.has_active_video %}
+    <!-- ======================================================== -->
+    <!-- MODAL CINEMATOGRÁFICO DE VIDEO                           -->
+    <!-- ======================================================== -->
+    <div
+        x-show="videoModalOpen"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        @click.self="closeVideoModal()"
+        class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-md"
+        style="display: none;">
+        <div
+            class="w-full max-w-5xl rounded-2xl overflow-hidden border border-white/20 bg-[#14171A] shadow-2xl">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-mono font-bold text-ochre uppercase tracking-wider block">
+                        VIDEO OFICIAL · HUAGURUNCHO 360°
+                    </span>
+                    <h3 class="text-sm sm:text-base font-heading font-bold text-white truncate">
+                        {{ hero_config.video_title|default:"Conoce el Nevado Huaguruncho en movimiento" }}
+                    </h3>
+                </div>
+                <button
+                    type="button"
+                    @click="closeVideoModal()"
+                    aria-label="Cerrar video"
+                    class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-ochre text-white text-xs font-mono font-bold flex items-center gap-1 transition-colors shrink-0">
+                    <span class="hidden sm:inline">CERRAR</span>
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+            </div>
+            <div class="relative w-full aspect-video bg-black">
+                <template x-if="videoModalOpen">
+                    {% if hero_config.video_source == 'youtube' %}
+                    <iframe
+                        src="{{ hero_config.get_youtube_embed_url }}"
+                        title="{{ hero_config.video_title|default:'Video oficial Huaguruncho 360°' }}"
+                        class="w-full h-full border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen></iframe>
+                    {% elif hero_config.video_source == 'file' %}
+                    <video
+                        controls
+                        autoplay
+                        playsinline
+                        preload="metadata"
+                        poster="{% if hero_config.video_poster_url %}{{ hero_config.video_poster_url }}{% else %}{% static 'images/huaguruncho_hero.jpg' %}{% endif %}"
+                        class="w-full h-full object-contain bg-black">
+                        <source src="{{ hero_config.video_file.url }}" type="{{ hero_config.video_mime_type }}">
+                        Tu navegador no soporta video HTML5.
+                    </video>
+                    {% endif %}
+                </template>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
     <!-- ======================================================== -->
     <!-- MODAL DE DESCARGA RESPONSIVE                             -->

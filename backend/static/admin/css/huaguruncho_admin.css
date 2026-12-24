@@ -1824,12 +1824,34 @@ body.in-tour-studio .studio-google-app {
 #nav-sidebar, .huaguruncho-sidebar {
   background: #ffffff !important;
   border-right: 1px solid #e2e8f0 !important;
+  flex: 0 0 250px !important;
   width: 250px !important;
   min-width: 250px !important;
+  max-width: 250px !important;
+  box-sizing: border-box !important;
   box-shadow: none !important;
   padding: 12px 10px !important;
   overflow-y: auto !important;
   height: calc(100vh - 50px) !important;
+}
+
+.main.shifted > #nav-sidebar {
+  left: 0 !important;
+  margin-left: 0 !important;
+  visibility: visible !important;
+  display: block !important;
+}
+
+.main:not(.shifted) > #nav-sidebar {
+  display: none !important;
+}
+
+.main.shifted > #nav-sidebar + .content {
+  max-width: calc(100% - 272px) !important;
+}
+
+.main:not(.shifted) > #nav-sidebar + .content {
+  max-width: calc(100% - 22px) !important;
 }
 
 html[data-theme="dark"] #nav-sidebar,
@@ -1844,6 +1866,7 @@ html[data-theme="dark"] .huaguruncho-sidebar {
   border-left: none !important;
   border-radius: 0 6px 6px 0 !important;
   width: 22px !important;
+  flex: 0 0 22px !important;
   height: 38px !important;
   cursor: pointer !important;
   color: #64748b !important;
@@ -1851,6 +1874,21 @@ html[data-theme="dark"] .huaguruncho-sidebar {
   align-items: center !important;
   justify-content: center !important;
   top: 60px !important;
+}
+
+/* Evitar doble flecha (Django ::before + SVG personalizado) */
+.toggle-nav-sidebar::before,
+.main.shifted .toggle-nav-sidebar::before {
+  content: none !important;
+  display: none !important;
+}
+
+#toggle-nav-sidebar .toggle-icon-collapse {
+  transition: transform 0.2s ease;
+}
+
+.main:not(.shifted) #toggle-nav-sidebar .toggle-icon-collapse {
+  transform: rotate(180deg);
 }
 
 #toggle-nav-sidebar:hover {
@@ -1988,10 +2026,17 @@ html[data-theme="dark"] .huaguruncho-sidebar {
   font-size: 11px;
 }
 
-body.nav-sidebar-closed #nav-sidebar {
-  display: none !important;
-}
-
 body.nav-sidebar-closed #content-start {
   margin-left: 0 !important;
+}
+
+/* Mantener sidebar oculto solo en pantallas móviles (igual que Django Admin) */
+@media (max-width: 767px) {
+  #nav-sidebar, #toggle-nav-sidebar {
+    display: none !important;
+  }
+  .main > #nav-sidebar + .content,
+  .main.shifted > #nav-sidebar + .content {
+    max-width: 100% !important;
+  }
 }

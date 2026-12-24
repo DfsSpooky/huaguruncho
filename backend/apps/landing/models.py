@@ -1,10 +1,28 @@
+import mimetypes
+import re
+from urllib.parse import parse_qs, urlparse
+
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
+
+YOUTUBE_ID_RE = re.compile(r'^[A-Za-z0-9_-]{11}$')
 
 
 class LandingHeroConfig(models.Model):
     """
     Configuración central y personalizable del Hero y Descargas de la Landing Page.
     """
+    class VideoSource(models.TextChoices):
+        NONE = 'none', 'Sin video (oculto)'
+        YOUTUBE = 'youtube', 'Enlace de YouTube'
+        FILE = 'file', 'Archivo de video subido (MP4 / WebM)'
+
+    class VideoDisplayMode(models.TextChoices):
+        BOTH = 'both', 'Sección destacada + botón "Ver video" en el Hero'
+        SECTION = 'section', 'Solo sección destacada de video'
+        HERO_MODAL = 'hero_modal', 'Solo botón "Ver video" en el Hero (modal)'
+
     title_line_1 = models.CharField(
         max_length=120,
         default="Explora el Apu Sagrado.",
@@ -36,7 +54,60 @@ class LandingHeroConfig(models.Model):
         verbose_name="Activar Efecto de Partículas de Nieve",
         help_text="Muestra suaves copos de nieve animados en el fondo del Hero."
     )
-    
+
+    # Configuración del Video de la Landing
+    video_source = models.CharField(
+        max_length=20,
+        choices=VideoSource.choices,
+        default=VideoSource.NONE,
+        verbose_name="Fuente del Video",
+        help_text="Elige si el video de la landing será un enlace de YouTube o un archivo subido directamente."
+    )
+    video_display_mode = models.CharField(
+        max_length=20,
+        choices=VideoDisplayMode.choices,
+        default=VideoDisplayMode.BOTH,
+        verbose_name="Dónde Mostrar el Video",
+        help_text="Puedes mostrar una sección destacada cinematográfica, un botón en el Hero que abre modal, o ambos."
+    )
+    video_youtube_url = models.URLField(
+        max_length=500,
+        blank=True,
+        verbose_name="Enlace de YouTube",
+        help_text="Pega cualquier URL válida de YouTube (watch?v=..., youtu.be/..., shorts/..., embed/...)."
+    )
+    video_file = models.FileField(
+        upload_to="landing/video/",
+        null=True,
+        blank=True,
+        validators=[FileExtensionValidator(allowed_extensions=['mp4', 'webm', 'mov', 'm4v'])],
+        verbose_name="Archivo de Video (MP4 / WebM / MOV)",
+        help_text="Recomendado: MP4 (H.264) o WebM optimizado (< 50 MB). Para producción pesada, se sugiere YouTube o CDN/S3."
+    )
+    video_poster_image = models.ImageField(
+        upload_to="landing/video/posters/",
+        null=True,
+        blank=True,
+        verbose_name="Imagen de Portada (Poster / Miniatura)",
+        help_text="Opcional: se muestra antes de reproducir el video. Si se deja vacía, YouTube usará su miniatura automática y los archivos subirán la foto del nevado."
+    )
+    video_title = models.CharField(
+        max_length=140,
+        blank=True,
+        default="Conoce el Nevado Huaguruncho en movimiento",
+        verbose_name="Título de la Sección de Video"
+    )
+    video_subtitle = models.TextField(
+        blank=True,
+        default="Recorre sus lagunas turquesas, senderos altoandinos y la experiencia real que vivirás con la app Huaguruncho 360°.",
+        verbose_name="Subtítulo de la Sección de Video"
+    )
+    video_autoplay_muted = models.BooleanField(
+        default=False,
+        verbose_name="Reproducir en bucle sin sonido (solo archivo subido)",
+        help_text="Si está activo, el archivo MP4/WebM inicia automáticamente mudo y en bucle con botón flotante para activar el audio."
+    )
+
     # Enlaces de Tiendas y Archivos
     app_store_url = models.URLField(
         max_length=500,
@@ -93,6 +164,116 @@ class LandingHeroConfig(models.Model):
 
     def __str__(self):
         return f"Configuración Hero ({self.title_line_1})"
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.video_source == self.VideoSource.YOUTUBE:
+            if not self.video_youtube_url:
+                errors['video_youtube_url'] = "Ingresa un enlace de YouTube o cambia la fuente del video."
+            elif not self.get_youtube_video_id():
+                errors['video_youtube_url'] = (
+                    "El enlace no parece ser una URL válida de YouTube "
+                    "(ej. https://www.youtube.com/watch?v=... o https://youtu.be/...)."
+                )
+        elif self.video_source == self.VideoSource.FILE:
+            if not self.video_file:
+                errors['video_file'] = "Sube un archivo de video (MP4, WebM o MOV) o cambia la fuente del video."
+        if errors:
+            raise ValidationError(errors)
+
+    def get_youtube_video_id(self):
+        if not self.video_youtube_url:
+            return None
+        try:
+            parsed = urlparse(self.video_youtube_url.strip())
+        except Exception:
+            return None
+        host = parsed.netloc.lower()
+        if host.startswith('www.'):
+            host = host[4:]
+        if host.startswith('m.'):
+            host = host[2:]
+
+        candidate = None
+        if host == 'youtu.be':
+            parts = [p for p in parsed.path.split('/') if p]
+            candidate = parts[0] if parts else None
+        elif host in ('youtube.com', 'youtube-nocookie.com'):
+            if parsed.path == '/watch':
+                candidate = parse_qs(parsed.query).get('v', [None])[0]
+            else:
+                parts = [p for p in parsed.path.split('/') if p]
+                if len(parts) >= 2 and parts[0] in ('embed', 'shorts', 'live', 'v'):
+                    candidate = parts[1]
+
+        if candidate and YOUTUBE_ID_RE.match(candidate):
+            return candidate
+        return None
+
+    def get_youtube_embed_url(self):
+        video_id = self.get_youtube_video_id()
+        if not video_id:
+            return ''
+        return f"https://www.youtube-nocookie.com/embed/{video_id}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+
+    def get_youtube_thumbnail_url(self):
+        video_id = self.get_youtube_video_id()
+        if not video_id:
+            return ''
+        return f"https://i.ytimg.com/vi/{video_id}/maxresdefault.jpg"
+
+    def get_youtube_thumbnail_fallback_url(self):
+        video_id = self.get_youtube_video_id()
+        if not video_id:
+            return ''
+        return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+
+    @property
+    def video_mime_type(self):
+        if not self.video_file:
+            return 'video/mp4'
+        guessed, _ = mimetypes.guess_type(self.video_file.name)
+        if guessed:
+            return guessed
+        lower_name = self.video_file.name.lower()
+        if lower_name.endswith('.webm'):
+            return 'video/webm'
+        if lower_name.endswith('.mov'):
+            return 'video/quicktime'
+        return 'video/mp4'
+
+    @property
+    def has_active_video(self):
+        if self.video_source == self.VideoSource.YOUTUBE:
+            return bool(self.get_youtube_video_id())
+        if self.video_source == self.VideoSource.FILE:
+            return bool(self.video_file)
+        return False
+
+    @property
+    def show_video_section(self):
+        return self.has_active_video and self.video_display_mode in (
+            self.VideoDisplayMode.SECTION,
+            self.VideoDisplayMode.BOTH,
+        )
+
+    @property
+    def show_hero_video_button(self):
+        return self.has_active_video and self.video_display_mode in (
+            self.VideoDisplayMode.HERO_MODAL,
+            self.VideoDisplayMode.BOTH,
+        )
+
+    @property
+    def video_poster_url(self):
+        if self.video_poster_image:
+            return self.video_poster_image.url
+        if self.video_source == self.VideoSource.YOUTUBE:
+            return self.get_youtube_thumbnail_url()
+        if self.hero_background_image:
+            return self.hero_background_image.url
+        return ''
 
 
 class LandingMetric(models.Model):

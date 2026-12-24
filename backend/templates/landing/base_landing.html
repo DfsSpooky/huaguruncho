@@ -222,6 +222,40 @@
             background-size: 32px 32px;
         }
 
+        /* Rejilla oscura para sección cinematográfica de video */
+        .carto-grid-dark {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Halo animado del botón Play */
+        @keyframes videoPulse {
+            0% { transform: scale(1); opacity: 0.65; }
+            70% { transform: scale(1.42); opacity: 0; }
+            100% { transform: scale(1.42); opacity: 0; }
+        }
+        .video-play-pulse::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 2px solid #A43716;
+            animation: videoPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        /* Rebote táctil para reacciones interactivas */
+        @keyframes reactionPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.22) rotate(-4deg); }
+            65% { transform: scale(0.95) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .reaction-pop {
+            animation: reactionPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         /* Ocultar barra de scroll para listas horizontales en móviles */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
