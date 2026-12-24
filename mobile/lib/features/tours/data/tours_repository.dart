@@ -88,7 +88,6 @@ class ToursRepository {
   Future<List<SceneModel>> getScenesForRoute(String? routeUuid) async {
     String? targetRouteUuid = routeUuid;
 
-    // Si no se especificó ruta (ej. desde la pestaña inferior 360°), obtener la primera ruta activa con escenas 360° del backend
     if (targetRouteUuid == null || targetRouteUuid.isEmpty) {
       final availableRoutes = await getAvailableTourRoutes();
       if (availableRoutes.isNotEmpty) {
@@ -97,7 +96,6 @@ class ToursRepository {
     }
 
     if (targetRouteUuid != null && targetRouteUuid.isNotEmpty) {
-      // 1. Priorizar API REST en vivo para reflejar al instante los puntos, fotos y ángulos creados en el Studio
       try {
         final response = await _dioClient.dio.get(ApiEndpoints.routeScenes(targetRouteUuid));
         if (response.statusCode == 200 && response.data != null) {
@@ -111,7 +109,6 @@ class ToursRepository {
               .toList();
 
           if (remoteScenes.isNotEmpty) {
-            // Enriquecer con path local si ya existe un paquete offline descargado de esa escena
             final List<SceneModel> enriched = [];
             for (final sc in remoteScenes) {
               try {
@@ -132,7 +129,6 @@ class ToursRepository {
         }
       } catch (_) {}
 
-      // 2. Fallback Offline desde Drift si no hay conexión a internet
       try {
         final localScenes = await _db.getScenesForRoute(targetRouteUuid);
         if (localScenes.isNotEmpty) {
@@ -180,7 +176,6 @@ class ToursRepository {
       } catch (_) {}
     }
 
-    // 3. Fallback a escenas Demo Locales
     return _getDemoScenes();
   }
 

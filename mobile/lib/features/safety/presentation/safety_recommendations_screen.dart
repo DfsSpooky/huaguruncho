@@ -66,7 +66,6 @@ class SafetyRecommendationsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Botón directo a Centro de Emergencia SOS
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -133,7 +132,6 @@ class SafetyRecommendationsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 12),
 
-                // Botón directo a Mochila Virtual / Checklist interactivo
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -199,7 +197,6 @@ class SafetyRecommendationsScreen extends ConsumerWidget {
 
                 const SizedBox(height: 20),
 
-                // Lista agrupada de recomendaciones
                 ...grouped.entries.map((entry) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 18.0),
@@ -232,7 +229,6 @@ class SafetyRecommendationsScreen extends ConsumerWidget {
                   );
                 }),
 
-                // Mensaje ambiental al final
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(

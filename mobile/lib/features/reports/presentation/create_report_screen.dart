@@ -173,7 +173,6 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Sello de Almacenamiento Autónomo
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -201,7 +200,6 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
                 ),
                 const SizedBox(height: 18),
 
-                // 2. Tipología del Incidente
                 const Text(
                   '01 // TIPOLOGÍA DEL INCIDENTE AMBIENTAL *',
                   style: TextStyle(
@@ -270,7 +268,6 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
 
                 const SizedBox(height: 18),
 
-                // 3. Descripción Técnica del Hallazgo
                 const Text(
                   '02 // DESCRIPCIÓN TÉCNICA DEL HALLAZGO *',
                   style: TextStyle(
@@ -311,7 +308,6 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
 
                 const SizedBox(height: 18),
 
-                // 4. Telemetría GPS Satelital
                 const Text(
                   '03 // UBICACIÓN GPS DEL LUGAR',
                   style: TextStyle(
@@ -395,7 +391,6 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
 
                 const SizedBox(height: 18),
 
-                // 5. Evidencia Fotográfica de Campo
                 const Text(
                   '04 // REGISTRO FOTOGRÁFICO DE CAMPO',
                   style: TextStyle(
@@ -521,7 +516,6 @@ class _CreateReportScreenState extends ConsumerState<CreateReportScreen> {
 
                 const SizedBox(height: 26),
 
-                // 6. Botón Táctico de Sellado de Acta
                 InkWell(
                   onTap: _isSaving ? null : _submitReport,
                   borderRadius: BorderRadius.circular(8),

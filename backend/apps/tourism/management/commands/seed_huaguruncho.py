@@ -35,7 +35,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE('=== INICIANDO CARGA DE SEED DATA: HUAGURUNCHO 360 ==='))
 
-        # 1. Usuarios del Sistema
         admin_user, created = User.objects.get_or_create(
             email='admin@huaguruncho.pe',
             defaults={
@@ -94,7 +93,6 @@ class Command(BaseCommand):
             ranger_user.save()
             self.stdout.write(self.style.SUCCESS('✔ Guardabosques guardaparque@huaguruncho.pe creado'))
 
-        # 2. Recomendaciones de Seguridad y Sostenibilidad
         recommendations = [
             (SafetyRecommendation.Category.EQUIPAMIENTO, 'Calzado de alta montaña', 'Usa botas de trekking impermeables y con buen agarre para terrenos rocosos y húmedos.', 1),
             (SafetyRecommendation.Category.EQUIPAMIENTO, 'Vestimenta en 3 capas', '1ra capa térmica transpirable, 2da capa polar/abrigo, 3ra capa cortavientos e impermeable.', 2),
@@ -122,18 +120,17 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(recommendations)} recomendaciones de seguridad cargadas'))
 
-        # 3. Ruta Principal con Trazo GeoJSON y Altimetría (Huachón 3,400m -> Huascacocha 4,250m -> Mirador 4,680m)
         huaguruncho_track_coords = [
-            [-75.952130, -10.605120, 3400.0],  # 0.0 km - Plaza Huachón
-            [-75.954800, -10.601200, 3480.0],  # 0.8 km - Salida del Pueblo
-            [-75.958200, -10.595400, 3610.0],  # 2.1 km - Inicio Quebrada
-            [-75.961500, -10.589800, 3720.0],  # 3.4 km - Bosque de Queñuales
-            [-75.965400, -10.582300, 3850.0],  # 4.5 km - Pampa Chichuraque / Rodal Puya
-            [-75.970200, -10.574100, 3990.0],  # 6.2 km - Abra Chichuraque
-            [-75.974500, -10.565800, 4110.0],  # 7.9 km - Quebrada Huascacocha
-            [-75.981450, -10.551240, 4250.0],  # 9.8 km - Laguna Huascacocha Campamento
-            [-75.986200, -10.542100, 4420.0],  # 12.0 km - Morrena Glaciar
-            [-75.992810, -10.528930, 4680.0],  # 14.5 km - Mirador Frontal Glaciar
+            [-75.952130, -10.605120, 3400.0],
+            [-75.954800, -10.601200, 3480.0],
+            [-75.958200, -10.595400, 3610.0],
+            [-75.961500, -10.589800, 3720.0],
+            [-75.965400, -10.582300, 3850.0],
+            [-75.970200, -10.574100, 3990.0],
+            [-75.974500, -10.565800, 4110.0],
+            [-75.981450, -10.551240, 4250.0],
+            [-75.986200, -10.542100, 4420.0],
+            [-75.992810, -10.528930, 4680.0],
         ]
 
         elevation_profile_data = [
@@ -177,14 +174,12 @@ class Command(BaseCommand):
         )
         self.stdout.write(self.style.SUCCESS('✔ Ruta piloto Huachón – Mirador Huaguruncho lista'))
 
-        # Asignar portada oficial de la ruta si no existe
         if not route.cover_image:
             cover_path = settings.BASE_DIR / 'static' / 'images' / 'huaguruncho_cover.jpg'
             if cover_path.exists():
                 with open(cover_path, 'rb') as f:
                     route.cover_image.save('huaguruncho_cover.jpg', ContentFile(f.read()), save=True)
 
-        # 4. Puntos de Interés (POIs)
         pois_data = [
             ('Plaza Mayor de Huachón', PointOfInterest.POICategory.QUEBRADA, 3400, -10.605120, -75.952130, 'Villa andina tradicional, punto de inicio para la expedición al glaciar.', 1),
             ('Pampa Chichuraque', PointOfInterest.POICategory.FLORA_RODAL, 3850, -10.582300, -75.965400, 'Amplia planicie de puna con rodales de Puya Raimondi milenarias.', 2),
@@ -208,7 +203,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(pois_data)} puntos de interés (POIs) cargados'))
 
-        # 5. Escenas 360° y Hotspots con Panoramas Reales
         def get_bundled_panorama(static_filename, target_filename):
             static_path = settings.BASE_DIR / 'static' / 'images' / static_filename
             if static_path.exists():
@@ -224,7 +218,7 @@ class Command(BaseCommand):
                 try:
                     if not scene.panorama_image.storage.exists(scene.panorama_image.name):
                         needs_file = True
-                    elif scene.panorama_image.size < 1000:  # Archivo dummy de 43 bytes
+                    elif scene.panorama_image.size < 1000:
                         needs_file = True
                 except Exception:
                     needs_file = True
@@ -277,7 +271,6 @@ class Command(BaseCommand):
             if sc.panorama_image and not sc.thumbnail:
                 sc.save()
 
-        # Hotspots
         Hotspot.objects.update_or_create(
             source_scene=scene1,
             title='Hacia Laguna Huascacocha',
@@ -364,7 +357,6 @@ class Command(BaseCommand):
         )
         self.stdout.write(self.style.SUCCESS('✔ Escenas 360° y Hotspots configurados'))
 
-        # 6. Catálogo de Biodiversidad Altoandina
         species_data = [
             (
                 'Puya Raimondi',
@@ -464,7 +456,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(species_data)} especies de biodiversidad cargadas'))
 
-        # 7. Estaciones Meteorológicas de Montaña
         stations_data = [
             (
                 'Pueblo de Huachón', 3400, 14.0, 4.0, 'Parcialmente Nublado', 'wb_cloudy',
@@ -521,7 +512,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(stations_data)} estaciones meteorológicas cargadas'))
 
-        # 8. Alerta Meteorológica de Montaña
         WeatherAlert.objects.update_or_create(
             title='Descenso Térmico y Heladas en Laguna Huascacocha',
             defaults={
@@ -534,7 +524,6 @@ class Command(BaseCommand):
             }
         )
 
-        # 9. Audioguías y Relatos Culturales Bilingües
         audio_guides_data = [
             (
                 'La Leyenda del Apu Huaguruncho',
@@ -587,7 +576,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(audio_guides_data)} audioguías bilingües cargadas'))
 
-        # 10. Directorio de Servicios Comunitarios de Huachón
         services_data = [
             (
                 'Asociación de Guías Oficiales de Huachón',
@@ -668,7 +656,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(services_data)} servicios comunitarios cargados'))
 
-        # 11. Contactos de Emergencia SOS
         emergency_data = [
             ('Policía de Alta Montaña (DEPSAM Pasco)', '105', '+51 980 122 345', 'Brigada policial especializada en búsqueda y rescate técnico en glaciares y cordilleras.', 'local_police_rounded', 1),
             ('Centro de Salud Huachón', '063-421111', '+51 063 421111', 'Atención médica de urgencias, balones de oxígeno medicinal y tratamiento de mal agudo de montaña (soroche).', 'medical_services_rounded', 2),
@@ -689,7 +676,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(emergency_data)} contactos de emergencia cargados'))
 
-        # 12. Muro Comunitario de Centinelas
         posts_data = [
             (
                 'Valeria Mendoza',
@@ -740,11 +726,9 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(posts_data)} publicaciones comunitarias cargadas'))
 
-        # 13. Paquete Offline
         update_or_create_offline_package(route)
         self.stdout.write(self.style.SUCCESS('✔ Manifiesto de Paquete Offline regenerado'))
 
-        # 14. Gamificación: Medallas y Logros Ecológicos
         badges_data = [
             (
                 'caminante-lnt',
@@ -803,7 +787,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(badges_data)} medallas de Guardián Glacial cargadas'))
 
-        # 15. Gamificación: Sellos de Pasaporte de Montaña con Coordenadas GPS Satelitales
         stamps_data = [
             ('Sello Plaza Mayor de Huachón', 'Huachón Hatun Kancha Sello', 3400, -10.605120, -75.952130, 'location_city', 'STAMP-HUA-3400', 1),
             ('Sello Pampa Chichuraque', 'Chichuraque Pampa Sello', 3850, -10.582300, -75.965400, 'forest', 'STAMP-CHI-3850', 2),
@@ -828,7 +811,6 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(stamps_data)} sellos del Pasaporte de Montaña con GPS cargados'))
 
-        # 16. Reportes Ambientales de Prueba
         EnvironmentalReport.objects.update_or_create(
             local_uuid='seed-demo-report-001',
             defaults={
@@ -859,7 +841,6 @@ class Command(BaseCommand):
         )
         self.stdout.write(self.style.SUCCESS('✔ Eco-reportes ambientales de prueba creados'))
 
-        # 17. Avisos Oficiales y Comunicados de la Municipalidad Distrital de Huachón
         notices_data = [
             (
                 'Mantenimiento Preventivo Vía Huachón – Pampa Chichuraque',
@@ -920,14 +901,12 @@ class Command(BaseCommand):
             )
         self.stdout.write(self.style.SUCCESS(f'✔ {len(notices_data)} avisos de la Municipalidad de Huachón cargados'))
 
-        # 18. Limpieza de expediciones piloto de prueba
         TrekkingExpedition.objects.filter(
             tourist_name='Carlos Mendoza Quispe',
             emergency_contact_name__icontains='María Mendoza',
         ).delete()
         self.stdout.write(self.style.SUCCESS('✔ Bitácora COEL lista (sin expediciones simuladas)'))
 
-        # 19. Reseñas y Calificaciones de Servicios Comunitarios
         first_service = CommunityService.objects.first()
         if first_service:
             CommunityServiceReview.objects.update_or_create(

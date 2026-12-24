@@ -186,9 +186,6 @@ class RouteAdmin(admin.ModelAdmin):
         return JsonResponse({'updated': updated, 'health': route_health(route)})
 
 
-    # ------------------------------------------------------------------
-    # API JSON del Studio (autoguardado, arrastrar, orientar, publicar)
-    # ------------------------------------------------------------------
     SCENE_PATCH_FIELDS = {
         'title': str, 'description': str,
         'latitude': float, 'longitude': float, 'altitude_masl': int,
@@ -200,7 +197,6 @@ class RouteAdmin(admin.ModelAdmin):
     }
 
     def _studio_json_request(self, request):
-        """Valida método y permiso; devuelve (payload, error_response)."""
         if request.method != 'POST':
             return None, JsonResponse({'detail': 'Método no permitido.'}, status=405)
         if not self.has_change_permission(request):
@@ -214,7 +210,6 @@ class RouteAdmin(admin.ModelAdmin):
 
     @staticmethod
     def _coerce_fields(payload, allowed):
-        """Convierte solo los campos presentes; '' o null → None (o '' en textos)."""
         values = {}
         for field, cast in allowed.items():
             if field not in payload:
@@ -235,7 +230,6 @@ class RouteAdmin(admin.ModelAdmin):
         return values
 
     def studio_data_view(self, request, object_id):
-        """Mismos datos que /api/v1/routes/<uuid>/studio-data/, también para rutas en borrador."""
         route = get_object_or_404(Route, pk=object_id)
         scenes = route.scenes.filter(is_active=True).order_by('sequence').prefetch_related('hotspots')
         pois = route.points_of_interest.filter(is_active=True).order_by('order')
@@ -275,7 +269,6 @@ class RouteAdmin(admin.ModelAdmin):
             setattr(scene, field, value)
         scene.save()
 
-        # Si cambió la ubicación o la orientación, reorientar las flechas de la escena
         if {'latitude', 'longitude', 'heading', 'altitude_masl'} & set(values):
             from apps.tourism.services.route_studio import orient_navigation_hotspots
             orient_navigation_hotspots(route, scene_uuid=scene.uuid)
@@ -334,7 +327,6 @@ class RouteAdmin(admin.ModelAdmin):
         return JsonResponse({'order': order, 'previous': previous, 'changed': order != previous})
 
     def upload_scene_view(self, request, object_id):
-        """Crea una parada a partir de una foto 360° (subida masiva / arrastrar al mapa)."""
         _payload, error = self._studio_json_request(request)
         if error:
             return error
@@ -403,8 +395,7 @@ class RouteAdmin(admin.ModelAdmin):
 
             if title and title.strip():
                 scene.title = title.strip()
-            
-            # Normalizar separadores decimales (soporte para comas de localización española)
+
             if lat:
                 lat = str(lat).replace(',', '.').strip()
             if lng:
@@ -418,8 +409,6 @@ class RouteAdmin(admin.ModelAdmin):
             if init_pitch:
                 init_pitch = str(init_pitch).replace(',', '.').strip()
 
-            # Solo se actualizan los campos enviados: arrastrar un marcador o fijar la
-            # vista inicial no debe borrar rumbo, altitud ni descripción.
             if 'latitude' in request.POST:
                 scene.latitude = lat if lat else None
             if 'longitude' in request.POST:
@@ -461,7 +450,6 @@ class RouteAdmin(admin.ModelAdmin):
         route = get_object_or_404(Route, pk=object_id)
         scene = get_object_or_404(TourScene, uuid=scene_uuid, route=route)
         scene.delete()
-        # Re-indexar secuencias ordenadas de los hitos restantes
         for idx, s in enumerate(route.scenes.all().order_by('sequence', 'created_at'), start=1):
             if s.sequence != idx:
                 s.sequence = idx
@@ -476,7 +464,6 @@ class RouteAdmin(admin.ModelAdmin):
     def auto_link_htmx_view(self, request, object_id):
         from apps.tourism.services.route_studio import link_consecutive_scenes
         route = get_object_or_404(Route, pk=object_id)
-        # Enlaces de ida y vuelta orientados con el GPS real de cada parada
         link_consecutive_scenes(route)
 
         updated_scenes = route.scenes.all().order_by('sequence').prefetch_related('hotspots')
@@ -529,7 +516,6 @@ class RouteAdmin(admin.ModelAdmin):
                     )
                     created_scenes.append(scene)
 
-                # Auto-enlazar en cadena Street View
                 for i in range(len(created_scenes) - 1):
                     curr = created_scenes[i]
                     nxt = created_scenes[i + 1]
@@ -853,9 +839,9 @@ class HotspotAdmin(admin.ModelAdmin):
     @admin.display(description='Tipo de Hotspot')
     def hotspot_type_badge(self, obj):
         colors = {
-            Hotspot.HotspotType.NAVIGATION: '#0288D1',   # Blue
-            Hotspot.HotspotType.INFORMATION: '#388E3C',  # Green
-            Hotspot.HotspotType.WARNING: '#D32F2F',      # Red
+            Hotspot.HotspotType.NAVIGATION: '#0288D1',
+            Hotspot.HotspotType.INFORMATION: '#388E3C',
+            Hotspot.HotspotType.WARNING: '#D32F2F',
         }
         color = colors.get(obj.type, '#666')
         return format_html(
@@ -1590,6 +1576,4 @@ class CheckpointVisitorLogAdmin(admin.ModelAdmin):
             '<span style="background-color: {}; color: {}; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">{}</span>',
             bg, color, label
         )
-
-
 

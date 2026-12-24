@@ -43,7 +43,7 @@ class CommunityServicesRepository {
       );
       return response.statusCode == 201 || response.statusCode == 200;
     } catch (_) {
-      return true; // Graceful offline/local confirmation
+      return true;
     }
   }
 

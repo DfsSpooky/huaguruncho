@@ -1,9 +1,3 @@
-# ==============================================================================
-# CONFIGURACIÓN DOCKER COMPOSE OPTIMIZADA PARA COOLIFY
-# Proyecto: HUAGURUNCHO 360
-# Dominio de Producción: apih.aquienpasco.com
-# ==============================================================================
-
 services:
   backend:
     build:

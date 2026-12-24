@@ -68,7 +68,6 @@ class SyncService {
       );
     }
 
-    // Cambiar estado a syncing
     for (final r in pending) {
       await _db.updateReportStatus(r.localUuid, 'syncing');
     }
@@ -108,7 +107,6 @@ class SyncService {
 
           if (success && serverUuid != null) {
             bool photoSuccess = true;
-            // Subir imagen si existe (optimizándola primero en Rust para redes de baja cobertura)
             if (originalReport.localImagePath != null && originalReport.localImagePath!.isNotEmpty) {
               final imgFile = File(originalReport.localImagePath!);
               if (await imgFile.exists()) {

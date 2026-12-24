@@ -1,12 +1,3 @@
-/* =====================================================================
-   HUAGURUNCHO 360° · Tour 360 Studio interactivo
-   - Asistente por pasos y estados vacíos
-   - Mapa ↔ 360: cono de visión, calibración visual del norte
-   - Autoguardado con «Deshacer», menú contextual y arrastre de puntos en el 360
-   - Reordenar paradas, subida masiva de fotos 360 y GPX arrastrando archivos
-   - Vista previa en celular, publicar, transiciones, recorrido guiado
-   Depende de window.Studio (definido en studio.html).
-   ===================================================================== */
 (function () {
   'use strict';
 
@@ -16,9 +7,6 @@
   var BASE = '/admin/tourism/route/' + S.routePk + '/studio/';
   var TOUR_KEY = 'h360-studio-tour-v1';
 
-  // ------------------------------------------------------------------
-  // Utilidades
-  // ------------------------------------------------------------------
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function esc(str) { return S.escapeHtml(str); }
@@ -90,9 +78,6 @@
     htmx.ajax('GET', BASE + 'scene-inspector/' + S.activeSceneUuid + '/', { target: '#scene-inspector-panel', swap: 'innerHTML' });
   }
 
-  // ------------------------------------------------------------------
-  // Aviso con «Deshacer» y pila de deshacer
-  // ------------------------------------------------------------------
   var undoStack = [];
   var snackTimer = null;
   var snackbar = el('div', 'sp-snackbar');
@@ -129,10 +114,7 @@
       .catch(function (e) { snack('No se pudo deshacer: ' + e.message); });
   }
 
-  // ------------------------------------------------------------------
-  // Autoguardado del inspector
-  // ------------------------------------------------------------------
-  var pending = {};          // { sceneUuid: { field: value } }
+  var pending = {};
   var saveTimer = null;
   var inflight = Promise.resolve();
 
@@ -206,7 +188,6 @@
         updateInspectorHeader(sc);
       }
       var geoChanged = ['latitude', 'longitude', 'heading', 'altitude_masl'].some(function (f) { return f in fields; });
-      // Re-sincronizar: marcadores, tarjeta, salud; recargar el 360 si cambiaron las flechas
       return S.sync({ refreshHotspots: geoChanged && uuid === S.activeSceneUuid }).then(function () {
         if (opts.refreshInspector && uuid === S.activeSceneUuid) refreshInspector();
         updateStepper();
@@ -246,7 +227,6 @@
     }
   });
   document.addEventListener('keydown', function (evt) {
-    // Enter en un campo de una línea guarda al instante en vez de enviar el formulario
     if (evt.key === 'Enter' && evt.target.matches && evt.target.matches('#scene-inspector-form input[data-autosave]')) {
       evt.preventDefault();
       flushSaves();
@@ -257,16 +237,12 @@
     if (evt.target.matches && evt.target.matches('#scene-inspector-form [data-autosave]')) flushSaves();
   });
 
-  // Con autoguardado ya no hace falta preguntar: se guarda lo pendiente y se continúa
   window.confirmDiscardStudioChanges = function () {
     flushSaves();
     return true;
   };
   window.addEventListener('pagehide', function () { flushSaves(true); flushPendingDeletes(true); });
 
-  // ------------------------------------------------------------------
-  // Puntos (hotspots): mirar, borrar con deshacer, arrastrar
-  // ------------------------------------------------------------------
   function findHotspot(uuid) {
     for (var i = 0; i < S.scenes.length; i++) {
       var hs = (S.scenes[i].hotspots || []).find(function (h) { return h.uuid === uuid; });
@@ -281,7 +257,7 @@
     try { S.viewer.lookAt(found.hotspot.pitch, found.hotspot.yaw, S.viewer.getHfov(), 700); } catch (_) {}
   }
 
-  var pendingDeletes = {};   // uuid → { timer, url }
+  var pendingDeletes = {};
 
   function deleteHotspot(btn) {
     var row = btn.closest('[data-hotspot-row]');
@@ -323,7 +299,6 @@
     Object.keys(pendingDeletes).forEach(function (uuid) { commitDelete(uuid, keepalive); });
   }
 
-  // Arrastrar puntos dentro del 360
   var drag = null;
   var suppressClickUntil = 0;
   var panoEl = $('#panorama-viewer');
@@ -340,7 +315,6 @@
       if (evt.button !== 0 || calibrating) return;
       var hsDiv = evt.target.closest && evt.target.closest('[data-hotspot-uuid]');
       if (!hsDiv || !S.viewer) return;
-      // Evitar que el visor gire mientras se arrastra el punto
       evt.stopPropagation();
       evt.preventDefault();
       drag = { uuid: hsDiv.getAttribute('data-hotspot-uuid'), div: hsDiv, x: evt.clientX, y: evt.clientY, moved: false, raf: 0, last: null };
@@ -363,7 +337,7 @@
         if (!c) return;
         cfg.pitch = c[0];
         cfg.yaw = c[1];
-        v.setPitch(v.getPitch(), false);  // fuerza el redibujado de los puntos
+        v.setPitch(v.getPitch(), false);
       });
     });
 
@@ -380,7 +354,6 @@
       saveHotspotPosition(d.uuid, to, d.orig, true);
     });
 
-    // El clic que sigue a un arrastre no debe abrir el punto
     panoEl.addEventListener('click', function (evt) {
       if (Date.now() < suppressClickUntil) { evt.stopPropagation(); evt.preventDefault(); }
     }, true);
@@ -401,9 +374,6 @@
     }).catch(function (e) { snack('⚠️ No se pudo mover el punto: ' + e.message); });
   }
 
-  // ------------------------------------------------------------------
-  // Menú contextual: clic en el 360 para añadir algo justo ahí
-  // ------------------------------------------------------------------
   var menu = null, menuPin = null;
   var down = null;
 
@@ -530,9 +500,6 @@
     if (titleInput) setTimeout(function () { titleInput.focus(); titleInput.select(); }, 50);
   }
 
-  // ------------------------------------------------------------------
-  // Cono de visión en el mapa
-  // ------------------------------------------------------------------
   var cone = null, coneLast = '';
   function updateCone() {
     requestAnimationFrame(updateCone);
@@ -550,7 +517,7 @@
     coneLast = key;
     var lat = +sc.latitude, lng = +sc.longitude;
     var brg = norm360(yaw + (sc.heading || 0));
-    var radius = 70 * Math.pow(2, 16 - zoom);  // ~70 px en pantalla
+    var radius = 70 * Math.pow(2, 16 - zoom);
     var pts = [[lat, lng]];
     for (var a = -hfov / 2; a <= hfov / 2 + 0.01; a += hfov / 16) pts.push(destination(lat, lng, brg + a, radius));
     pts.push([lat, lng]);
@@ -562,9 +529,6 @@
   }
   requestAnimationFrame(updateCone);
 
-  // ------------------------------------------------------------------
-  // Calibración visual del norte
-  // ------------------------------------------------------------------
   var calibrating = false, calibBanner = null, calibCross = null, calibLine = null;
 
   function startNorthCalibration() {
@@ -624,9 +588,6 @@
     });
   }
 
-  // ------------------------------------------------------------------
-  // Clic en el mapa: calibrar o ubicar una parada sin GPS
-  // ------------------------------------------------------------------
   function onMapClick(e) {
     if (calibrating) { finishCalibration(e.latlng); return true; }
     var sc = S.activeScene;
@@ -648,9 +609,6 @@
   }
   attachMapListeners();
 
-  // ------------------------------------------------------------------
-  // Lista de paradas: arrastrar para reordenar + herramientas
-  // ------------------------------------------------------------------
   var dragCard = null;
 
   function decorateList() {
@@ -737,9 +695,6 @@
     }).catch(function (e) { snack('⚠️ ' + e.message); });
   }
 
-  // ------------------------------------------------------------------
-  // Subida masiva de fotos 360 y GPX (botón o arrastrando archivos)
-  // ------------------------------------------------------------------
   var photoInput = el('input');
   photoInput.type = 'file';
   photoInput.accept = 'image/jpeg,image/png,image/webp';
@@ -827,7 +782,6 @@
       .catch(function (e) { snack('⚠️ No se pudo leer el GPX: ' + e.message); });
   }
 
-  // Zonas para soltar
   function addDropOverlay(panel, html) {
     if (!panel) return null;
     var ov = el('div', 'sp-drop-overlay', html);
@@ -866,9 +820,6 @@
     uploadPhotos(files, latlng);
   });
 
-  // ------------------------------------------------------------------
-  // Estados vacíos
-  // ------------------------------------------------------------------
   function trackHasCoords() {
     var t = S.geojsonTrack;
     if (!t) return false;
@@ -914,9 +865,6 @@
     }
   }
 
-  // ------------------------------------------------------------------
-  // Asistente por pasos
-  // ------------------------------------------------------------------
   var health = null;
   var stepper = el('div', 'studio-stepper');
   stepper.setAttribute('role', 'navigation');
@@ -1059,9 +1007,6 @@
       .catch(function (e) { snack('⚠️ ' + e.message); });
   }
 
-  // ------------------------------------------------------------------
-  // Publicar / borrador
-  // ------------------------------------------------------------------
   function setPublishButton(published) {
     var btn = $('#studio-publish-btn');
     if (!btn) return;
@@ -1098,9 +1043,6 @@
     go();
   }
 
-  // ------------------------------------------------------------------
-  // Vista previa en celular
-  // ------------------------------------------------------------------
   var phone = null;
   function openPhonePreview() {
     if (!S.scenes.length) { snack('Sube al menos una foto 360° para ver la vista previa'); return; }
@@ -1160,9 +1102,6 @@
     phone = null;
   }
 
-  // ------------------------------------------------------------------
-  // Celebración
-  // ------------------------------------------------------------------
   function celebrate(message) {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { snack(message); return; }
     var box = el('div', 'sp-confetti');
@@ -1182,9 +1121,6 @@
     snack(message);
   }
 
-  // ------------------------------------------------------------------
-  // Recorrido guiado (primera visita)
-  // ------------------------------------------------------------------
   var COACH = [
     { sel: '.studio-stepper', title: 'Sigue los pasos', text: 'Estos 6 pasos te guían de principio a fin. Toca cualquiera para ver qué falta y hacerlo con un clic.' },
     { sel: '#map-panel', title: 'El mapa y tu mirada', text: 'El cono azul muestra hacia dónde miras en el 360°. Arrastra los marcadores para mover una parada, o suelta aquí fotos y archivos GPX.' },
@@ -1247,9 +1183,6 @@
   });
   window.addEventListener('resize', function () { if (coach) showCoachStep(); });
 
-  // ------------------------------------------------------------------
-  // Atajos de teclado
-  // ------------------------------------------------------------------
   document.addEventListener('keydown', function (evt) {
     if (evt.key === 'Escape') {
       closeContextMenu(); closePopover(); closePhonePreview(); stopNorthCalibration(); endCoachTour();
@@ -1269,9 +1202,6 @@
     }
   });
 
-  // ------------------------------------------------------------------
-  // Eventos del Studio
-  // ------------------------------------------------------------------
   document.addEventListener('studio:scene-selected', function () {
     closeContextMenu();
     stopNorthCalibration();
@@ -1284,10 +1214,6 @@
     if (id === 'scene-inspector-panel') noteState('idle');
   });
 
-  // ------------------------------------------------------------------
-  // Tooltips: nombre + qué hace, para botones que solo muestran un icono
-  // ------------------------------------------------------------------
-  // Controles que crean Leaflet / Pannellum (vienen sin texto o en inglés)
   var TIP_SELECTORS = [
     ['.leaflet-control-zoom-in', 'Acercar mapa', 'También con la rueda del ratón'],
     ['.leaflet-control-zoom-out', 'Alejar mapa', 'También con la rueda del ratón'],
@@ -1311,7 +1237,6 @@
     if (!node || node.nodeType !== 1 || node.closest('[data-hotspot-uuid], .leaflet-marker-icon')) return null;
     var host = node.closest('[data-tip], [data-tip-desc], [title], ' + TIP_SELECTORS.map(function (t) { return t[0]; }).join(', '));
     if (!host || host === document.body || host.closest('.sp-tip')) return null;
-    // Un title nativo se convierte en data-tip para no mostrar dos tooltips
     if (host.hasAttribute('title')) {
       var t = host.getAttribute('title');
       host.removeAttribute('title');
@@ -1319,7 +1244,6 @@
     }
     var title = host.getAttribute('data-tip');
     var desc = host.getAttribute('data-tip-desc');
-    // Los textos propios en español mandan sobre los de Leaflet / Pannellum
     for (var i = 0; i < TIP_SELECTORS.length; i++) {
       if (host.matches(TIP_SELECTORS[i][0])) {
         title = TIP_SELECTORS[i][1] || title || (host.getAttribute('aria-label') || '').trim();
@@ -1330,7 +1254,6 @@
     var visible = (host.innerText || '').replace(/\s+/g, ' ').trim();
     if (!title && desc) title = visible || host.getAttribute('aria-label');
     if (!title) return null;
-    // Si el botón ya muestra exactamente ese texto y no hay descripción, no hace falta tooltip
     if (!desc && visible && visible.toLowerCase().indexOf(title.toLowerCase()) >= 0) return null;
     return { host: host, title: title, desc: desc };
   }
@@ -1363,7 +1286,6 @@
     if (!info) { if (tipTarget && !(node && tipTarget.contains(node))) hideTip(); return; }
     if (info.host === tipTarget) return;
     hideTip();
-    // Rápido si se viene de otro tooltip (al recorrer una barra de botones)
     var delay = immediate || Date.now() - tipLastHide < 600 ? 60 : 380;
     tipTimer = setTimeout(function () { if (document.contains(info.host)) showTip(info); }, delay);
   }
@@ -1381,9 +1303,6 @@
   window.addEventListener('scroll', hideTip, true);
   window.addEventListener('resize', hideTip);
 
-  // ------------------------------------------------------------------
-  // API pública
-  // ------------------------------------------------------------------
   window.StudioPlus = {
     onMapClick: onMapClick,
     startNorthCalibration: startNorthCalibration,

@@ -49,7 +49,6 @@ class EnvironmentalReportViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         if not user or not user.is_authenticated:
-            # Usuarios anónimos solo pueden ver mediante endpoints específicos o nada
             return EnvironmentalReport.objects.none()
         if user.is_staff or getattr(user, 'role', '') in ['administrador', 'municipalidad']:
             return EnvironmentalReport.objects.prefetch_related('evidences', 'user', 'route').all()
@@ -104,7 +103,6 @@ class SyncBatchView(APIView):
                     user=request.user,
                 ).first()
                 if not report:
-                    # Evitar colisión si otro usuario ya registró ese local_uuid
                     if EnvironmentalReport.objects.filter(local_uuid=local_uuid).exists():
                         import uuid as uuid_lib
                         local_uuid = f"{local_uuid}-{str(uuid_lib.uuid4())[:8]}"

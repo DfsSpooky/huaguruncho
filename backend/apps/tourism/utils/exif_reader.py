@@ -44,17 +44,6 @@ def _convert_dms_to_decimal(dms, ref):
 
 
 def extract_panorama_metadata(image_file):
-    """
-    Extrae latitud, longitud, altitud y orientación magnética (heading)
-    de una imagen panorámica 360° si cuenta con metadatos EXIF / GPS.
-    Retorna un diccionario con los campos encontrados:
-    {
-        'latitude': float or None,
-        'longitude': float or None,
-        'altitude_masl': int or None,
-        'heading': float or None,
-    }
-    """
     result = {
         'latitude': None,
         'longitude': None,
@@ -77,7 +66,6 @@ def extract_panorama_metadata(image_file):
             if rust_meta and any(rust_meta.get(k) is not None for k in ('latitude', 'longitude', 'altitude_masl', 'heading')):
                 return rust_meta
 
-        # Abrir imagen preservando puntero si es archivo en memoria / django file
         if hasattr(image_file, 'seek'):
             image_file.seek(0)
 
@@ -85,7 +73,6 @@ def extract_panorama_metadata(image_file):
             exif = _get_exif_data(img)
             gps_info = _get_gps_info(exif)
 
-            # 1. Latitud y Longitud
             lat_dms = gps_info.get('GPSLatitude')
             lat_ref = gps_info.get('GPSLatitudeRef')
             lon_dms = gps_info.get('GPSLongitude')
@@ -96,7 +83,6 @@ def extract_panorama_metadata(image_file):
             if lon_dms and lon_ref:
                 result['longitude'] = _convert_dms_to_decimal(lon_dms, lon_ref)
 
-            # 2. Altitud
             alt = gps_info.get('GPSAltitude')
             if alt is not None:
                 try:
@@ -104,7 +90,6 @@ def extract_panorama_metadata(image_file):
                 except Exception:
                     pass
 
-            # 3. Orientación / Rumbo (GPSImgDirection)
             heading = gps_info.get('GPSImgDirection')
             if heading is not None:
                 try:

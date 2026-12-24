@@ -58,7 +58,6 @@ class OfflinePackagesScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Card informativa de almacenamiento 2.0
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(

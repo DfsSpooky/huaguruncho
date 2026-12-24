@@ -10,12 +10,11 @@ from apps.common.rust_bridge import (
 
 
 def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Calcula la distancia geodésica en kilómetros entre dos coordenadas GPS (Haversine)."""
     rust_val = rust_haversine_km(lat1, lon1, lat2, lon2)
     if rust_val is not None:
         return rust_val
 
-    R = 6371.0  # Radio de la Tierra en km
+    R = 6371.0
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
     a = (
@@ -32,10 +31,6 @@ def calculate_estimated_duration_minutes(
     elevation_loss_m: float = 0.0,
     max_altitude_m: float = 0.0
 ) -> int:
-    """
-    Calcula la duración estimada en minutos utilizando la Regla de Naismith Andina (Tobler / MIDE)
-    ajustada a la fatiga por altitud (por encima de 3,800m y 4,500m s.n.m.).
-    """
     if distance_km <= 0:
         return 30
 
@@ -45,11 +40,10 @@ def calculate_estimated_duration_minutes(
     if rust_mins is not None:
         return rust_mins
 
-    flat_minutes = (distance_km / 4.0) * 60.0  # Ritmo base de marcha: 4 km/h
-    ascent_minutes = (elevation_gain_m / 100.0) * 10.0  # +10 min por cada 100m de ascenso
-    descent_minutes = (elevation_loss_m / 100.0) * 4.0  # +4 min por cada 100m de descenso
+    flat_minutes = (distance_km / 4.0) * 60.0
+    ascent_minutes = (elevation_gain_m / 100.0) * 10.0
+    descent_minutes = (elevation_loss_m / 100.0) * 4.0
 
-    # Factor de altitud andina por hipoxia/presión barométrica
     altitude_factor = 1.0
     if max_altitude_m >= 4500:
         altitude_factor = 1.25
@@ -65,11 +59,6 @@ def calculate_difficulty_level(
     elevation_gain_m: float,
     max_altitude_m: float = 0.0
 ) -> str:
-    """
-    Determina automáticamente el nivel de dificultad montañera según la escala MIDE/FEDME
-    adaptada a la altitud andina de la Cordillera de Huaguruncho (Pasco, Perú):
-    facil | moderada | dificil | experto
-    """
     if distance_km < 8.0 and elevation_gain_m < 400.0 and max_altitude_m < 4200.0:
         return "facil"
     elif distance_km <= 16.0 and elevation_gain_m <= 850.0 and max_altitude_m < 4600.0:
@@ -81,10 +70,6 @@ def calculate_difficulty_level(
 
 
 def simplify_points_rdp(points: List[List[float]], epsilon: float = 0.00008) -> List[List[float]]:
-    """
-    Simplificación Ramer-Douglas-Peucker para reducir el tamaño del GeoJSON
-    manteniendo la curvatura exacta del sendero sin perder resolución.
-    """
     if len(points) <= 2:
         return points
 
@@ -92,7 +77,6 @@ def simplify_points_rdp(points: List[List[float]], epsilon: float = 0.00008) -> 
     if rust_simplified is not None and len(rust_simplified) >= 2:
         return rust_simplified
 
-    # Distancia perpendicular
     def perpendicular_distance(pt, start, end):
         if start[0] == end[0] and start[1] == end[1]:
             return math.sqrt((pt[0] - start[0])**2 + (pt[1] - start[1])**2)
@@ -119,18 +103,6 @@ def simplify_points_rdp(points: List[List[float]], epsilon: float = 0.00008) -> 
 
 
 def parse_gpx_content(gpx_text: str) -> Dict[str, Any]:
-    """
-    Parsea un archivo GPX (compatible con Wikiloc, Garmin, Strava, Komoot) y extrae:
-    - Distancia geodésica exacta en km
-    - Desnivel positivo (+D) y negativo (-D)
-    - Cota mínima y cota máxima (m s.n.m.)
-    - Duración estimada calculada (minutos)
-    - Dificultad técnica clasificada (FACIL, MODERADA, DIFICIL, EXPERTO)
-    - Título y descripción interna del track si existen
-    - Geometría GeoJSON simplificada (LineString)
-    - Perfil de elevación suave (Altimetría)
-    - Waypoints / Puntos de control (POIs)
-    """
     rust_res = rust_parse_gpx_content(gpx_text)
     if rust_res is not None:
         if isinstance(rust_res, dict) and 'difficulty' in rust_res and rust_res['difficulty']:
@@ -236,7 +208,6 @@ def _parse_with_gpxpy(gpx) -> Dict[str, Any]:
     duration_min = calculate_estimated_duration_minutes(dist_km, gain_m, loss_m, max_altitude)
     diff_level = calculate_difficulty_level(dist_km, gain_m, max_altitude)
 
-    # GeoJSON simplificado para payload ligero
     simplified_coords = simplify_points_rdp(track_points) if len(track_points) > 300 else track_points
 
     return {

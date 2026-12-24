@@ -198,7 +198,6 @@ class CheckpointRepository {
 
       return syncedCount;
     } on DioException catch (e) {
-      // Si falla la red (porque estamos en la montaña sin señal), se mantiene offline
       for (final entity in pendingEntities) {
         await _db.updateCheckpointSyncStatus(
           entity.localUuid,

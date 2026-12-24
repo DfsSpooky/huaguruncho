@@ -13,12 +13,10 @@ class ExpeditionRepository {
   ExpeditionRepository({required DioClient dioClient}) : _dioClient = dioClient;
 
   Future<ExpeditionModel?> getActiveExpedition({String? currentUserName}) async {
-    // Limpiar caché heredada de semillas demo anteriores
     try {
       await _storage.delete(key: _legacyExpeditionKey);
     } catch (_) {}
 
-    // Si no hay un usuario autenticado, nunca mostrar una expedición activa
     if (currentUserName == null || currentUserName.trim().isEmpty) {
       return null;
     }
@@ -30,7 +28,6 @@ class ExpeditionRepository {
       return localExp;
     }
 
-    // Consultar al backend únicamente filtrando por el nombre del usuario autenticado
     try {
       final response = await _dioClient.dio.get(
         ApiEndpoints.expeditions,
@@ -93,7 +90,6 @@ class ExpeditionRepository {
       }
     } catch (_) {}
 
-    // Guardado local si está offline en la garita
     final localExp = ExpeditionModel(
       uuid: 'local-exp-${DateTime.now().millisecondsSinceEpoch}',
       touristName: touristName,

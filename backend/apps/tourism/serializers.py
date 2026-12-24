@@ -172,7 +172,6 @@ class RouteListSerializer(serializers.ModelSerializer):
 
     @staticmethod
     def _active_scenes(obj):
-        # Reutiliza el prefetch de la vista si existe; si no, filtra en BD
         prefetched = getattr(obj, '_prefetched_objects_cache', {}).get('scenes')
         if prefetched is not None:
             return [s for s in prefetched if s.is_active]
@@ -586,7 +585,6 @@ class CheckpointVisitorLogSerializer(serializers.ModelSerializer):
             'guide_name',
             'entry_datetime',
             'entry_ranger_name',
-            # Residuos subida
             'plastic_bottles_in',
             'cans_in',
             'plastic_wrappers_in',
@@ -595,7 +593,6 @@ class CheckpointVisitorLogSerializer(serializers.ModelSerializer):
             'gas_canisters_in',
             'other_waste_details_in',
             'total_items_in',
-            # Residuos bajada
             'exit_datetime',
             'exit_ranger_name',
             'plastic_bottles_out',
@@ -628,7 +625,6 @@ class CheckpointSyncBatchItemSerializer(serializers.Serializer):
     guide_name = serializers.CharField(required=False, allow_blank=True, default='')
     entry_datetime = serializers.DateTimeField()
     entry_ranger_name = serializers.CharField(required=False, allow_blank=True, default='')
-    # Residuos entrada
     plastic_bottles_in = serializers.IntegerField(required=False, default=0)
     cans_in = serializers.IntegerField(required=False, default=0)
     plastic_wrappers_in = serializers.IntegerField(required=False, default=0)
@@ -637,7 +633,6 @@ class CheckpointSyncBatchItemSerializer(serializers.Serializer):
     gas_canisters_in = serializers.IntegerField(required=False, default=0)
     other_waste_details_in = serializers.CharField(required=False, allow_blank=True, default='')
     total_items_in = serializers.IntegerField(required=False, default=0)
-    # Residuos salida
     exit_datetime = serializers.DateTimeField(required=False, allow_null=True)
     exit_ranger_name = serializers.CharField(required=False, allow_blank=True, default='')
     plastic_bottles_out = serializers.IntegerField(required=False, default=0)
@@ -660,7 +655,7 @@ class CheckpointSyncBatchResultSerializer(serializers.Serializer):
     local_uuid = serializers.CharField()
     server_uuid = serializers.CharField()
     status = serializers.CharField()
-    action = serializers.CharField()  # 'created' or 'updated'
+    action = serializers.CharField()
 
 
 class CheckpointSyncBatchResponseSerializer(serializers.Serializer):
@@ -700,6 +695,4 @@ class AnalyticsOverviewSerializer(serializers.Serializer):
     tourism = AnalyticsOverviewTourismSerializer()
     conservation = AnalyticsOverviewConservationSerializer()
     gamification = AnalyticsOverviewGamificationSerializer()
-
-
 

@@ -51,11 +51,9 @@ class LandingPageView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        # 0. CMS: Configuración Hero y Enlaces de Descarga
         hero_config = LandingHeroConfig.objects.filter(is_active=True).first()
         context['hero_config'] = hero_config
 
-        # CMS: Métricas y Beneficios
         context['cms_metrics'] = LandingMetric.objects.filter(is_active=True).order_by('order')
         context['cms_features'] = LandingFeature.objects.filter(is_active=True).order_by('order')
         context['cms_waypoints'] = LandingWaypoint.objects.all().order_by('order')
@@ -63,7 +61,6 @@ class LandingPageView(TemplateView):
         context['cms_faqs'] = LandingFAQ.objects.filter(is_active=True).order_by('order')
         context['cms_audio_guide'] = LandingAudioGuide.objects.filter(is_active=True).first()
 
-        # 1. Rutas con sus puntos de interés
         routes = Route.objects.filter(is_active=True).prefetch_related(
             'points_of_interest',
             'scenes'
@@ -71,39 +68,29 @@ class LandingPageView(TemplateView):
         context['routes'] = routes
         context['featured_route'] = routes.first()
 
-        # 2. Escenas 360 destacadas
         scenes = TourScene.objects.filter(is_active=True).select_related('route').prefetch_related('hotspots').order_by('sequence')
         context['scenes'] = scenes
         context['current_scene'] = scenes.first()
 
-        # 3. Puntos de Interés emblemáticos
         context['pois'] = PointOfInterest.objects.filter(is_active=True).select_related('route').order_by('order')[:6]
 
-        # 4. Estación Meteorológica y Alertas
         weather_station = MountainWeatherStation.objects.filter(is_active=True).first()
         context['weather_station'] = weather_station
         context['weather_alerts'] = WeatherAlert.objects.filter(is_active=True).order_by('-created_at')[:3]
 
-        # 5. Biodiversidad Altoandina
         context['species_list'] = BiodiversitySpecies.objects.filter(is_active=True).order_by('category', 'name')[:8]
 
-        # 6. Recomendaciones de Seguridad y Montaña
         context['safety_recommendations'] = SafetyRecommendation.objects.filter(is_active=True).order_by('order')[:8]
 
-        # 7. Insignias de Gamificación y Pasaporte del Guardián
         context['badges'] = GuardianBadge.objects.filter(is_active=True).order_by('order')[:6]
         context['stamps'] = TrailPassportStamp.objects.filter(is_active=True).order_by('order')[:4]
 
-        # 8. Muestras de Audioguías
         context['audio_guides'] = AudioGuide.objects.filter(is_active=True).select_related('point_of_interest')[:4]
 
-        # 9. Servicios Comunitarios de Huachón
         context['community_services'] = CommunityService.objects.filter(is_active=True).order_by('category')[:6]
 
-        # 10. Contactos de Emergencia
         context['emergency_contacts'] = EmergencyContact.objects.filter(is_active=True).order_by('priority_order')
 
-        # 11. Métricas del Ecosistema
         context['stats'] = {
             'summit_altitude': '5,742 m',
             'total_routes_km': sum(r.distance_km for r in routes) if routes.exists() else '14.5 km',
@@ -117,9 +104,6 @@ class LandingPageView(TemplateView):
 
 
 class HTMXRouteFilterView(View):
-    """
-    Endpoint HTMX para filtrar rutas por nivel de dificultad o criterios de altimetría.
-    """
     def get(self, request, *args, **kwargs):
         difficulty = request.GET.get('difficulty', 'all')
         routes_qs = Route.objects.filter(is_active=True).prefetch_related('points_of_interest', 'scenes')
@@ -142,9 +126,6 @@ class HTMXRouteFilterView(View):
 
 
 class HTMXSafetyAdvisorView(View):
-    """
-    Endpoint HTMX: Asesor Interactivo de Altitud, Soroche e Hidratación.
-    """
     def post(self, request, *args, **kwargs):
         try:
             target_altitude = int(request.POST.get('target_altitude', 4250))
@@ -157,11 +138,8 @@ class HTMXSafetyAdvisorView(View):
         except (ValueError, TypeError):
             acclimatization_days = 1
 
-        # Cálculos biométricos y de altitud
-        # A nivel del mar: 100% O2 efectivo. A 5,000m: ~53% presión de O2.
         o2_effective_pct = max(45, int(100 - ((target_altitude - 0) / 100) * 0.95))
-        
-        # Agua diaria recomendada: 1L extra cada 1000m sobre los 2500m
+
         base_water = 2.0
         if target_altitude > 2500:
             extra_water = ((target_altitude - 2500) / 1000) * 0.8
@@ -169,7 +147,6 @@ class HTMXSafetyAdvisorView(View):
         else:
             recommended_water = 2.0
 
-        # Nivel de riesgo de mal de altura (Soroche)
         if target_altitude < 3500:
             risk_level = 'Bajo'
             risk_color = 'teal'
@@ -193,7 +170,6 @@ class HTMXSafetyAdvisorView(View):
                 risk_color = 'red'
                 risk_advice = 'Peligro de edema pulmonar/cerebral sin aclimatación previa de 48-72h. Ascenso no recomendado sin guía.'
 
-        # Frecuencia recomendada de paradas de descanso
         if target_altitude > 4500:
             rest_interval = 'Cada 30 minutos (Pausa activa de 5 min)'
         elif target_altitude > 3800:
@@ -215,9 +191,6 @@ class HTMXSafetyAdvisorView(View):
 
 
 class HTMXWeatherTelemetryView(View):
-    """
-    Endpoint HTMX para actualizar en tiempo real los sensores de la estación meteorológica.
-    """
     def get(self, request, *args, **kwargs):
         station = MountainWeatherStation.objects.filter(is_active=True).first()
         alerts = WeatherAlert.objects.filter(is_active=True).order_by('-created_at')[:2]
@@ -229,9 +202,6 @@ class HTMXWeatherTelemetryView(View):
 
 
 class HTMXTourSceneView(View):
-    """
-    Endpoint HTMX para cambiar la escena 360 interactiva del visor.
-    """
     def get(self, request, *args, **kwargs):
         scene_id = request.GET.get('scene_id')
         if scene_id:
@@ -248,9 +218,6 @@ class HTMXTourSceneView(View):
 
 
 class HTMXSubscribeView(View):
-    """
-    Endpoint HTMX para procesar descarga anticipada, APK y boletín ambiental.
-    """
     def post(self, request, *args, **kwargs):
         email_or_phone = request.POST.get('email_or_phone', '').strip()
         platform = request.POST.get('platform', 'android')
@@ -270,13 +237,10 @@ class HTMXSubscribeView(View):
 
 
 class HTMXGuardianStampView(View):
-    """
-    Endpoint HTMX para simular la recolección de un sello en el Pasaporte Digital del Guardián.
-    """
     def post(self, request, *args, **kwargs):
         stamp_name = request.POST.get('stamp_name', 'Mirador Glaciar Huaguruncho')
         altitude = request.POST.get('altitude', '4,680 m s.n.m.')
-        
+
         return render(request, 'landing/partials/_guardian_stamp_result.html', {
             'stamp_name': stamp_name,
             'altitude': altitude,
@@ -287,9 +251,6 @@ class HTMXGuardianStampView(View):
 
 
 class RobotsTxtView(View):
-    """
-    Directivas de rastreo para robots y motores de búsqueda (Google, Bing, Yandex).
-    """
     def get(self, request, *args, **kwargs):
         content = (
             "User-agent: *\n"
@@ -303,9 +264,6 @@ class RobotsTxtView(View):
 
 
 class SitemapXmlView(View):
-    """
-    Sitemap XML oficial con metadata geográfica e imágenes para Google Search Console.
-    """
     def get(self, request, *args, **kwargs):
         content = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'

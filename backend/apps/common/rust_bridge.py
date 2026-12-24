@@ -1,10 +1,3 @@
-"""
-Puente nativo FFI hacia `libhuaguruncho_core` (Rust).
-Permite a Django ejecutar el motor geoespacial GPX, compresión de paquetes offline,
-lectura rápida de cabeceras EXIF y auditoría criptográfica 'Huella Cero' a velocidad nativa
-sin necesidad de bloquear el GIL ni cargar imágenes completas en memoria.
-"""
-
 import ctypes
 import json
 import logging
@@ -20,7 +13,6 @@ _LIB_LOAD_ATTEMPTED: bool = False
 
 
 def _candidate_library_paths() -> List[Path]:
-    # Directorio raíz del monorepo: backend/apps/common/rust_bridge.py -> ../../../
     repo_root = Path(__file__).resolve().parents[3]
     rust_target = repo_root / "rust" / "target"
 

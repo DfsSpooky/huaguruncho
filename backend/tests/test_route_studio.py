@@ -6,7 +6,6 @@ from apps.offline_packages.services import update_or_create_offline_package
 from apps.tourism.models import Hotspot, Route, TourScene
 from apps.tourism.services.route_studio import altitude_from_track, fill_missing_altitudes, route_health
 
-# Sendero recto norte-sur de ~2,2 km que sube de 4000 a 4200 m
 TRACK = {
     'type': 'Feature',
     'geometry': {
@@ -29,10 +28,10 @@ class AltitudeFromTrackTests(TestCase):
 
     def test_interpolates_altitude_along_segment(self):
         self.assertEqual(altitude_from_track(self.route, -10.59, -75.95), 4100)
-        self.assertEqual(altitude_from_track(self.route, -10.59, -75.951), 4100)  # ~110 m al lado
+        self.assertEqual(altitude_from_track(self.route, -10.59, -75.951), 4100)
 
     def test_ignores_points_far_from_track(self):
-        self.assertIsNone(altitude_from_track(self.route, -10.59, -75.97))  # ~2,2 km
+        self.assertIsNone(altitude_from_track(self.route, -10.59, -75.97))
         self.assertIsNone(altitude_from_track(self.route, None, -75.95))
 
     def test_track_without_elevation_returns_none(self):
@@ -136,9 +135,6 @@ class StudioAdminEndpointsTests(TestCase):
         self.assertEqual(data['health']['fillable_altitudes'], 0)
 
 
-# ----------------------------------------------------------------------
-# Studio interactivo: geometría de enlaces y API JSON
-# ----------------------------------------------------------------------
 import io
 import json
 
@@ -174,17 +170,16 @@ class NavigationGeometryTests(TestCase):
         self.assertAlmostEqual(navigation_angles(src, east)['yaw'], 90, delta=1)
         src.heading = 90
         self.assertAlmostEqual(navigation_angles(src, east)['yaw'], 0, delta=1)
-        # Al llegar, el visitante sigue mirando en la dirección de la marcha
         self.assertAlmostEqual(navigation_angles(src, east)['target_yaw'], 90, delta=1)
 
     def test_link_consecutive_scenes_creates_round_trip_arrows(self):
         s1 = self._scene(1, -10.60, -75.95)
         s2 = self._scene(2, -10.59, -75.95)
         link_consecutive_scenes(self.route)
-        link_consecutive_scenes(self.route)  # idempotente
+        link_consecutive_scenes(self.route)
         forward = Hotspot.objects.get(source_scene=s1, target_scene=s2)
         back = Hotspot.objects.get(source_scene=s2, target_scene=s1)
-        self.assertAlmostEqual(forward.yaw, 0, delta=1)              # s2 está al norte
+        self.assertAlmostEqual(forward.yaw, 0, delta=1)
         self.assertAlmostEqual(abs(back.yaw), 180, delta=1)
         self.assertEqual(Hotspot.objects.filter(type='navigation').count(), 2)
 
@@ -236,9 +231,9 @@ class StudioJsonApiTests(TestCase):
         self.assertEqual(body['scene']['title'], 'Mirador')
         self.assertEqual(body['previous'], {'title': 'A', 'heading': 0.0})
         self.nav.refresh_from_db()
-        self.assertAlmostEqual(abs(self.nav.yaw), 90, delta=1)  # s2 al norte, mirando al este
+        self.assertAlmostEqual(abs(self.nav.yaw), 90, delta=1)
         self.s1.refresh_from_db()
-        self.assertEqual(self.s1.description, 'Texto A')  # campos no enviados intactos
+        self.assertEqual(self.s1.description, 'Texto A')
 
     def test_patch_scene_validates_values(self):
         self.assertEqual(self.post('patch_scene', {'title': ''}, self.s1.uuid).status_code, 400)

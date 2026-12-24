@@ -64,7 +64,6 @@ class EnvironmentalReportSyncTests(TestCase):
         self.assertEqual(EnvironmentalReport.objects.count(), 2)
 
     def test_sync_batch_idempotency(self):
-        """Verifica que reintentar la sincronización no duplique registros"""
         local_id = str(uuid.uuid4())
 
         payload = {
@@ -79,16 +78,14 @@ class EnvironmentalReportSyncTests(TestCase):
             ]
         }
 
-        # Primera sincronización
         resp1 = self.client.post(self.sync_batch_url, payload, format='json')
         self.assertEqual(resp1.status_code, status.HTTP_200_OK)
         self.assertEqual(EnvironmentalReport.objects.count(), 1)
         first_server_uuid = resp1.data['results'][0]['server_uuid']
 
-        # Segunda sincronización (reintento offline/online)
         resp2 = self.client.post(self.sync_batch_url, payload, format='json')
         self.assertEqual(resp2.status_code, status.HTTP_200_OK)
-        self.assertEqual(EnvironmentalReport.objects.count(), 1)  # No se duplicó
+        self.assertEqual(EnvironmentalReport.objects.count(), 1)
         second_server_uuid = resp2.data['results'][0]['server_uuid']
 
         self.assertEqual(first_server_uuid, second_server_uuid)

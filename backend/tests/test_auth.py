@@ -32,7 +32,6 @@ class AuthAPITests(TestCase):
         self.assertEqual(response.data['user']['role'], 'turista')
 
     def test_login_user_success(self):
-        # Primero crear usuario
         user = User.objects.create_user(
             email='turista@test.pe',
             password='PasswordSegura123!',
@@ -76,13 +75,11 @@ class AuthAPITests(TestCase):
         self.assertEqual(response.data['user']['role'], User.Role.TURISTA)
         self.assertIn('access', response.data['tokens'])
 
-        # Simular que desde el Admin se promueve a Guardaparque / Guardabosques
         user = User.objects.get(email='nuevo.visitante@gmail.com')
         self.assertFalse(user.has_usable_password())
         user.role = User.Role.GUARDAPARQUE
         user.save(update_fields=['role'])
 
-        # Al volver a iniciar sesión con Google, mantiene su nuevo rol
         response2 = self.client.post(google_url, {'id_token': 'fake-google-id-token'}, format='json')
         self.assertEqual(response2.status_code, status.HTTP_200_OK)
         self.assertFalse(response2.data['created'])

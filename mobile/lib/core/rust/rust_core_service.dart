@@ -92,7 +92,6 @@ class RustCoreService {
         _bindings = HuagurunchoCoreBindings(dylib);
         return _bindings;
       } catch (_) {
-        // Intentar siguiente ubicación candidata
       }
     }
 
@@ -215,7 +214,6 @@ class RustCoreService {
       }
     }
 
-    // Fallback determinista si la librería dinámica no está disponible
     double minDistanceM = 9999.0;
     int nearestIndex = 0;
     for (int i = 0; i < trailLatLon.length; i++) {
@@ -377,8 +375,6 @@ class RustCoreService {
     return 'ECO360-${clean.length >= 12 ? clean.substring(0, 12) : clean}';
   }
 
-  /// Optimiza una imagen de evidencia de Eco-Reporte usando el motor nativo en Rust.
-  /// Si se ejecuta con éxito, retorna la ruta del archivo optimizado; si no, retorna la original.
   String optimizeEvidenceImageIfPossible(
     String inputPath, {
     int maxDimension = 1600,
@@ -402,7 +398,6 @@ class RustCoreService {
         return outPath;
       }
     } catch (_) {
-      // Fallback al archivo original
     } finally {
       calloc.free(inPtr);
       calloc.free(outPtr);

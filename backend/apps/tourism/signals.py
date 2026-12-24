@@ -1,10 +1,3 @@
-"""
-Mantiene `Route.updated_at` al día cuando cambian sus escenas 360°, hotspots o POIs.
-
-El paquete offline (manifiesto JSON y ZIP) se regenera cuando la ruta es más
-reciente que el paquete, así que cualquier edición desde el Studio o el admin
-invalida automáticamente lo que descargará la app móvil.
-"""
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.utils import timezone

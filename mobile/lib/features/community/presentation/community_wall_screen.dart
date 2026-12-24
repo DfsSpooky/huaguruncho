@@ -150,7 +150,6 @@ class _CommunityWallScreenState extends ConsumerState<CommunityWallScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // Selector de Evidencia Fotográfica
                   if (attachedPhotoPath != null) ...[
                     Stack(
                       children: [

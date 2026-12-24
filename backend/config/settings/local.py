@@ -1,6 +1,3 @@
-"""
-Local development settings for HUAGURUNCHO 360.
-"""
 from .base import *
 
 DEBUG = True

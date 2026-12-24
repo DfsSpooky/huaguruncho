@@ -73,7 +73,6 @@ class ReportDetailScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header Acta Card
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -156,7 +155,6 @@ class ReportDetailScreen extends ConsumerWidget {
 
                 const SizedBox(height: 16),
 
-                // Evidencia Fotográfica (Local o Remota)
                 if (hasLocalImg || hasRemoteImg) ...[
                   const Text(
                     'EVIDENCIA FOTOGRÁFICA DE CAMPO',
@@ -193,7 +191,6 @@ class ReportDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                 ],
 
-                // Descripción Técnica
                 const Text(
                   'OBSERVACIÓN DE CAMPO',
                   style: TextStyle(
@@ -223,7 +220,6 @@ class ReportDetailScreen extends ConsumerWidget {
 
                 const SizedBox(height: 16),
 
-                // Coordenadas GPS con botón copiar
                 if (report.latitude != null && report.longitude != null) ...[
                   const Text(
                     'UBICACIÓN GPS DEL LUGAR',
@@ -315,7 +311,6 @@ class ReportDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                 ],
 
-                // Botón reintentar sincronización si está pendiente o falló
                 if (report.syncStatus == 'failed' || report.syncStatus == 'pending') ...[
                   ElevatedButton.icon(
                     onPressed: () async {

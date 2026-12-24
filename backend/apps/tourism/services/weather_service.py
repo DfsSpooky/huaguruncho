@@ -10,25 +10,17 @@ from apps.tourism.models import MountainWeatherStation, WeatherAlert
 
 logger = logging.getLogger(__name__)
 
-# Coordenadas meteorológicas oficiales para Yanacancha (Cerro de Pasco, Perú)
 YANACANCHA_LATITUDE = -10.67
 YANACANCHA_LONGITUDE = -76.25
 YANACANCHA_BASE_ALTITUDE = 4380
 
-# Offset de temperatura según testimonio técnico de la Municipalidad de Huachón:
-# En el Nevado Huayruro / Cumbre Huaguruncho la temperatura desciende entre 5 y 6 °C
-# respecto al distrito de Yanacancha.
 NEVADO_TEMP_OFFSET_CELSIUS = -5.5
 
 CACHE_KEY_YANACANCHA_WEATHER = 'openmeteo_yanacancha_weather_v1'
-CACHE_TTL_SECONDS = 900  # 15 minutos
+CACHE_TTL_SECONDS = 900
 
 
 def interpret_wmo_code(code: int) -> tuple[str, str]:
-    """
-    Convierte el código WMO de Open-Meteo a condición climática en español
-    y nombre de icono Material correspondiente.
-    """
     mapping = {
         0: ('Despejado / Frío Intenso', 'wb_sunny'),
         1: ('Mayormente Despejado', 'wb_sunny'),
@@ -59,10 +51,6 @@ def interpret_wmo_code(code: int) -> tuple[str, str]:
 
 
 def fetch_yanacancha_raw_weather(force_refresh: bool = False) -> dict:
-    """
-    Consulta la API gratuita de Open-Meteo para Yanacancha, Cerro de Pasco.
-    Aplica almacenamiento en caché por 15 minutos.
-    """
     if not force_refresh:
         cached = cache.get(CACHE_KEY_YANACANCHA_WEATHER)
         if cached:
@@ -107,21 +95,11 @@ def fetch_yanacancha_raw_weather(force_refresh: bool = False) -> dict:
 
 
 def get_altitude_calibration_profiles():
-    """
-    Perfiles altitudinales para calibrar el clima en base a la telemetría de Yanacancha.
-    Cada perfil define:
-    - offset_temp: diferencia térmica respecto a Yanacancha (°C).
-    - uv_multiplier: factor de amplificación de radiación solar por altitud y albedo.
-    - wind_factor: multiplicación del viento según exposición topográfica.
-    - pressure_offset: variación de presión atmosférica (hPa).
-    - default_risk: nivel de riesgo por defecto.
-    - advisory: recomendación de seguridad para senderistas y montañistas.
-    """
     return {
         'Pueblo de Huachón': {
             'altitude': 3400,
             'order': 1,
-            'offset_temp': 5.0,  # +5°C más templado que Yanacancha
+            'offset_temp': 5.0,
             'night_offset': 4.0,
             'uv_multiplier': 0.85,
             'wind_factor': 0.75,
@@ -132,7 +110,7 @@ def get_altitude_calibration_profiles():
         'Pampa Chichuraque': {
             'altitude': 3850,
             'order': 2,
-            'offset_temp': 2.5,  # +2.5°C
+            'offset_temp': 2.5,
             'night_offset': 1.5,
             'uv_multiplier': 0.95,
             'wind_factor': 1.1,
@@ -143,7 +121,7 @@ def get_altitude_calibration_profiles():
         'Laguna Huascacocha': {
             'altitude': 4250,
             'order': 3,
-            'offset_temp': -1.5,  # -1.5°C respecto a Yanacancha
+            'offset_temp': -1.5,
             'night_offset': -2.5,
             'uv_multiplier': 1.05,
             'wind_factor': 1.3,
@@ -154,7 +132,7 @@ def get_altitude_calibration_profiles():
         'Mirador Glaciar': {
             'altitude': 4680,
             'order': 4,
-            'offset_temp': -3.5,  # -3.5°C
+            'offset_temp': -3.5,
             'night_offset': -4.5,
             'uv_multiplier': 1.2,
             'wind_factor': 1.5,
@@ -165,7 +143,6 @@ def get_altitude_calibration_profiles():
         'Cumbre Nevado Huaguruncho': {
             'altitude': 5742,
             'order': 5,
-            # Regla de la Municipalidad de Huachón: reducir entre 5 y 6 grados (-5.5°C)
             'offset_temp': NEVADO_TEMP_OFFSET_CELSIUS,
             'night_offset': -8.0,
             'uv_multiplier': 1.35,
@@ -178,11 +155,6 @@ def get_altitude_calibration_profiles():
 
 
 def sync_weather_stations(force_refresh: bool = False) -> dict:
-    """
-    Sincroniza todas las estaciones meteorológicas de montaña en la base de datos
-    utilizando los datos en tiempo real de Open-Meteo (Yanacancha) y los offsets
-    térmicos calibrados de Huachón.
-    """
     raw_data = fetch_yanacancha_raw_weather(force_refresh=force_refresh)
     current = raw_data.get('current', {})
     daily = raw_data.get('daily', {})
@@ -208,15 +180,12 @@ def sync_weather_stations(force_refresh: bool = False) -> dict:
     updated_stations = []
 
     for name, prof in profiles.items():
-        # Cálculo térmico actual y nocturno aplicando el offset altitudinal.
-        # En el nevado se aplican directamente los -5.5 °C solicitados por la municipalidad.
         temp_day = round(base_temp + prof['offset_temp'], 1)
         temp_night = round(base_night_min + prof['night_offset'], 1)
 
         wind_speed = round(max(base_wind * prof['wind_factor'], 5.0), 1)
         wind_gusts = round(max(base_gusts * prof['wind_factor'], wind_speed + 5.0), 1)
 
-        # Sensación térmica calculada (wind chill aproximado)
         wind_chill = round(temp_day - (wind_speed * 0.18), 1)
 
         uv_calc = round(min(max(base_uv * prof['uv_multiplier'], 1.0), 18.0), 1)
@@ -229,12 +198,9 @@ def sync_weather_stations(force_refresh: bool = False) -> dict:
         else:
             uv_level = 'Extremo (11+)'
 
-        # Presión y humedad ajustadas
         pressure = int(max(base_pressure + prof['pressure_offset'], 450))
-        # Humedad relativa varía inversamente con altitud y viento
         humidity = int(max(min(base_humidity - (prof['order'] * 5), 95), 20))
 
-        # Determinar nivel de riesgo dinámico si hay condiciones severas
         risk = prof['default_risk']
         station_condition = condition
         station_icon = icon
@@ -269,7 +235,6 @@ def sync_weather_stations(force_refresh: bool = False) -> dict:
         )
         updated_stations.append(station)
 
-    # Actualizar o generar alerta meteorológica activa si la temperatura en alta montaña es bajo cero
     nevado_station = next((s for s in updated_stations if 'Cumbre' in s.name), None)
     if nevado_station and nevado_station.temp_night_celsius <= 0:
         now = timezone.now()

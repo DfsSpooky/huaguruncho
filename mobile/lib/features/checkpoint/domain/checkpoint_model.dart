@@ -13,7 +13,6 @@ class CheckpointModel {
   final DateTime entryDateTime;
   final String? entryRangerName;
 
-  // Residuos entrada (Subida)
   final int plasticBottlesIn;
   final int cansIn;
   final int plasticWrappersIn;
@@ -23,7 +22,6 @@ class CheckpointModel {
   final String? otherWasteDetailsIn;
   final int totalItemsIn;
 
-  // Residuos salida (Bajada)
   final DateTime? exitDateTime;
   final String? exitRangerName;
   final int plasticBottlesOut;
@@ -34,11 +32,11 @@ class CheckpointModel {
   final int gasCanistersOut;
   final int totalItemsOut;
 
-  final String wasteComplianceStatus; // pending_checkout, compliant, extra_collected, infraction_missing
-  final String status; // en_montana, completado, alerta_retraso
+  final String wasteComplianceStatus;
+  final String status;
   final String? notes;
 
-  final String syncStatus; // pending, syncing, synced, failed
+  final String syncStatus;
   final String? syncError;
   final DateTime? syncedAt;
   final DateTime createdAt;

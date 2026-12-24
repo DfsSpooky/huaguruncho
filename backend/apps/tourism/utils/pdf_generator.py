@@ -13,9 +13,6 @@ from reportlab.platypus import (
 
 
 def generate_route_technical_pdf(route):
-    """
-    Generates a high-quality, printable PDF technical sheet for park rangers and mountaineers.
-    """
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -28,7 +25,6 @@ def generate_route_technical_pdf(route):
 
     styles = getSampleStyleSheet()
 
-    # Estilos Personalizados
     title_style = ParagraphStyle(
         'DocTitle',
         parent=styles['Heading1'],
@@ -80,17 +76,14 @@ def generate_route_technical_pdf(route):
 
     elements = []
 
-    # 1. Cabecera Institucional
     header_text = "<b>SISTEMA HUAGURUNCHO 360</b> • GESTIÓN DE TURISMO SOSTENIBLE Y ALTA MONTAÑA"
     elements.append(Paragraph(header_text, subtitle_style))
     elements.append(Paragraph(f"FICHA TÉCNICA OFICIAL: {route.name.upper()}", title_style))
     elements.append(HRFlowable(width="100%", thickness=2, color=colors.HexColor('#00838F'), spaceAfter=8, spaceBefore=4))
 
-    # 2. Resumen de la Ruta
     elements.append(Paragraph(f"<b>Descripción:</b> {route.description}", body_style))
     elements.append(Spacer(1, 8))
 
-    # 3. Métricas Principales (Tabla de Resumen Técnico)
     metrics_data = [
         [
             Paragraph("<b>Dificultad</b>", body_style),
@@ -120,7 +113,6 @@ def generate_route_technical_pdf(route):
     elements.append(metrics_table)
     elements.append(Spacer(1, 10))
 
-    # 4. Hitos y Puntos de Control en Sendero (POIs)
     elements.append(Paragraph("📍 Hitos y Puntos de Control en el Sendero", section_heading))
     pois = route.points_of_interest.filter(is_active=True).order_by('order')
 
@@ -162,7 +154,6 @@ def generate_route_technical_pdf(route):
 
     elements.append(Spacer(1, 10))
 
-    # 5. Recomendaciones de Seguridad y Principios "No Deje Rastro"
     elements.append(Paragraph("⚠️ Recomendaciones de Seguridad & Principio No Deje Rastro (LNT)", section_heading))
     safety_text = route.safety_recommendations or (
         "1. Calzado de alta montaña impermeable y bastones de trekking obligatorios.\n"
@@ -173,7 +164,6 @@ def generate_route_technical_pdf(route):
     elements.append(Paragraph(safety_text.replace('\n', '<br/>'), body_style))
     elements.append(Spacer(1, 10))
 
-    # 6. Directorio Telefónico de Emergencia
     elements.append(Paragraph("📞 Directorio de Emergencias y Rescate de Alta Montaña", section_heading))
     emergency_rows = [
         [

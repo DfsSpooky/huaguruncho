@@ -69,7 +69,6 @@ class RouteDetailScreen extends ConsumerWidget {
 
           return Stack(
             children: [
-              // 1. CONTENIDO DESPLAZABLE 2.0
               CustomScrollView(
                 physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                 slivers: [
@@ -237,14 +236,12 @@ class RouteDetailScreen extends ConsumerWidget {
                     ),
                   ),
 
-                  // CUERPO TÉCNICO 2.0
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 115),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // 1. REJILLA DE TELEMETRÍA TABULAR
                           Container(
                             decoration: BoxDecoration(
                               color: AppColors.pureWhite,
@@ -286,12 +283,10 @@ class RouteDetailScreen extends ConsumerWidget {
 
                           const SizedBox(height: 16),
 
-                          // 2. PERFIL DE ALTITUD Y DESNIVEL
                           _buildElevationCard(route),
 
                           const SizedBox(height: 16),
 
-                          // 3. MEMORIA DESCRIPTIVA DEL SENDERO
                           _buildSectionTitle('01 // MEMORIA DESCRIPTIVA DEL SENDERO'),
                           const SizedBox(height: 8),
                           Container(
@@ -316,7 +311,6 @@ class RouteDetailScreen extends ConsumerWidget {
 
                           const SizedBox(height: 16),
 
-                          // 4. HITOS Y ESCENAS 360°
                           if (route.scenes != null && route.scenes!.isNotEmpty) ...[
                             _buildSectionTitle('02 // HITOS Y MIRADORES 360° (${route.scenes!.length})'),
                             const SizedBox(height: 8),
@@ -324,14 +318,12 @@ class RouteDetailScreen extends ConsumerWidget {
                             const SizedBox(height: 16),
                           ],
 
-                          // 5. PROTOCOLO DE SEGURIDAD Y SOROCHE
                           _buildSectionTitle('03 // PROTOCOLO DE SEGURIDAD Y ALTURA'),
                           const SizedBox(height: 8),
                           _buildSafetyCard(route),
 
                           const SizedBox(height: 16),
 
-                          // 6. ACCIONES DE CAMPO Y COMUNIDAD
                           _buildSectionTitle('04 // INSTRUMENTOS RÁPIDOS DE RUTA'),
                           const SizedBox(height: 8),
                           _buildQuickServicesRow(context, route, isAuthenticated),
@@ -342,7 +334,6 @@ class RouteDetailScreen extends ConsumerWidget {
                 ],
               ),
 
-              // 2. CONSOLA INFERIOR DE NAVEGACIÓN 2.0
               Positioned(
                 bottom: 0,
                 left: 0,

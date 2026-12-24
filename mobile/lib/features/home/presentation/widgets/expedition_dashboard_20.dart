@@ -7,8 +7,6 @@ import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/widgets/auth_required_gate.dart';
 import '../../../weather/presentation/widgets/animated_weather_effects.dart';
 
-/// Huaguruncho 360 · Interfaz 2.0 (Google Stitch)
-/// "Alpine Field Instrument & Editorial Expedition Journal"
 class ExpeditionDashboard20 extends StatefulWidget {
   final VoidCallback? onSosPressed;
   final VoidCallback? onRangerStationPressed;
@@ -139,16 +137,10 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ==========================================
-        // 1. BARRA DE TELEMETRÍA Y AMBIENTAL ANIMADA
-        // ==========================================
         _buildTelemetryBar(context),
 
         const SizedBox(height: 14),
 
-        // ==========================================
-        // 2. PÓSTER FOTOGRÁFICO EDITORIAL DE EXPEDICIÓN
-        // ==========================================
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _buildExpeditionHeroPoster(context),
@@ -156,9 +148,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
 
         const SizedBox(height: 12),
 
-        // ==========================================
-        // 3. CONSOLA TÁCTICA SOS & GUARDAPARQUES
-        // ==========================================
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _buildStatusSosConsole(context),
@@ -166,9 +155,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
 
         const SizedBox(height: 18),
 
-        // ==========================================
-        // 4. ENCABEZADO SECCIÓN 01 // GUÍAS Y HERRAMIENTAS
-        // ==========================================
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _buildSectionHeader(
@@ -180,9 +166,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
 
         const SizedBox(height: 10),
 
-        // ==========================================
-        // 5. CUADRÍCULA MODULAR ASIMÉTRICA BENTO (8 MÓDULOS)
-        // ==========================================
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _buildBentoModularGrid(context),
@@ -190,9 +173,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
 
         const SizedBox(height: 18),
 
-        // ==========================================
-        // 6. FICHA TOPOGRÁFICA DE RUTA DESTACADA
-        // ==========================================
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _buildActiveRouteCard(context),
@@ -200,9 +180,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
 
         const SizedBox(height: 14),
 
-        // ==========================================
-        // 7. CUADERNO DE CAMPO & BITÁCORA TÉCNICA
-        // ==========================================
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: _buildFieldNotesCard(),
@@ -270,7 +247,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     );
   }
 
-  // 1. Barra de Telemetría Superior con Animación Climática (Copos de Nieve, Sol Andino, Viento)
   Widget _buildTelemetryBar(BuildContext context) {
     final spot = _telemetrySpots[_activeSpotIndex];
     final atmosphere = resolveAtmosphereType(
@@ -298,7 +274,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Estado en línea con pulso satelital + selector de piso térmico
                   Flexible(
                     child: InkWell(
                       onTap: _cycleTelemetrySpot,
@@ -376,7 +351,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Indicador animado de clima (Copo / Sol / Viento) -> abre pantalla de Clima
                   InkWell(
                     onTap: () => context.push('/weather'),
                     borderRadius: BorderRadius.circular(6),
@@ -432,7 +406,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     );
   }
 
-  // 2. Póster Fotográfico Editorial de Expedición (Con Fotografía Real de Huaguruncho)
   Widget _buildExpeditionHeroPoster(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
@@ -451,7 +424,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Ventana Fotográfica Asimétrica con Retícula Cartográfica
           SizedBox(
             height: 225,
             child: Stack(
@@ -462,7 +434,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                   fit: BoxFit.cover,
                   alignment: Alignment.center,
                 ),
-                // Gradiente mineral editorial
                 Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -477,7 +448,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                     ),
                   ),
                 ),
-                // Marca de agua de altitud gigante
                 Positioned(
                   right: 10,
                   bottom: 50,
@@ -493,7 +463,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                     ),
                   ),
                 ),
-                // Barra superior de coordenadas dentro del visor
                 Positioned(
                   top: 12,
                   left: 12,
@@ -537,7 +506,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                     ],
                   ),
                 ),
-                // Titular Editorial e Instrumentos de Acción Rápida
                 Positioned(
                   left: 14,
                   right: 14,
@@ -646,7 +614,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
             ),
           ),
 
-          // Franja Inferior de Luz Solar y Estado
           Container(
             color: AppColors.pureWhite,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -732,7 +699,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     );
   }
 
-  // 3. Consola Táctica SOS & Seguridad / Guardaparques
   Widget _buildStatusSosConsole(BuildContext context) {
     return Row(
       children: [
@@ -806,7 +772,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
 
         const SizedBox(width: 10),
 
-        // Botón SOS de Ayuda
         Expanded(
           flex: 5,
           child: InkWell(
@@ -849,7 +814,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     );
   }
 
-  // 4. Ficha de Ruta Activa & Perfil Altimétrico
   Widget _buildActiveRouteCard(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
@@ -868,14 +832,12 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Franja de acento superior
           Container(height: 4, width: double.infinity, color: AppColors.cordilleraOchre),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Etiqueta de ruta y dificultad
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -932,7 +894,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // Rejilla de datos de 4 columnas
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.alpineChalk,
@@ -952,7 +913,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                // Gráfico vectorial de elevación
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.pureWhite,
@@ -1015,7 +975,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                // Botón Acción Primaria
                 InkWell(
                   onTap: () => _requireAuth(
                     context,
@@ -1058,11 +1017,9 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     );
   }
 
-  // 5. Cuadrícula Modular Asimétrica Bento (8 Módulos Completos)
   Widget _buildBentoModularGrid(BuildContext context) {
     return Column(
       children: [
-        // FILA 1: Tours 360° + Control de Basura
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1175,7 +1132,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
         ),
         const SizedBox(height: 10),
 
-        // FILA 2: Clima + Flora y Fauna
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1249,7 +1205,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
         ),
         const SizedBox(height: 10),
 
-        // FILA 3: Mochila y Ropa + Sellos de Visita
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1320,7 +1275,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
         ),
         const SizedBox(height: 10),
 
-        // FILA 4: Mapa en Vivo + Reporte Ambiental
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1512,7 +1466,6 @@ class _ExpeditionDashboard20State extends State<ExpeditionDashboard20> {
     );
   }
 
-  // 6. Consejos y Recomendaciones Útiles para la Visita
   Widget _buildFieldNotesCard() {
     return Container(
       padding: const EdgeInsets.all(14),

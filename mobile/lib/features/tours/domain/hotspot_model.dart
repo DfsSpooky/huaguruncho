@@ -3,7 +3,7 @@ class HotspotModel {
   final String? sourceSceneUuid;
   final String title;
   final String content;
-  final String type; // navigation, information, photo_poi, audio_guide, warning
+  final String type;
   final String? typeDisplay;
   final double yaw;
   final double pitch;

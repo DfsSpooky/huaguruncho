@@ -9,8 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<script>
-document.addEventListener('DOMContentLoaded', function() {
+<script>document.addEventListener('DOMContentLoaded', function() {
   if (window.location.pathname.includes('/studio/')) {
     document.body.classList.add('in-tour-studio');
     const navSidebar = document.getElementById('nav-sidebar');
@@ -21,7 +20,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (contentStart) contentStart.style.display = 'block';
   }
 
-  // Enriquecer la barra de navegación de rutas (breadcrumbs / subheader)
   const breadcrumbContainers = document.querySelectorAll('.breadcrumbs, div.breadcrumbs');
   breadcrumbContainers.forEach(function(bc) {
     const nodes = Array.from(bc.childNodes);
@@ -30,15 +28,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const raw = node.textContent;
         const trimmed = raw.trim();
         if (!trimmed) return;
-        
-        // Manejar separadores tipo ›, >, &rsaquo;, etc.
+
         if (trimmed === '›' || trimmed === '>' || trimmed === '»' || trimmed === '/') {
           const sep = document.createElement('span');
           sep.className = 'hp-crumb-sep';
           sep.textContent = '›';
           bc.replaceChild(sep, node);
         } else {
-          // Si el texto incluye separador seguido de texto (ej. " › Rutas")
           if (trimmed.startsWith('›') || trimmed.startsWith('>')) {
             const cleanText = trimmed.replace(/^[›>]\s*/, '');
             const frag = document.createDocumentFragment();

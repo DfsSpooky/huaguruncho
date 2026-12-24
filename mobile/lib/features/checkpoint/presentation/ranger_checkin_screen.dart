@@ -33,7 +33,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
     'Otro Sendero / Exploración',
   ];
 
-  // Residuos declarados en ascenso
   int _bottlesIn = 2;
   int _cansIn = 0;
   int _wrappersIn = 3;
@@ -199,7 +198,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Banner Didáctico Offline 2.0
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -250,7 +248,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
               ),
               const SizedBox(height: 14),
 
-              // SECCIÓN 01: IDENTIFICACIÓN DEL EXPEDICIONARIO
               _buildSectionCard(
                 stepBadge: '01',
                 title: 'IDENTIFICACIÓN DEL LÍDER DE EXPEDICIÓN',
@@ -407,7 +404,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
               ),
               const SizedBox(height: 14),
 
-              // SECCIÓN 02: CORREDOR DE ASCENSO
               _buildSectionCard(
                 stepBadge: '02',
                 title: 'SECTOR Y CORREDOR DE ASCENSO',
@@ -456,7 +452,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
               ),
               const SizedBox(height: 14),
 
-              // SECCIÓN 03: INVENTARIO DE RESIDUOS SÓLIDOS (RETORNO OBLIGATORIO)
               _buildSectionCard(
                 stepBadge: '03',
                 title: 'DECLARACIÓN DE EMPAQUES (HUELLA CERO)',
@@ -517,7 +512,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // Totalizador Táctico 2.0
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -579,7 +573,6 @@ class _RangerCheckinScreenState extends ConsumerState<RangerCheckinScreen> {
               ),
               const SizedBox(height: 20),
 
-              // Botón Guardar 2.0
               ElevatedButton(
                 onPressed: controllerState.isSaving ? null : _submitForm,
                 style: ElevatedButton.styleFrom(

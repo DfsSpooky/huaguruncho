@@ -13,9 +13,6 @@ import '../../../core/rust/rust_core_service.dart';
 import '../../routes/domain/route_model.dart';
 import '../../routes/presentation/routes_controller.dart';
 
-/// Huaguruncho 360 · Interfaz 2.0 (Google Stitch)
-/// "Alpine Field Instrument & Editorial Expedition Journal"
-/// Pantalla de Navegación GPS en Vivo y Telemetría de Sendero
 class LiveTrekkingScreen extends ConsumerStatefulWidget {
   final String routeUuid;
   final String routeName;
@@ -38,25 +35,23 @@ class LiveTrekkingScreen extends ConsumerStatefulWidget {
 
 class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
   final MapController _mapController = MapController();
-  String _currentLayer = 'topo'; // 'topo', 'satellite', 'osm'
+  String _currentLayer = 'topo';
   bool _showElevationDrawer = false;
   bool _followHiker = true;
 
-  // GPS State
   double _currentLatitude = -10.55159;
   double _currentLongitude = -75.930389;
   double _currentAltitudeM = 4332.0;
   double _currentSpeedKmh = 3.8;
   double _distanceCoveredKm = 0.0;
-  double _distanceToTrailM = 0.0; // Metros de desvío del sendero oficial
+  double _distanceToTrailM = 0.0;
   double _currentHeading = 45.0;
   double _gpsAccuracyM = 3.2;
 
-  bool _isOffTrailAlert = false; // > 50 metros
+  bool _isOffTrailAlert = false;
   bool _isUsingRealGps = false;
   StreamSubscription<Position>? _positionSubscription;
 
-  // Track GPX por defecto para Huaguruncho si la ruta no tiene GPX cargado
   static final List<LatLng> _fallbackCoords = [
     const LatLng(-10.551590, -75.930389),
     const LatLng(-10.548910, -75.954120),
@@ -343,7 +338,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
       ),
       body: Column(
         children: [
-          // 0. BARRA DE TELEMETRÍA SATELITAL Y COORDENADAS (STITCH 2.0)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -415,7 +409,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
             ),
           ),
 
-          // Banner de Alerta de Desvío de Sendero Oficial (>50 metros)
           if (_isOffTrailAlert)
             Container(
               width: double.infinity,
@@ -472,7 +465,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
               ),
             ),
 
-          // 1. ÁREA DE MAPA INTERACTIVO TÁCTICO 2.0
           Expanded(
             child: Container(
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -511,7 +503,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                           : null,
                     ),
                     children: [
-                      // Capa Cartográfica
                       TileLayer(
                         urlTemplate: _getTileUrl(),
                         fallbackUrl: _getFallbackTileUrl(),
@@ -520,7 +511,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                         evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
                       ),
 
-                      // Trazo GPX Polyline
                       PolylineLayer(
                         polylines: [
                           Polyline(
@@ -533,10 +523,8 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                         ],
                       ),
 
-                      // Marcadores Inicio, Meta y Senderista
                       MarkerLayer(
                         markers: [
-                          // Marcador Inicio
                           Marker(
                             point: startPoint,
                             width: 84,
@@ -566,7 +554,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                             ),
                           ),
 
-                          // Marcador Meta
                           Marker(
                             point: endPoint,
                             width: 84,
@@ -596,7 +583,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                             ),
                           ),
 
-                          // Marcador Senderista GPS con Aro de Precisión 2.0
                           Marker(
                             point: LatLng(_currentLatitude, _currentLongitude),
                             width: 46,
@@ -646,7 +632,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                     ],
                   ),
 
-                  // HUD Superior Izquierdo: Estado Vectorial + Selector Rápido de Capas
                   Positioned(
                     top: 10,
                     left: 10,
@@ -688,7 +673,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        // Selector de Capas Cartográficas 2.0
                         Container(
                           padding: const EdgeInsets.all(3),
                           decoration: BoxDecoration(
@@ -709,7 +693,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                     ),
                   ),
 
-                  // Controles Tácticos Flotantes Derecha (HUD 2.0)
                   Positioned(
                     top: 10,
                     right: 10,
@@ -751,7 +734,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                     ),
                   ),
 
-                  // Drawer Altimétrico Flotante Inferior (Diseño 2.0 sobre tarjeta sólida)
                   if (_showElevationDrawer)
                     Positioned(
                       bottom: 10,
@@ -822,7 +804,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
             ),
           ),
 
-          // 2. CONSOLA DE INSTRUMENTACIÓN DE CAMPO 2.0 (INFERIOR)
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             decoration: const BoxDecoration(
@@ -836,7 +817,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Cabecera de Progreso GPX + Botón Mecánico de Simulación (Sin emojis)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -913,7 +893,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
                   ),
                   const SizedBox(height: 6),
 
-                  // Barra de Progreso Táctica con Borde Mineral
                   Container(
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
@@ -936,7 +915,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
 
                   const SizedBox(height: 8),
 
-                  // Rejilla de 4 Métricas de Telemetría Senderista 2.0
                   Row(
                     children: [
                       Expanded(
@@ -987,7 +965,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
 
                   const SizedBox(height: 8),
 
-                  // Acciones Rápidas de Campo (Eco-Reporte + Visor 360°)
                   Row(
                     children: [
                       Expanded(
@@ -1221,7 +1198,6 @@ class _LiveTrekkingScreenState extends ConsumerState<LiveTrekkingScreen> {
   }
 }
 
-/// Pintor mini de altimetría 2.0 con marcador de posición del senderista
 class _LiveElevationMiniPainter extends CustomPainter {
   final List<Map<String, double>> elevationPoints;
   final double currentDistanceKm;
@@ -1305,7 +1281,6 @@ class _LiveElevationMiniPainter extends CustomPainter {
 
     canvas.drawPath(path, strokePaint);
 
-    // Marcador actual del senderista sobre la altimetría
     final progress = (totalDistanceKm > 0 ? currentDistanceKm / totalDistanceKm : 0.0).clamp(0.0, 1.0);
     final markerX = progress * size.width;
     final markerY = size.height * (0.85 - 0.65 * progress);

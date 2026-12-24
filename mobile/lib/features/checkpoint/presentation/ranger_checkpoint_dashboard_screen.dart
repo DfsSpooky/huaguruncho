@@ -18,7 +18,7 @@ class RangerCheckpointDashboardScreen extends ConsumerStatefulWidget {
 class _RangerCheckpointDashboardScreenState
     extends ConsumerState<RangerCheckpointDashboardScreen> {
   String _searchQuery = '';
-  int _selectedFilterIndex = 0; // 0: En Montaña, 1: Auditados, 2: Todos
+  int _selectedFilterIndex = 0;
   bool _showDidacticGuide = true;
   final _searchController = TextEditingController();
 
@@ -317,7 +317,6 @@ class _RangerCheckpointDashboardScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // 1. Panel de Telemetría de Garita 2.0
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
@@ -417,7 +416,6 @@ class _RangerCheckpointDashboardScreenState
                         ),
                       ),
 
-                      // 2. Tarjeta Didáctica del Flujo SERNANP Huella Cero
                       if (_showDidacticGuide) ...[
                         const SizedBox(height: 12),
                         _buildDidacticProtocolCard(context),
@@ -425,7 +423,6 @@ class _RangerCheckpointDashboardScreenState
 
                       const SizedBox(height: 12),
 
-                      // 3. Buscador y Pestañas de Filtrado
                       Container(
                         decoration: BoxDecoration(
                           color: AppColors.pureWhite,
@@ -481,7 +478,6 @@ class _RangerCheckpointDashboardScreenState
                 ),
               ),
 
-              // 4. Lista de Actas de Control
               if (displayedList.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(

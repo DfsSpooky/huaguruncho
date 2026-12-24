@@ -21,7 +21,7 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
   bool _isPlaying = false;
   Duration _duration = const Duration(minutes: 3, seconds: 30);
   Duration _position = Duration.zero;
-  String _selectedLanguage = 'es'; // 'es' or 'qu'
+  String _selectedLanguage = 'es';
   double _speed = 1.0;
   Timer? _offlineProgressTimer;
   StreamSubscription? _playerStateSubscription;
@@ -246,7 +246,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Reproductor Táctico de Campo 2.0
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -263,7 +262,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
                   ),
                   child: Column(
                     children: [
-                      // Toggle de Idioma (Español / Quechua)
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
@@ -291,7 +289,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
 
                       const SizedBox(height: 16),
 
-                      // Título y Ubicación del Relato
                       Text(
                         title.isNotEmpty ? title : currentGuide.titleEs,
                         textAlign: TextAlign.center,
@@ -330,7 +327,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
 
                       const SizedBox(height: 14),
 
-                      // Barra de Progreso
                       SliderTheme(
                         data: SliderTheme.of(context).copyWith(
                           activeTrackColor: AppColors.cordilleraOchre,
@@ -387,7 +383,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
 
                       const SizedBox(height: 8),
 
-                      // Controles de Reproducción
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -489,7 +484,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
 
                 const SizedBox(height: 16),
 
-                // 2. Transcripción Editorial y Glosario Andino
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -582,7 +576,6 @@ class _AudioGuidesScreenState extends ConsumerState<AudioGuidesScreen> {
 
                 const SizedBox(height: 18),
 
-                // 3. Lista de Pistas / Relatos
                 const Text(
                   'ARCHIVO DE RELATOS DEL MACIZO',
                   style: TextStyle(

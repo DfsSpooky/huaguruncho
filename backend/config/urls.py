@@ -1,6 +1,3 @@
-"""
-URL Configuration for HUAGURUNCHO 360 backend.
-"""
 from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
@@ -24,13 +21,11 @@ urlpatterns = [
     path('health/', RootHealthCheckView.as_view(), name='root-health-check'),
     path('admin/', admin.site.urls),
     path('api/v1/', include((api_v1_patterns, 'api-v1'))),
-    
-    # OpenAPI 3.0 / Swagger documentation
+
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('api/redoc/', SpectacularRedocView.as_view(url_name='schema'), name='redoc'),
 
-    # Landing Page & HTMX endpoints
     path('', include('apps.landing.urls')),
 ]
 

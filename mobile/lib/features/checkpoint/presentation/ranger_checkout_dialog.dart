@@ -84,7 +84,6 @@ class _RangerCheckoutDialogState extends ConsumerState<RangerCheckoutDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Header 2.0
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -139,7 +138,6 @@ class _RangerCheckoutDialogState extends ConsumerState<RangerCheckoutDialog> {
               ),
               const SizedBox(height: 10),
 
-              // Botón de Autocompletado Rápido
               OutlinedButton.icon(
                 onPressed: _autofillAllReturned,
                 icon: const Icon(
@@ -168,7 +166,6 @@ class _RangerCheckoutDialogState extends ConsumerState<RangerCheckoutDialog> {
               ),
               const SizedBox(height: 10),
 
-              // Steppers de categorías de residuos
               _buildStepper(
                 icon: Icons.local_drink_rounded,
                 title: 'Botellas PET',
@@ -213,7 +210,6 @@ class _RangerCheckoutDialogState extends ConsumerState<RangerCheckoutDialog> {
               ),
               const SizedBox(height: 8),
 
-              // Campo de notas / acta
               TextField(
                 controller: _notesController,
                 maxLines: 2,
@@ -231,7 +227,6 @@ class _RangerCheckoutDialogState extends ConsumerState<RangerCheckoutDialog> {
               ),
               const SizedBox(height: 10),
 
-              // Compliance Badge Preview 2.0
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -305,7 +300,6 @@ class _RangerCheckoutDialogState extends ConsumerState<RangerCheckoutDialog> {
               ),
               const SizedBox(height: 12),
 
-              // Submit Button
               ElevatedButton(
                 onPressed: controllerState.isSaving
                     ? null

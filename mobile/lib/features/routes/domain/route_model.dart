@@ -96,7 +96,6 @@ class RouteModel {
     return defaultVal;
   }
 
-  /// Lista de puntos LatLng para dibujar el trazo GPX en el mapa
   List<LatLng> get coordinates {
     if (geojsonTrack == null) return [];
     try {
@@ -117,7 +116,6 @@ class RouteModel {
     return [];
   }
 
-  /// Perfil altimétrico estructurado (distancia km vs altitud m)
   List<Map<String, double>> get parsedElevationProfile {
     if (elevationProfile != null && elevationProfile!.isNotEmpty) {
       final list = <Map<String, double>>[];
@@ -131,7 +129,6 @@ class RouteModel {
       if (list.isNotEmpty) return list;
     }
 
-    // Fallback: calcular a partir de las coordenadas del trazo GeoJSON
     if (geojsonTrack != null) {
       try {
         final geom = geojsonTrack!['geometry'];

@@ -23,7 +23,6 @@ class BiodiversityRepository {
         return list.map((json) => SpeciesModel.fromJson(json as Map<String, dynamic>)).toList();
       }
     } catch (_) {
-      // Fallback a datos locales precargados si está offline
     }
     return _getLocalFallbackSpecies(category);
   }

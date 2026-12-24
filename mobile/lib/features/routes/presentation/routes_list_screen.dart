@@ -157,7 +157,6 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. BUSCADOR TÉCNICO 2.0
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Container(
@@ -201,7 +200,6 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
 
                   const SizedBox(height: 12),
 
-                  // 2. SELECTOR TÁCTICO HORIZONTAL DE CATEGORÍAS
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
@@ -220,7 +218,6 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
 
                   const SizedBox(height: 12),
 
-                  // 3. AVISO DE SEGURIDAD ALTIMÉTRICA 2.0
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Container(
@@ -259,7 +256,6 @@ class _RoutesListScreenState extends ConsumerState<RoutesListScreen> {
 
                   const SizedBox(height: 6),
 
-                  // 4. FICHAS TOPOGRÁFICAS DE RUTA
                   if (filtered.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
@@ -422,7 +418,6 @@ class _MountainRouteCard20 extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. VENTANA FOTOGRÁFICA CON SELLOS TÉCNICOS
             SizedBox(
               height: 155,
               child: Stack(
@@ -451,7 +446,6 @@ class _MountainRouteCard20 extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Top Left: Index + Difficulty Stamp
                   Positioned(
                     top: 10,
                     left: 10,
@@ -495,7 +489,6 @@ class _MountainRouteCard20 extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // Top Right: 360 + Offline Badges
                   Positioned(
                     top: 10,
                     right: 10,
@@ -547,7 +540,6 @@ class _MountainRouteCard20 extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // Bottom Title
                   Positioned(
                     bottom: 10,
                     left: 12,
@@ -590,7 +582,6 @@ class _MountainRouteCard20 extends StatelessWidget {
               ),
             ),
 
-            // 2. DESCRIPCIÓN EDITORIAL
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
               child: Text(
@@ -606,7 +597,6 @@ class _MountainRouteCard20 extends StatelessWidget {
               ),
             ),
 
-            // 3. REJILLA DE TELEMETRÍA TABULAR (4 COLUMNAS)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Container(
@@ -641,7 +631,6 @@ class _MountainRouteCard20 extends StatelessWidget {
               ),
             ),
 
-            // 4. BARRA DE INSTRUMENTOS Y ACCIONES
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Row(

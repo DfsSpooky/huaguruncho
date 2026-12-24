@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../constants/app_colors.dart';
 
-/// Muestra un modal Stitch 2.0 indicando que la experiencia interactiva
-/// requiere una cuenta registrada de excursionista.
 Future<void> showAuthRequiredModal(
   BuildContext context, {
   required String featureName,
@@ -163,7 +161,6 @@ Future<void> showAuthRequiredModal(
   );
 }
 
-/// Vista embebida Stitch 2.0 para pestañas o pantallas que requieren sesión activa
 class AuthRequiredView extends StatelessWidget {
   final String featureName;
   final String description;

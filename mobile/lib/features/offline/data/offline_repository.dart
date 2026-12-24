@@ -55,8 +55,6 @@ class OfflineRepository {
       downloadedAt: Value(DateTime.now()),
     );
 
-    // 1. Descargar panoramas 360 antes de tocar la BD local, para no perder
-    //    el contenido offline previo si la descarga se interrumpe.
     final totalScenes = scenesData.length;
     final sceneCompanions = <LocalScenesCompanion>[];
     final hotspotCompanions = <LocalHotspotsCompanion>[];
@@ -85,7 +83,6 @@ class OfflineRepository {
             localPath = await _fileService.saveDownloadedPanorama(imgResponse.data!, sceneUuid);
           }
         } catch (_) {
-          // Si falla la descarga remota de imagen individual, dejar path vacío para fallback local
         }
       }
 
@@ -129,7 +126,6 @@ class OfflineRepository {
       }
     }
 
-    // 2. Reemplazar ruta, escenas y hotspots en una sola transacción
     onProgress(0.95, 'Guardando contenido offline...');
     final previousScenes = await _db.getScenesForRoute(routeUuid);
     await _db.replaceRouteContent(
@@ -138,7 +134,6 @@ class OfflineRepository {
       hotspots: hotspotCompanions,
     );
 
-    // Borrar panoramas de escenas que ya no existen en el servidor
     final keptPaths = sceneCompanions.map((c) => c.panoramaLocalPath.value).toSet();
     await _fileService.deletePanoramaFiles(
       previousScenes.map((s) => s.panoramaLocalPath).where((p) => !keptPaths.contains(p)),
@@ -150,7 +145,6 @@ class OfflineRepository {
   Future<void> removeDownloadedRoute(String routeUuid) async {
     final scenes = await _db.getScenesForRoute(routeUuid);
     await _db.deleteRouteAndContent(routeUuid);
-    // Solo los panoramas de esta ruta: las demás rutas descargadas siguen offline
     await _fileService.deletePanoramaFiles(scenes.map((s) => s.panoramaLocalPath));
   }
 

@@ -6,8 +6,7 @@
 </button>
 
 <nav class="sticky huaguruncho-sidebar" id="nav-sidebar" aria-label="{% translate 'Sidebar' %}">
-  
-  <!-- Sidebar Search Filter -->
+
   <div class="sidebar-search-box">
     <div class="sidebar-search-icon">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -15,21 +14,19 @@
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
     </div>
-    <input 
-      type="search" 
-      id="nav-filter" 
+    <input
+      type="search"
+      id="nav-filter"
       class="sidebar-search-input"
-      placeholder="Filtrar módulos (/)..." 
+      placeholder="Filtrar módulos (/)..."
       aria-label="Filtrar módulos de administración"
       autocomplete="off"
     >
     <kbd class="sidebar-search-kbd">/</kbd>
   </div>
 
-  <!-- Sidebar Navigation Menu -->
   <div class="sidebar-nav-sections" id="sidebarNavSections">
-    
-    <!-- Home / Dashboard -->
+
     <div class="sidebar-nav-group">
       <a href="{% url 'admin:index' %}" class="sidebar-nav-item {% if request.path == '/admin/' %}active{% endif %}">
         <span class="sidebar-item-icon">⚡</span>
@@ -42,7 +39,6 @@
       </a>
     </div>
 
-    <!-- 1. Rutas y Experiencias 360 -->
     <div class="sidebar-section-block">
       <div class="sidebar-section-header">
         <span>🗺️ Rutas &amp; 360°</span>
@@ -81,7 +77,6 @@
       </div>
     </div>
 
-    <!-- 2. Conservación y Eco-Reportes -->
     <div class="sidebar-section-block">
       <div class="sidebar-section-header">
         <span>🛡️ Conservación &amp; Alertas</span>
@@ -107,7 +102,6 @@
       </div>
     </div>
 
-    <!-- 3. Clima y Biodiversidad -->
     <div class="sidebar-section-block">
       <div class="sidebar-section-header">
         <span>🏔️ Clima &amp; Biodiversidad</span>
@@ -134,7 +128,6 @@
       </div>
     </div>
 
-    <!-- 4. Comunidad y Guardaparques -->
     <div class="sidebar-section-block">
       <div class="sidebar-section-header">
         <span>🤝 Comunidad &amp; Guardaparques</span>
@@ -173,7 +166,6 @@
       </div>
     </div>
 
-    <!-- 5. Portal & Paquetes Offline -->
     <div class="sidebar-section-block">
       <div class="sidebar-section-header">
         <span>🌐 Portal &amp; Offline</span>
@@ -204,7 +196,6 @@
       </div>
     </div>
 
-    <!-- 6. Cuentas y Accesos -->
     <div class="sidebar-section-block">
       <div class="sidebar-section-header">
         <span>⚙️ Seguridad &amp; Accesos</span>
@@ -227,7 +218,6 @@
 
   </div>
 
-  <!-- Sidebar Footer Info -->
   <div class="sidebar-footer-info">
     <div class="sidebar-footer-links">
       <a href="/" target="_blank" rel="noopener" class="sidebar-footer-link" title="Abrir sitio web público">
@@ -245,15 +235,12 @@
 
 </nav>
 
-<script>
-  // Modern Client-Side Live Filter for Sidebar Items
-  document.addEventListener('DOMContentLoaded', function() {
+<script>  document.addEventListener('DOMContentLoaded', function() {
     const filterInput = document.getElementById('nav-filter');
     const navSections = document.getElementById('sidebarNavSections');
     const toggleBtn = document.getElementById('toggle-nav-sidebar');
     const body = document.body;
 
-    // Quick focus shortcut '/'
     document.addEventListener('keydown', function(e) {
       if (e.key === '/' && document.activeElement !== filterInput && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
         e.preventDefault();
@@ -279,7 +266,6 @@
           }
         });
 
-        // Hide empty section blocks
         sectionBlocks.forEach(function(block) {
           const visibleRows = block.querySelectorAll('.sidebar-nav-row:not([style*="display: none"])');
           block.style.display = (visibleRows.length === 0 && query) ? 'none' : '';
@@ -287,12 +273,9 @@
       });
     }
 
-    // Usar únicamente el estado nativo de Django (.main.shifted + django.admin.navSidebarIsOpen)
-    // para evitar conflictos de doble listener/doble icono.
     localStorage.removeItem('hp_admin_sidebar_closed');
     body.classList.remove('nav-sidebar-closed');
 
-    // Si Django aún no marcó .shifted (o quedó desincronizado sin elección explícita), respetar estado guardado
     const main = document.getElementById('main');
     if (main) {
       const savedState = localStorage.getItem('django.admin.navSidebarIsOpen');

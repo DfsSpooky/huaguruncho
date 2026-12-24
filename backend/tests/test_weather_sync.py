@@ -29,7 +29,6 @@ class WeatherSyncTestCase(TestCase):
 
     @patch('apps.tourism.services.weather_service.fetch_yanacancha_raw_weather')
     def test_sync_weather_stations_with_nevado_offset(self, mock_fetch):
-        # Simular que Yanacancha está exactamente a 5.0 °C como en el ejemplo del usuario
         mock_fetch.return_value = {
             'elevation': 4378.0,
             'current': {
@@ -54,17 +53,13 @@ class WeatherSyncTestCase(TestCase):
         self.assertEqual(result['stations_count'], 5)
         self.assertEqual(result['base_temperature_yanacancha'], 5.0)
 
-        # En Cumbre Nevado Huaguruncho (Huayruro):
-        # Con 5°C en Yanacancha y offset de -5.5°C => -0.5°C
         nevado = MountainWeatherStation.objects.get(name='Cumbre Nevado Huaguruncho')
         self.assertEqual(float(nevado.temp_day_celsius), 5.0 + NEVADO_TEMP_OFFSET_CELSIUS)
         self.assertEqual(nevado.altitude_masl, 5742)
 
-        # En Pueblo de Huachón (+5.0°C respecto a Yanacancha):
         huachon = MountainWeatherStation.objects.get(name='Pueblo de Huachón')
         self.assertEqual(float(huachon.temp_day_celsius), 10.0)
 
-        # En Laguna Huascacocha (-1.5°C respecto a Yanacancha):
         huascacocha = MountainWeatherStation.objects.get(name='Laguna Huascacocha')
         self.assertEqual(float(huascacocha.temp_day_celsius), 3.5)
 

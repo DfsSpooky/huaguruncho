@@ -10,7 +10,6 @@ void main() {
       ),
     );
 
-    // Permitir que el temporizador del SplashScreen y animaciones se completen
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
     expect(find.byType(HuagurunchoApp), findsOneWidget);

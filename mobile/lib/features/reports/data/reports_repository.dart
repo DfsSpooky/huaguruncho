@@ -49,7 +49,6 @@ class ReportsRepository {
       ),
     );
 
-    // Intentar auto-sincronización en segundo plano sin bloquear el guardado local
     _syncService.syncPendingReports().ignore();
 
     return localUuid;

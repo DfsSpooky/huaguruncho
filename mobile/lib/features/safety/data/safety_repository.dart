@@ -16,7 +16,6 @@ class SafetyRepository {
   Future<List<SafetyModel>> getRecommendations() async {
     List<SafetyModel> rawList = [];
 
-    // 1. Intentar desde API
     try {
       final response = await _dioClient.dio.get(ApiEndpoints.safetyRecommendations);
       if (response.statusCode == 200 && response.data != null) {
@@ -25,12 +24,10 @@ class SafetyRepository {
       }
     } catch (_) {}
 
-    // 2. Si falló la red, usar recomendaciones offline por defecto
     if (rawList.isEmpty) {
       rawList = _getDefaultOfflineRecommendations();
     }
 
-    // 3. Cruzar con estado persistente del checklist en Drift
     final checklist = await _db.getChecklist();
     final checkedMap = {for (var c in checklist) c.recommendationKey: c.isChecked};
 

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-// Shell & Scaffold
 import '../core/widgets/main_shell_scaffold.dart';
 
-// Screens
 import '../features/home/presentation/splash_screen.dart';
 import '../features/home/presentation/onboarding_screen.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -41,7 +39,6 @@ final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
   routes: [
-    // 1. Pantallas Iniciales y Onboarding (Fuera de la barra)
     GoRoute(
       path: '/splash',
       builder: (context, state) => const SplashScreen(),
@@ -51,13 +48,11 @@ final appRouter = GoRouter(
       builder: (context, state) => const OnboardingScreen(),
     ),
 
-    // 2. Shell Principal con Barra de Navegación Interactiva (4 Ramas)
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return MainShellScaffold(navigationShell: navigationShell);
       },
       branches: [
-        // Rama 0: Inicio
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -67,7 +62,6 @@ final appRouter = GoRouter(
           ],
         ),
 
-        // Rama 1: Rutas y Senderos
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -77,7 +71,6 @@ final appRouter = GoRouter(
           ],
         ),
 
-        // Rama 2: Tour Virtual 360°
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -90,7 +83,6 @@ final appRouter = GoRouter(
           ],
         ),
 
-        // Rama 3: Mis Eco-Reportes
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -102,7 +94,6 @@ final appRouter = GoRouter(
       ],
     ),
 
-    // 3. Pantallas Secundarias / Detalle (En el root navigator para pantalla completa)
     GoRoute(
       parentNavigatorKey: _rootNavigatorKey,
       path: '/routes/:uuid',

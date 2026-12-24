@@ -1,7 +1,3 @@
-"""
-Tests para el pipeline de compresión y optimización de imágenes (360 y estándar)
-y para el servicio seguro de archivos multimedia en producción.
-"""
 import io
 from PIL import Image
 from django.test import TestCase, Client
@@ -27,7 +23,6 @@ class ImageOptimizerTests(TestCase):
         )
 
     def test_panorama_optimization_resizes_and_preserves_2_to_1(self):
-        # Crear imagen equirectangular simulada gigante (5000 x 2500, ratio 2:1)
         img = Image.new('RGB', (5000, 2500), color=(120, 180, 240))
         buf = io.BytesIO()
         img.save(buf, format='JPEG', quality=95)
@@ -41,7 +36,6 @@ class ImageOptimizerTests(TestCase):
         self.assertIsNotNone(optimized_cf)
         self.assertEqual(filename, "large_panorama.jpg")
 
-        # Verificar dimensiones del resultado optimizado
         with Image.open(optimized_cf) as out_img:
             w, h = out_img.size
             self.assertLessEqual(w, 4096)
@@ -49,7 +43,6 @@ class ImageOptimizerTests(TestCase):
             self.assertEqual(h, 2048)
             self.assertEqual(out_img.format, 'JPEG')
 
-        # Verificar que redujo tamaño en bytes
         opt_size = len(optimized_cf.read())
         self.assertLess(opt_size, raw_size)
 
@@ -70,7 +63,6 @@ class ImageOptimizerTests(TestCase):
             self.assertEqual(thumb_img.format, 'JPEG')
 
     def test_standard_image_optimization(self):
-        # Imagen vertical no 360 (ej: 3000 x 4000)
         img = Image.new('RGB', (3000, 4000), color=(200, 100, 50))
         buf = io.BytesIO()
         img.save(buf, format='JPEG', quality=95)
@@ -154,7 +146,6 @@ class MediaServingTests(TestCase):
         self.client = Client()
 
     def test_media_serve_view_headers(self):
-        # Crear archivo temporal en storage de media
         img = Image.new('RGB', (100, 100), color=(50, 100, 150))
         buf = io.BytesIO()
         img.save(buf, format='JPEG')

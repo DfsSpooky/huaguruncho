@@ -2,11 +2,9 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for route in routes %}
             <div class="apple-glass-card rounded-[28px] p-7 flex flex-col justify-between relative overflow-hidden group">
-                <!-- Sutil reflejo superior de titanio -->
                 <div class="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-                
+
                 <div>
-                    <!-- Header: Badge de Nivel & Distancia -->
                     <div class="flex items-center justify-between gap-3 mb-5">
                         {% if route.difficulty == 'facil' %}
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -27,17 +25,14 @@
                         </span>
                     </div>
 
-                    <!-- Título -->
                     <h3 class="text-xl font-bold text-white group-hover:text-apple-blue transition-colors mb-2 leading-snug">
                         {{ route.name }}
                     </h3>
 
-                    <!-- Descripción -->
                     <p class="text-apple-gray text-xs sm:text-sm leading-relaxed mb-6 line-clamp-3">
                         {{ route.description }}
                     </p>
 
-                    <!-- Telemetría estilo Apple Workout -->
                     <div class="grid grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-black/40 border border-white/[0.06] font-mono text-xs mb-6">
                         <div>
                             <span class="text-apple-gray text-[10px] block font-sans">Duración</span>
@@ -53,7 +48,6 @@
                         </div>
                     </div>
 
-                    <!-- Puntos de Interés / Hitos -->
                     {% if route.points_of_interest.all %}
                         <div class="mb-5">
                             <span class="text-[10px] uppercase tracking-widest text-apple-gray font-semibold block mb-2 font-mono">Hitos Satelitales:</span>
@@ -73,14 +67,13 @@
                     {% endif %}
                 </div>
 
-                <!-- Footer con Botón Apple -->
                 <div class="pt-5 border-t border-white/[0.08] flex items-center justify-between gap-3">
                     <div class="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
                         <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
                         <span>Offline Ready</span>
                     </div>
-                    
-                    <button 
+
+                    <button
                         @click="$dispatch('open-route-modal', { name: '{{ route.name|escapejs }}', desc: '{{ route.description|escapejs }}', dist: '{{ route.distance_km }}', altMax: '{{ route.max_altitude_m }}', gain: '{{ route.elevation_gain_m }}', safety: '{{ route.safety_recommendations|escapejs }}' })"
                         class="px-4 py-2 rounded-full bg-white text-black hover:bg-neutral-200 text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 shadow-sm">
                         <span>Ver Ficha Pro</span>
@@ -99,9 +92,9 @@
         <p class="text-xs sm:text-sm text-apple-gray max-w-sm mx-auto mb-6">
             Selecciona otra dificultad o explora el catálogo completo de travesías.
         </p>
-        <button 
-            hx-get="{% url 'landing:htmx-routes' %}?difficulty=all" 
-            hx-target="#routes-container" 
+        <button
+            hx-get="{% url 'landing:htmx-routes' %}?difficulty=all"
+            hx-target="#routes-container"
             hx-swap="innerHTML"
             class="px-5 py-2.5 rounded-full bg-white text-black font-semibold text-xs transition-all">
             Ver Todas las Rutas

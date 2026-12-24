@@ -20,9 +20,8 @@ class Tour360ViewerScreen extends ConsumerStatefulWidget {
 }
 
 class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
-  // Coordenadas esféricas de vista
-  double _yaw = 0.0;     // Horizontal (0 a 360 grados)
-  double _pitch = 0.0;   // Vertical (-75 a +75 grados)
+  double _yaw = 0.0;
+  double _pitch = 0.0;
 
   bool _isGyroscopeActive = false;
   int _activeSceneIndex = 0;
@@ -227,14 +226,12 @@ class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // 1. Visor Panorámico Esférico Interactivo (Canvas Gestual)
           GestureDetector(
             onPanUpdate: _onPanUpdate,
             child: SizedBox.expand(
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Fondo Fotográfico Panorámico 360
                   Image.network(
                     currentScene.panoramaImageUrl ?? 'https://pannellum.org/images/cerro-toco-0.jpg',
                     fit: BoxFit.cover,
@@ -250,14 +247,12 @@ class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
                     ),
                   ),
 
-                  // Overlay de Hotspots Interactivos Superpuestos en 3D
                   ..._buildHotspots(currentScene),
                 ],
               ),
             ),
           ),
 
-          // 2. Cabecera Flotante con Datos del Hito y Altitud
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -306,7 +301,6 @@ class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Botón Toggle Giroscopio
                   CircleAvatar(
                     backgroundColor: _isGyroscopeActive ? AppColors.glacierTeal : Colors.black54,
                     child: IconButton(
@@ -338,7 +332,6 @@ class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
             ),
           ),
 
-          // 3. Mini Brújula / Radar en esquina inferior izquierda
           Positioned(
             left: 16,
             bottom: 110,
@@ -369,7 +362,6 @@ class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
             ),
           ),
 
-          // 4. Selector Inferior de Escenas del Sendero (Street View Carrousel)
           Positioned(
             left: 0,
             right: 0,
@@ -460,15 +452,15 @@ class _Tour360ViewerScreenState extends ConsumerState<Tour360ViewerScreen> {
 
       switch (h.type) {
         case 'photo_poi':
-          badgeBg = const Color(0xFF8E24AA); // Purple
+          badgeBg = const Color(0xFF8E24AA);
           badgeIcon = Icons.photo_camera;
           break;
         case 'audio_guide':
-          badgeBg = const Color(0xFFE65100); // Deep Orange
+          badgeBg = const Color(0xFFE65100);
           badgeIcon = Icons.headphones;
           break;
         case 'warning':
-          badgeBg = const Color(0xFFE63946); // Red
+          badgeBg = const Color(0xFFE63946);
           badgeIcon = Icons.warning_amber_rounded;
           break;
         case 'information':

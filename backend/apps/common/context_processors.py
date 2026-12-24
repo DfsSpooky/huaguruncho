@@ -11,10 +11,6 @@ from apps.environmental_reports.models import EnvironmentalReport
 
 
 def admin_dashboard_stats(request):
-    """
-    Inyecta estadísticas en tiempo real del sistema HUAGURUNCHO 360
-    para el panel de administración de Django.
-    """
     if not request.path.startswith('/admin/'):
         return {}
 

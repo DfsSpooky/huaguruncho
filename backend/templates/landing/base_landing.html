@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Huaguruncho 360° — La App Oficial para Explorar el Nevado Huaguruncho (Pasco, Perú){% endblock %}</title>
-    
-    <!-- Metadatos SEO Principales -->
+
     <meta name="description" content="Descarga la aplicación oficial Huaguruncho 360°: mapas 100% sin internet, fotos y tours en 360°, rutas seguras de caminata y cuidado ambiental en el Nevado Huaguruncho (5,742 m en Pasco, Perú). Proyecto impulsado por la Oficina de Investigación de la UNDAC.">
     <meta name="keywords" content="Huaguruncho 360°, Huaguruncho 360, App Nevado Huaguruncho, Nevado Huaguruncho, Turismo Pasco, Huachón, Cordillera de Huaguruncho, Mapa de montaña sin internet, Tours 360 Perú, Trekking Huaguruncho, Lagunas de Pasco, Huella Cero, UNDAC Pasco">
     <meta name="author" content="Huaguruncho 360° & Oficina de Investigación de la Universidad Nacional Daniel Alcides Carrión (UNDAC)">
@@ -14,18 +13,15 @@
     <link rel="alternate" hreflang="es" href="https://huaguruncho.aquienpasco.com/">
     <link rel="alternate" hreflang="x-default" href="https://huaguruncho.aquienpasco.com/">
 
-    <!-- Directivas de Indexación para Buscadores (Google, Bing, Yahoo) -->
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
-    <!-- SEO Local y Georreferenciación (Pasco, Perú) -->
     <meta name="geo.region" content="PE-PAS">
     <meta name="geo.placename" content="Huachón, Pasco, Perú">
     <meta name="geo.position" content="-10.5311;-75.9239">
     <meta name="ICBM" content="-10.5311, -75.9239">
 
-    <!-- Configuración para Móviles y PWA -->
     <meta name="theme-color" content="#14171A">
     <meta name="msapplication-TileColor" content="#14171A">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,11 +30,9 @@
     <meta name="application-name" content="Huaguruncho 360°">
     <meta name="format-detection" content="telephone=no">
 
-    <!-- Favicon e Icono de Aplicación SVG -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2314171A'/><text x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='900' font-size='38'>H</text><circle cx='76' cy='32' r='8' fill='%23A43716'/></svg>">
     <link rel="apple-touch-icon" href="https://huaguruncho.aquienpasco.com{% static 'images/huaguruncho_hero.jpg' %}">
 
-    <!-- Open Graph (Facebook, WhatsApp, LinkedIn, Telegram, Discord, iMessage) -->
     <meta property="og:locale" content="es_PE">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Huaguruncho 360°">
@@ -52,14 +46,12 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Nevado Huaguruncho (5,742 m) en Huachón, Pasco, Perú">
 
-    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Huaguruncho 360° — La App Oficial para Explorar el Nevado Huaguruncho">
     <meta name="twitter:description" content="Mapas sin internet, tours virtuales en 360° y rutas hacia lagunas turquesas en el Coloso de Pasco. Descarga gratis para Android e iOS.">
     <meta name="twitter:image" content="https://huaguruncho.aquienpasco.com{% static 'images/huaguruncho_hero.jpg' %}">
     <meta name="twitter:image:alt" content="Nevado Huaguruncho 5,742 m en Pasco Perú">
 
-    <!-- Schema.org Datos Estructurados JSON-LD (Google Rich Snippets) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -137,16 +129,13 @@
       ]
     }
     </script>
-    
-    <!-- Tipografía Editorial de Campo: Outfit, Plus Jakarta Sans, JetBrains Mono & Material Symbols -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS (v3 CDN) con Paleta Calibrada Cordillera Field Instrument -->
+
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-        tailwind.config = {
+    <script>        tailwind.config = {
             theme: {
                 extend: {
                     colors: {
@@ -188,16 +177,13 @@
                 }
             }
         };
-    </script>
-    
-    <!-- HTMX 1.9.12 -->
+</script>
+
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
-    
-    <!-- Alpine.js 3.x -->
+
     <script defer src="https://unpkg.com/alpinejs@3.14.1/dist/cdn.min.js"></script>
 
-    <style>
-        .material-symbols-outlined {
+    <style>        .material-symbols-outlined {
             font-family: 'Material Symbols Outlined';
             font-weight: normal;
             font-style: normal;
@@ -214,15 +200,13 @@
             vertical-align: middle;
         }
 
-        /* Rejilla técnica milimétrica tipo carta geográfica */
         .carto-grid {
-            background-image: 
+            background-image:
                 linear-gradient(to right, rgba(20, 23, 26, 0.04) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(20, 23, 26, 0.04) 1px, transparent 1px);
             background-size: 32px 32px;
         }
 
-        /* Rejilla oscura para sección cinematográfica de video */
         .carto-grid-dark {
             background-image:
                 linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
@@ -230,7 +214,6 @@
             background-size: 36px 36px;
         }
 
-        /* Halo animado del botón Play */
         @keyframes videoPulse {
             0% { transform: scale(1); opacity: 0.65; }
             70% { transform: scale(1.42); opacity: 0; }
@@ -245,7 +228,6 @@
             animation: videoPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
 
-        /* Rebote táctil para reacciones interactivas */
         @keyframes reactionPop {
             0% { transform: scale(1); }
             35% { transform: scale(1.22) rotate(-4deg); }
@@ -256,7 +238,6 @@
             animation: reactionPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Ocultar barra de scroll para listas horizontales en móviles */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -265,7 +246,6 @@
             scrollbar-width: none;
         }
 
-        /* Barra de desplazamiento austera y técnica */
         ::-webkit-scrollbar {
             width: 7px;
             height: 7px;
@@ -281,7 +261,6 @@
             background: #8B948E;
         }
 
-        /* HTMX Indicator */
         .htmx-indicator {
             display: none;
         }
@@ -289,11 +268,10 @@
         .htmx-request.htmx-indicator {
             display: inline-flex;
         }
-    </style>
+</style>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="bg-[#F8F9FD] text-[#191C1F] font-body antialiased selection:bg-ochre selection:text-white relative min-h-screen flex flex-col">
 
-    <!-- Contenido Principal -->
     <div class="relative z-10 flex-grow">
         {% block content %}{% endblock %}
     </div>

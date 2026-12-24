@@ -9,7 +9,6 @@ class WeatherRepository {
   WeatherRepository({required DioClient dioClient}) : _dioClient = dioClient;
 
   Future<List<WeatherStationModel>> getWeatherStations({bool forceRefresh = false}) async {
-    // 1. Intentar obtener desde nuestro backend Django local
     try {
       final endpoint = forceRefresh
           ? '${ApiEndpoints.weatherStations}refresh/'
@@ -26,8 +25,6 @@ class WeatherRepository {
       }
     } catch (_) {}
 
-    // 2. Fallback de resiliencia directa: Consultar Open-Meteo para Yanacancha (-10.67, -76.25)
-    // aplicando la regla de la Municipalidad de Huachón (-5.5°C en el Nevado)
     try {
       final directStations = await _fetchFromOpenMeteoDirect();
       if (directStations.isNotEmpty) {
@@ -35,7 +32,6 @@ class WeatherRepository {
       }
     } catch (_) {}
 
-    // 3. Fallback estático sin conexión
     return _getLocalFallbackStations();
   }
 
@@ -77,7 +73,6 @@ class WeatherRepository {
         _Profile('Pampa Chichuraque', 3850, 2.5, 1.5, 0.95, 1.1, 25, 'moderado', 'Moderado', 'Vientos secos de puna. Usar cortaviento y protector labial hidratante.', 2),
         _Profile('Laguna Huascacocha', 4250, -1.5, -2.5, 1.05, 1.3, -12, 'heladas', 'Heladas Nocturnas', '⚠️ Heladas nocturnas a partir de las 18:00 hrs. Bolsa confort -10°C obligatoria.', 3),
         _Profile('Mirador Glaciar', 4680, -3.5, -4.5, 1.2, 1.5, -50, 'extremo', 'Alto Riesgo / Extremo Albedo', '⚡ Radiación amplificada por nieve (+80% albedo). Lentes UV400 Cat 4 indispensables.', 4),
-        // En la cumbre/nevado se aplica el offset de -5.5 °C de Huachón
         _Profile('Cumbre Nevado Huaguruncho', 5742, -5.5, -8.0, 1.35, 2.2, -120, 'ventisca', 'Ventisca y Congelamiento', '🚨 Zona técnica de alta montaña. Prohibido ascender sin crampones, piolet y cuerdas.', 5),
       ];
 

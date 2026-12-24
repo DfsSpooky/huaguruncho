@@ -28,11 +28,10 @@ class RouteMapScreen extends ConsumerStatefulWidget {
 
 class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
   final MapController _mapController = MapController();
-  String _currentLayer = 'topo'; // 'topo', 'satellite', 'osm'
+  String _currentLayer = 'topo';
   double? _userAltitude;
   LatLng? _userLocation;
 
-  // Fallback coords para Huaguruncho si la ruta no tiene GPX cargado
   static final List<LatLng> _fallbackCoords = [
     const LatLng(-10.551240, -75.981450),
     const LatLng(-10.548910, -75.954120),
@@ -199,7 +198,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. MAPA INTERACTIVO WIKILOC REAL (FLUTTER_MAP)
                   Container(
                     height: 330,
                     decoration: BoxDecoration(
@@ -239,7 +237,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                             },
                           ),
                           children: [
-                            // Capa de Cartografía (Topo, Satélite o Calles)
                             TileLayer(
                               urlTemplate: _getTileUrl(),
                               fallbackUrl: _getFallbackTileUrl(),
@@ -248,7 +245,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                               evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
                             ),
 
-                            // Trazo GPX Polyline (Estilo Wikiloc Ocre Cordillera con Sombra)
                             PolylineLayer(
                               polylines: [
                                 Polyline(
@@ -261,10 +257,8 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                               ],
                             ),
 
-                            // Marcadores de Puntos Clave
                             MarkerLayer(
                               markers: [
-                                // Marcador Punto de Partida
                                 Marker(
                                   point: startPoint,
                                   width: 90,
@@ -289,7 +283,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                                   ),
                                 ),
 
-                                // Marcador Cumbre / Meta
                                 Marker(
                                   point: endPoint,
                                   width: 90,
@@ -314,7 +307,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                                   ),
                                 ),
 
-                                // Marcador de Usuario (si GPS disponible)
                                 if (_userLocation != null)
                                   Marker(
                                     point: _userLocation!,
@@ -333,7 +325,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                           ],
                         ),
 
-                        // Selector de Capas Flotante Superior (Topo / Satélite / Calles)
                         Positioned(
                           top: 10,
                           left: 10,
@@ -355,7 +346,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                           ),
                         ),
 
-                        // Botones de Control de Cámara (Derecha)
                         Positioned(
                           top: 10,
                           right: 10,
@@ -403,7 +393,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                           ),
                         ),
 
-                        // Badge inferior con cantidad de puntos del GPX
                         Positioned(
                           bottom: 10,
                           left: 10,
@@ -431,7 +420,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
 
                   const SizedBox(height: 14),
 
-                  // BOTÓN PRINCIPAL DE NAVEGACIÓN GPS EN VIVO (STITCH 2.0)
                   InkWell(
                     onTap: () {
                       final isAuth = ref.read(authControllerProvider).isAuthenticated;
@@ -482,7 +470,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
 
                   const SizedBox(height: 16),
 
-                  // 2. TARJETA DE METADATOS TÉCNICOS DE LA RUTA
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -513,7 +500,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
 
                   const SizedBox(height: 16),
 
-                  // 3. PERFIL TOPOGRÁFICO Y ALTIMETRÍA DINÁMICA
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -563,7 +549,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Gráfico Altimétrico con puntos reales
                         SizedBox(
                           height: 130,
                           width: double.infinity,
@@ -592,7 +577,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
 
                   const SizedBox(height: 16),
 
-                  // 4. SENSOR DE ALTITUD DEL USUARIO
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -718,7 +702,6 @@ class _RouteMapScreenState extends ConsumerState<RouteMapScreen> {
   }
 }
 
-/// Pintor dinámico de la altimetría basado en datos reales del GPX
 class _DynamicElevationPainter extends CustomPainter {
   final List<Map<String, double>> elevationPoints;
   final double minAltitude;
@@ -765,7 +748,6 @@ class _DynamicElevationPainter extends CustomPainter {
       fillPath.lineTo(size.width, size.height);
       fillPath.close();
     } else {
-      // Perfil sintético estilizado si faltan muestras densas
       path.moveTo(0, size.height - 15);
       path.quadraticBezierTo(size.width * 0.4, size.height * 0.6, size.width * 0.7, size.height * 0.3);
       path.lineTo(size.width, 15);
@@ -778,7 +760,6 @@ class _DynamicElevationPainter extends CustomPainter {
       fillPath.close();
     }
 
-    // Gradiente de relleno
     final fillPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -791,7 +772,6 @@ class _DynamicElevationPainter extends CustomPainter {
 
     canvas.drawPath(fillPath, fillPaint);
 
-    // Línea de perfil
     final strokePaint = Paint()
       ..color = AppColors.glacierTeal
       ..style = PaintingStyle.stroke
